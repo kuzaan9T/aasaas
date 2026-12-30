@@ -1,7 +1,10 @@
+import { isValidObjectId } from "mongoose";
 import { z } from "zod";
+import type { WorkspaceDoc } from "@/models/workspace";
 import { AppError } from "./errors";
 import { getEnv } from "./env";
 import { getUser } from "./session";
+import { requireWorkspace } from "./workspaces";
 
 type User = NonNullable<Awaited<ReturnType<typeof getUser>>>;
 type Context<P> = { params: Promise<P> };
@@ -46,4 +49,19 @@ export async function readBody<T extends z.ZodType>(request: Request, schema: T)
     throw new AppError(422, "Please check the highlighted fields.", z.flattenError(result.error).fieldErrors);
   }
   return result.data;
+}
+
+/** For routes under /workspaces/[workspaceId]: also checks that the business belongs to the user. */
+export function workspaceRoute<P extends { workspaceId: string }>(
+  handler: (input: { request: Request; user: User; params: P; workspace: WorkspaceDoc }) => Promise<Response>,
+) {
+  return apiRoute<P>(async (input) =>
+    handler({ ...input, workspace: await requireWorkspace(input.params.workspaceId, input.user.id) }),
+  );
+}
+
+/** Finds a record by id inside one business, or answers "not found". */
+export function requireId(id: string) {
+  if (!isValidObjectId(id)) throw new AppError(404, "This was not found.");
+  return id;
 }

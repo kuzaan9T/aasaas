@@ -116,8 +116,8 @@ describe("changing and deleting", () => {
   it("deletes everything that belongs to the business and nothing else", async () => {
     const id = await createAs(amina);
     const other = await createAs(amina);
-    await createRun(new Types.ObjectId(id), "test", [{ key: "a" }]);
-    await createRun(new Types.ObjectId(other), "test", [{ key: "a" }]);
+    await createRun(new Types.ObjectId(id), "plan", [{ key: "a" }]);
+    await createRun(new Types.ObjectId(other), "plan", [{ key: "a" }]);
     expect((await DELETE(call("DELETE"), at(id))).status).toBe(204);
     for (const model of [RunModel, StepModel, AuditLogModel]) {
       expect(await (model as typeof RunModel).countDocuments({ workspaceId: id })).toBe(0);

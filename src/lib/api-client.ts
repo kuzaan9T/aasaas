@@ -6,8 +6,9 @@ export async function callApi<T>(method: "POST" | "PUT" | "DELETE", url: string,
   try {
     const response = await fetch(url, {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      // A file upload sets its own content type.
+      headers: body === undefined || body instanceof FormData ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined || body instanceof FormData ? body : JSON.stringify(body),
     });
     const data = response.status === 204 ? null : await response.json();
     return response.ok ? { ok: true, data } : { ok: false, ...data };
