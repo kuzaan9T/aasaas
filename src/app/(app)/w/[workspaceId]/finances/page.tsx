@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import { loadWorkspace } from "@/lib/load-workspace";
+import { moneyToInput } from "@/lib/money";
+import { sourceLinks } from "@/lib/source-links";
+import { FinanceModel } from "@/models/finance";
+import { type FinanceForm, FinanceEditor } from "./finance-editor";
+
+export const metadata: Metadata = { title: "Finances" };
+
+export default async function FinancesPage({ params }: { params: Promise<{ workspaceId: string }> }) {
+  const workspace = await loadWorkspace((await params).workspaceId);
+  const saved = await FinanceModel.findOne({ workspaceId: workspace._id }).lean();
+  const initial: FinanceForm = saved
+    ? {
+        unitName: saved.unitName,
+        price: moneyToInput(saved.priceCents),
+        monthlyUnits: {
+          conservative: String(saved.monthlyUnits.conservative),
+          base: String(saved.monthlyUnits.base),
+          optimistic: String(saved.monthlyUnits.optimistic),
+        },
+        costs: saved.costs.map(({ label, type, amountCents, basis, sourceRefs }) => ({ label, type, amount: moneyToInput(amountCents), basis, sourceRefs })),
+      }
+    : { unitName: "", price: "", monthlyUnits: { conservative: "", base: "", optimistic: "" }, costs: [] };
+  return (
+    <>
+      {!saved && (
+        <p className="mb-8 max-w-2xl text-muted-foreground">
+          There are no figures yet. Approve a plan to start from the Financial Analyst&apos;s estimates, or enter your own.
+        </p>
+      )}
+      <FinanceEditor
+        key={saved ? String(saved.updatedAt) : "new"}
+        workspaceId={workspace.id}
+        currency={workspace.currency}
+        budgetCents={workspace.budgetCents ?? null}
+        initial={initial}
+        sources={await sourceLinks(workspace._id)}
+      />
+    </>
+  );
+}

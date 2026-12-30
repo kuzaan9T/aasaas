@@ -11,6 +11,7 @@ import { callApi } from "@/lib/api-client";
 import { CURRENCIES, STAGES, type WorkspaceInput, workspaceSchema } from "@/lib/workspace-schema";
 import { Field } from "./field";
 import { Notice } from "./notice";
+import { Select } from "./select";
 
 const EMPTY: WorkspaceInput = {
   name: "",
@@ -25,9 +26,6 @@ const EMPTY: WorkspaceInput = {
   goals: "",
   constraints: "",
 };
-
-const selectClass =
-  "h-9 w-full rounded-md border border-input bg-card px-3 text-base aria-invalid:border-destructive md:text-sm";
 
 /** Creates a business, or edits one when workspaceId is given. */
 export function WorkspaceForm({ workspaceId, initial = EMPTY }: { workspaceId?: string; initial?: WorkspaceInput }) {
@@ -74,13 +72,13 @@ export function WorkspaceForm({ workspaceId, initial = EMPTY }: { workspaceId?: 
           <Textarea rows={5} {...register("idea")} />
         </Field>
         <Field id="stage" label="Where are you now?" error={error("stage")}>
-          <select className={selectClass} {...register("stage")}>
+          <Select {...register("stage")}>
             {Object.entries(STAGES).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       </fieldset>
 
@@ -98,11 +96,11 @@ export function WorkspaceForm({ workspaceId, initial = EMPTY }: { workspaceId?: 
             <Input inputMode="decimal" {...register("budget")} />
           </Field>
           <Field id="currency" label="Currency" error={error("currency")}>
-            <select className={selectClass} {...register("currency")}>
+            <Select {...register("currency")}>
               {CURRENCIES.map((code) => (
                 <option key={code}>{code}</option>
               ))}
-            </select>
+            </Select>
           </Field>
         </div>
         <Field id="industry" label="Industry" error={error("industry")}>

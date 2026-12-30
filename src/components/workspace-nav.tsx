@@ -5,6 +5,13 @@ import { usePathname } from "next/navigation";
 
 const PAGES = [
   ["", "Overview"],
+  ["/plan", "Plan"],
+  ["/boardroom", "Boardroom"],
+  ["/finances", "Finances"],
+  ["/updates", "New information"],
+  ["/tasks", "Tasks"],
+  ["/risks", "Risks"],
+  ["/history", "History"],
   ["/profile", "Business profile"],
 ] as const;
 
@@ -13,7 +20,7 @@ export function WorkspaceNav({ base }: { base: string }) {
   return (
     <nav aria-label="Business pages" className="mt-4 mb-8 flex gap-6 overflow-x-auto border-b">
       {PAGES.map(([path, label]) => {
-        const current = pathname === base + path;
+        const current = path ? pathname.startsWith(base + path) : pathname === base;
         return (
           <Link
             key={path}
