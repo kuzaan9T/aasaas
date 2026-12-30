@@ -44,6 +44,13 @@ test("register, confirm, add a business, log out and find it again", async ({ pa
   await expect(page.getByText("You have not added a business yet")).toBeVisible();
 });
 
+test("a password never ends up in the address, even without JavaScript", async ({ browser }) => {
+  const page = await (await browser.newContext({ javaScriptEnabled: false, extraHTTPHeaders: visitor() })).newPage();
+  await logIn(page, "someone@example.com");
+  await page.waitForLoadState();
+  expect(page.url()).not.toContain("password");
+});
+
 test("reset a forgotten password, then delete the account", async ({ page }) => {
   const email = await register(page);
   await openEmailedLink(page, email, "Confirm");
@@ -51,6 +58,7 @@ test("reset a forgotten password, then delete the account", async ({ page }) => 
   await expect(page).toHaveURL(/login/);
 
   await page.getByRole("link", { name: "Forgot your password?" }).click();
+  await expect(page.getByRole("heading", { name: "Reset your password" })).toBeVisible(); // both pages have an email field
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByRole("status")).toBeVisible();
