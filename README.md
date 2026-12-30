@@ -16,9 +16,21 @@ Many people with a business idea cannot pay a market researcher, an analyst and 
 |---|---|
 | Accounts, email confirmation, password reset | Built |
 | Business workspaces with access control | Built |
-| Background worker with crash recovery | Built, no agents connected yet |
-| Seven agents, web research, reports, spending limits | Next (Day 2) |
-| Boardroom, finances, plan updates, decisions, tasks | Day 3 |
+| Background worker with crash recovery | Built |
+| Seven agents, web research with source checks, versioned reports | Built |
+| Boardroom, founder approval, decisions, tasks, risks | Built |
+| Finances calculated by code, plan updates from new information or documents | Built |
+| Spending limits checked before every AI request | Built |
+
+All of this is tested with a stand-in for the AI and search services. See the [checklist](docs/compliance.md) for what has been checked with the real services on the live site.
+
+## How it works
+
+1. The founder describes a business. The Project Manager asks up to five questions about what is missing.
+2. The Market Researcher searches the web. The Business Analyst, Operations Planner, Financial Analyst and Marketing Strategist build on it, and the Critic attacks the result. The Project Manager combines it.
+3. Nothing changes until the founder approves. Then the figures, risks and tasks are saved.
+4. In the Boardroom, two or three advisers debate one question with the Critic. The founder decides.
+5. A real price or customer feedback starts an update: only the affected agents work again, and the founder approves the new version.
 
 ## Run it on your computer
 
@@ -30,6 +42,8 @@ cp .env.example .env.local     # then fill in the values
 npm run dev                    # http://localhost:3000
 npm run worker:dev             # in a second terminal
 ```
+
+The agents need an OpenAI key with credit and a free Tavily key. `npm run check:ai` tells you whether your OpenAI key can use the chosen models.
 
 Without a `RESEND_API_KEY`, emails are written to the `.mail` folder. Open the newest file to find the confirmation link.
 
@@ -43,7 +57,7 @@ npx playwright install chromium
 npm run test:e2e               # full user journeys on desktop and phone sizes
 ```
 
-The tests start their own temporary MongoDB.
+The tests start their own temporary MongoDB and stand-ins for OpenAI, Tavily and Resend, so they need no keys and cost nothing.
 
 ## Documentation
 

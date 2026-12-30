@@ -25,7 +25,7 @@ Aasaas runs on a Linux server with Docker, behind the Caddy web server. It keeps
    EMAIL_FROM="Aasaas <no-reply@aasaas.org>"
    ```
 
-   `deploy/set-secret.sh RESEND_API_KEY` asks for a key and saves it without showing it on the screen.
+   `deploy/set-secret.sh RESEND_API_KEY` asks for a key and saves it without showing it on the screen. Use it for `OPENAI_API_KEY` and `TAVILY_API_KEY` too. Also set a monthly budget in the OpenAI project, as a second limit.
 
 4. Create `/etc/caddy/aasaas.caddy`, then add `import /etc/caddy/aasaas.caddy` to the Caddyfile. Copy the Caddyfile first.
 
@@ -50,6 +50,8 @@ DEPLOY_HOST=root@server DEPLOY_KEY=~/.ssh/key deploy/deploy.sh
 ```
 
 It sends the committed code, builds it, restarts the containers and waits until they are healthy. If the build fails, the running version is not touched.
+
+**Check the AI key and models:** `docker compose --env-file /opt/aasaas/.env run --rm worker node_modules/.bin/tsx src/check-ai.ts`
 
 **Go back:** the previous code is in `/opt/aasaas/app.old`. Swap the folders and run `docker compose --env-file /opt/aasaas/.env up -d --build` in `app`.
 

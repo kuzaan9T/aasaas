@@ -1,40 +1,46 @@
 # Dugsiiye final project requirements
 
-Updated at the end of each phase. **Done** means built and checked on the live site. **Built** means it works in automated tests but has not been checked live. Last update: Day 1, 30 December 2026.
+**Done** means built and checked on the live site. **Built** means it works in automated tests but has not been checked live. Last update: 30 December 2026.
 
 ## Core requirements
 
 | # | Requirement | Status | Evidence, or what is missing |
 |---|---|---|---|
-| 1 | Problem solving | Started | Problem explained in the README and on the landing page. The solution needs the agents (Day 2 and 3) |
-| 2 | Agentic or AI-powered | Not started | The worker that will run the agents is built. No AI yet |
+| 1 | Problem solving | Built | Idea to approved plan, decision, tasks and updated plan. Tested as one journey in `journey.spec.ts` |
+| 2 | Agentic or AI-powered | Built | Seven agents that search, build on each other, criticise and debate. **Not yet run with the real AI service** |
 | 3 | Full-stack | Built | Next.js pages, API routes and a separate worker |
-| 4 | Database | Built | MongoDB collections with references, indexes and a diagram in `architecture.md` |
-| 5 | UX/UI | Built | Main journey tested at desktop and phone sizes |
-| 6 | Errors and validation | Built | Same Zod rules in the form and on the server, clear messages |
-| 7 | Security | Built | Access checks, origin checks, login limits, hidden errors, database without public access |
+| 4 | Database | Built | Linked MongoDB collections with indexes and a diagram in `architecture.md` |
+| 5 | UX/UI | Built | Whole journey tested at desktop and phone sizes |
+| 6 | Errors and validation | Built | Same Zod rules in the form and on the server, clear messages, "Try again" for stopped jobs |
+| 7 | Security | Built | Access tests for every business route, origin checks, login limits, upload checks, database without public access |
 | 8 | Testing | Built | Unit, database and browser tests |
-| 9 | Deployment | Prepared | Docker setup and guide ready |
-| 10 | Domain and hosting | Prepared | Paid Contabo server and registered domain `aasaas.org`. HTTPS starts with the first deployment |
+| 9 | Deployment | Prepared | Docker setup and guide ready. The site is not open yet: it waits for the email key |
+| 10 | Domain and hosting | Prepared | Paid Contabo server, registered domain `aasaas.org`, valid HTTPS certificate |
 | 11 | Mobile applications | Not applicable | This is a web application |
-| 12 | Version control | Started | Git repository with separate commits per part |
+| 12 | Version control | Built | Git repository with separate commits per part |
 
 ## AI requirements
 
-| Requirement | Status |
-|---|---|
-| AI solves a specific problem | Day 2 |
-| The student understands the AI service used | Day 2, explained in `walkthrough.md` |
-| AI errors and unexpected output are handled | Retries, timeouts and failure states are built. Output checks come on Day 2 |
-| Limitations, hallucinations and privacy considered | Day 2 |
-| AI works with the application's data and main flows | Day 2 and 3 |
-| Limited permissions, logged actions, approval of important actions | Activity log built. Agent permissions and approvals on Day 2 and 3 |
+| Requirement | Status | Evidence |
+|---|---|---|
+| AI solves a specific problem | Built | Research, planning and criticism for one real business |
+| The student understands the AI service used | Explained in `walkthrough.md` | Depends on practice |
+| AI errors and unexpected output are handled | Built | Tests for invalid answers, refusals, outages, missing credit and a used-up budget |
+| Limitations, hallucinations and privacy considered | Built | Source checks, "Assumption" labels, terms and privacy pages |
+| AI works with the application's data and main flows | Built | Reports, figures, risks, decisions and tasks |
+| Limited permissions, logged actions, approval of important actions | Built | Agents have no access to the database. `approvals.ts`, the History page |
 
 ## Production quality
 
 | Rule | How it is checked |
 |---|---|
 | No broken buttons, links, forms or pages | Only finished pages are in the menus. Browser tests use them |
-| No fake data | The app shows only what the user entered. Test data exists only in temporary databases |
-| No unused or duplicated code | Lint and review at the end of each phase |
+| No fake data | The app shows only what the user entered or the agents produced. Test data exists only in temporary databases |
+| No unused or duplicated code | Lint and review |
 | The student can explain the code | `walkthrough.md`. This one depends on practice, not on the code |
+
+## Still to check on the live site
+
+- Registration with a real email
+- A plan, a Boardroom session and a document with the real AI service
+- The full demonstration on a phone
