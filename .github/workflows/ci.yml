@@ -1,4 +1,4 @@
-name: CI
+name: CI and deployment
 on:
   push: { branches: [main] }
   pull_request:
@@ -8,26 +8,82 @@ permissions:
 
 jobs:
   check:
+    name: Lint, types, tests, build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npm run typecheck
       - run: npm run lint
+      - run: npm run typecheck
       - run: npm test
       - run: npm run build
       - run: npm audit --omit=dev --audit-level=high
 
-  e2e:
+  browser:
+    name: Browser tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  deploy:
+    name: Deploy to aasaas.org
+    needs: [check, browser]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # One deployment at a time. A running one is never interrupted.
+    concurrency: { group: production, cancel-in-progress: false }
+    env:
+      SITE: https://aasaas.org
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Skip when a newer commit exists
+        id: newest
+        run: |
+          newest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          [ "$newest" = "$GITHUB_SHA" ] && echo "yes=true" >> "$GITHUB_OUTPUT" || echo "::notice::A newer commit will be deployed instead."
+
+      - name: Build the image
+        if: steps.newest.outputs.yes
+        run: |
+          docker build -t aasaas-app .
+          docker export "$(docker create aasaas-app)" | gzip > "$RUNNER_TEMP/image.tar.gz"
+          ls -lh "$RUNNER_TEMP/image.tar.gz"
+
+      - name: Prepare the connection
+        if: steps.newest.outputs.yes
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host production\n  HostName %s\n  User aasaas-deploy\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  ServerAliveInterval 30\n' "$HOST" > ~/.ssh/config
+
+      - name: Deploy, or go back if the new version fails
+        if: steps.newest.outputs.yes
+        run: ssh production "deploy $GITHUB_SHA $(sha256sum < compose.yml | cut -d' ' -f1)" < "$RUNNER_TEMP/image.tar.gz"
+
+      - name: Check the site from the internet
+        if: steps.newest.outputs.yes
+        run: |
+          version=$(curl -fsS -m 15 --retry 5 --retry-all-errors "$SITE/api/health" | jq -r .version) || true
+          if [ "$version" != "$GITHUB_SHA" ] || ! curl -fsS -m 15 -o /dev/null "$SITE"; then
+            ssh production rollback
+            exit 1
+          fi
+          echo "$SITE runs $version"

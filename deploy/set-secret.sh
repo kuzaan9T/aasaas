@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Saves an API key in /opt/aasaas/.env without showing it on the screen.
+# Saves an API key in /opt/aasaas/.env without showing it, then restarts the app with it.
 # Usage on the server: /opt/aasaas/app/deploy/set-secret.sh RESEND_API_KEY
 set -euo pipefail
 name=${1:?Give the name of the setting}
@@ -11,3 +11,4 @@ umask 077
 { grep -v "^$name=" "$file"; printf '%s=%s\n' "$name" "$value"; } > "$file.new"
 mv "$file.new" "$file"
 echo "$name was saved."
+[ ! -s /opt/aasaas/current ] || /usr/local/sbin/aasaas-deploy reload
