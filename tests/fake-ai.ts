@@ -7,13 +7,13 @@ import { AGENTS, type AgentId } from "@/agents/agents";
 // Stands in for OpenAI and Tavily over real HTTP, so tests cost nothing and the
 // real client code still runs. It exists only in tests, never in the app.
 
-export type AiRequest = { model: string; instructions: string; input: string; text: { format: { name: string } } };
+type AiRequest = { model: string; instructions: string; input: string; text: { format: { name: string } } };
 type Reply = { status?: number; text?: string; refusal?: string; body?: unknown };
 
 const task = (title: string, dependsOn: number[] = []) => ({ title, description: "A small first step.", priority: "high", milestone: "Test the idea", dependsOn });
 
 /** The laundry example from the project plan. "S999" is a source that was never found. */
-export const ANSWERS: Record<string, unknown> = {
+const ANSWERS: Record<string, unknown> = {
   intake_questions: { questions: ["How many hours a day can you work?"] },
   search_plan: { queries: ["laundry service Mogadishu"] },
   boardroom_chair: { advisers: ["operations_planner", "financial_analyst"], reason: "This is about equipment and money." },

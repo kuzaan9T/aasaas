@@ -33,7 +33,7 @@ export function apiRoute<P = Record<string, never>>(
 }
 
 /** CSRF protection: another website cannot change data using a visitor's login cookie. */
-export function assertSameOrigin(request: Request) {
+function assertSameOrigin(request: Request) {
   if (request.method === "GET") return;
   if (request.headers.get("origin") !== new URL(getEnv().APP_URL).origin) {
     throw new AppError(403, "This request came from an unexpected website.");

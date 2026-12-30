@@ -10,10 +10,10 @@ const claim = z.object({
   sourceRefs: z.array(z.string()),
 });
 export type Claim = z.infer<typeof claim>;
-export const claims = z.array(claim);
+const claims = z.array(claim);
 
 export type Proposal = { title: string; description: string; priority: (typeof PRIORITIES)[number]; milestone: string; dependsOn: number[] };
-export type RiskProposal = { title: string; description: string; severity: "low" | "medium" | "high"; mitigation: string };
+type RiskProposal = { title: string; description: string; severity: "low" | "medium" | "high"; mitigation: string };
 
 /** What is saved for every report, whichever agent wrote it. */
 export type ReportContent = {
@@ -165,7 +165,7 @@ const riskProposal = z.object({
   severity: z.enum(["low", "medium", "high"]),
   mitigation: z.string(),
 });
-export const taskProposal = z.object({
+const taskProposal = z.object({
   title: z.string(),
   description: z.string(),
   priority: z.enum(PRIORITIES),

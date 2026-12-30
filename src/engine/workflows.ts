@@ -30,7 +30,7 @@ const PLAN_STEPS = [
 ];
 
 /** Which reports new information can change. Only these agents work again. */
-export const AFFECTED: Record<InformationKind, AgentId[]> = {
+const AFFECTED: Record<InformationKind, AgentId[]> = {
   quotation: ["operations_planner", "financial_analyst"],
   expense: ["financial_analyst"],
   feedback: ["business_analyst", "marketing_strategist"],

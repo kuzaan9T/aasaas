@@ -11,7 +11,7 @@ export const INFORMATION_KINDS = {
 } as const;
 export type InformationKind = keyof typeof INFORMATION_KINDS;
 
-export const money = z
+const money = z
   .string()
   .trim()
   .refine((value) => parseMoney(value) !== null, "Enter an amount such as 120 or 120.50");

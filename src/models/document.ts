@@ -1,4 +1,4 @@
-import mongoose, { type HydratedDocument, type InferSchemaType, type Model, Schema } from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 
 /** An uploaded file. Only its text is kept, never the file itself. */
 const documentSchema = new Schema(
@@ -16,6 +16,5 @@ const documentSchema = new Schema(
 );
 
 type StoredDocument = InferSchemaType<typeof documentSchema>;
-export type DocumentDoc = HydratedDocument<StoredDocument>;
 export const DocumentModel =
   (mongoose.models.Document as Model<StoredDocument>) ?? mongoose.model("Document", documentSchema);

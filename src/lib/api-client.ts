@@ -1,4 +1,4 @@
-export type ApiFailure = { error: string; fields?: Record<string, string[]> };
+type ApiFailure = { error: string; fields?: Record<string, string[]> };
 export type ApiResult<T> = { ok: true; data: T } | ({ ok: false } & ApiFailure);
 
 /** Calls our own API from the browser and always returns a result that can be shown. */

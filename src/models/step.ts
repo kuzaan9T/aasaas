@@ -1,6 +1,6 @@
 import mongoose, { type HydratedDocument, type InferSchemaType, type Model, Schema } from "mongoose";
 
-export const STEP_STATUSES = ["queued", "running", "completed", "failed", "cancelled"] as const;
+const STEP_STATUSES = ["queued", "running", "completed", "failed", "cancelled"] as const;
 
 /** One unit of work. This collection is the job queue, the log and the progress display. */
 const stepSchema = new Schema(

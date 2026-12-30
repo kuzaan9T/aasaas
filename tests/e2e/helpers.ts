@@ -3,7 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { type Page, expect } from "@playwright/test";
 
 const MAIL = "test-results/mail";
-export const password = "correct-horse-battery";
+const password = "correct-horse-battery";
 
 /** Login attempts are limited per address, so every visitor in these tests gets their own. */
 export const visitor = () => ({ "x-forwarded-for": `10.${[1, 2, 3].map(() => Math.floor(Math.random() * 250) + 1).join(".")}` });

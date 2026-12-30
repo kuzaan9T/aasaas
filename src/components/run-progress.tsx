@@ -14,7 +14,7 @@ const NAMES: Record<string, string> = {
 const VERBS: Record<string, string> = { report: "writes a report", research: "searches the web", position: "takes a position", review: "answers the others", critique: "checks every position" };
 const STATES = { queued: "Waiting", running: "Working", completed: "Done", failed: "Failed", cancelled: "Not run" };
 
-export function stepName(key: string) {
+function stepName(key: string) {
   const [verb = "", agent] = key.split(":");
   return agent ? `${AGENTS[agent as AgentId].name} ${VERBS[verb]}` : (NAMES[key] ?? key);
 }
