@@ -1,0 +1,48 @@
+import { setTimeout as sleep } from "node:timers/promises";
+import mongoose from "mongoose";
+import { claimStep, recover } from "./engine/engine";
+import { handlers } from "./engine/handlers";
+import { processStep } from "./engine/process-step";
+import { connectDb } from "./lib/db";
+
+const CONCURRENCY = 3; // Operations, Financial and Marketing run side by side
+const IDLE_MS = 2_000;
+const RECOVER_EVERY_MS = 30_000;
+
+let stopping = false;
+for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  process.on(signal, () => {
+    console.info("[worker] finishing current steps, then stopping");
+    stopping = true;
+  });
+}
+
+/** Repeats a task until shutdown. An error (such as a lost database) is logged and tried again. */
+async function loop(task: () => Promise<number>) {
+  while (!stopping) {
+    const pause = await task().catch((error) => {
+      console.error("[worker]", error);
+      return IDLE_MS;
+    });
+    const until = Date.now() + pause;
+    while (!stopping && Date.now() < until) await sleep(Math.min(500, until - Date.now()));
+  }
+}
+
+async function takeOneStep() {
+  const step = await claimStep();
+  if (!step) return IDLE_MS;
+  await processStep(step, handlers[step.key]);
+  return 0;
+}
+
+await connectDb();
+console.info("[worker] ready");
+await Promise.all([
+  loop(async () => {
+    await recover();
+    return RECOVER_EVERY_MS;
+  }),
+  ...Array.from({ length: CONCURRENCY }, () => loop(takeOneStep)),
+]);
+await mongoose.disconnect();
