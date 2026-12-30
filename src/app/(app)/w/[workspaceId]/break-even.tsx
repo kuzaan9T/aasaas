@@ -1,0 +1,63 @@
+import { SCENARIOS, SCENARIO_NAMES, type calculateFinance } from "@/lib/finance";
+
+type Props = { finance: ReturnType<typeof calculateFinance>; money: (cents: number) => string };
+
+/** The most important question of a small business: are the expected sales enough? */
+export function BreakEven({ finance, money }: Props) {
+  const { breakEvenUnits: needed, scenarios } = finance;
+  const { units, profitCents } = scenarios.base;
+  const most = Math.max(needed ?? 0, scenarios.optimistic.units, 1);
+  const width = (sales: number) => `${(sales / most) * 100}%`;
+  const missing = needed === null ? 0 : needed - units;
+  return (
+    <section className="grid gap-8 rounded-lg bg-primary p-6 text-primary-foreground sm:p-8 xl:grid-cols-2 xl:gap-12">
+      <div>
+        <h2 className="text-3xl leading-tight font-semibold sm:text-4xl">
+          {profitCents < 0
+            ? `At ${units} sales a month you lose ${money(-profitCents)}`
+            : `At ${units} sales a month you earn ${money(profitCents)}`}
+        </h2>
+        <p className="mt-3 text-lg text-white/85">
+          {needed === null
+            ? "At the current price each sale earns nothing, so the business never breaks even."
+            : missing > 0
+              ? `You break even at ${needed}. That is ${missing} more than you expect to sell.`
+              : `You break even at ${needed}, so your expected sales are enough.`}
+        </p>
+        <p className="mt-3 text-sm text-white/75">An estimate from your figures, before tax.</p>
+      </div>
+      <div className="self-center">
+        <p className="text-sm text-white/85">Sales a month</p>
+        <div className="mt-2 grid grid-cols-[4.5rem_minmax(0,1fr)_2.5rem] items-center gap-x-3 text-sm">
+          <ul className="contents">
+            {SCENARIOS.map((name, i) => {
+              const sales = scenarios[name].units;
+              return (
+                <li key={name} className="contents">
+                  <span style={{ gridRow: i + 1 }} className="col-start-1 py-2">{SCENARIO_NAMES[name]}</span>
+                  <span style={{ gridRow: i + 1 }} className="col-start-2">
+                    <span
+                      style={{ width: width(sales) }}
+                      className={`block h-5 rounded-r ${needed !== null && sales >= needed ? "bg-white" : "bg-white/45"}`}
+                    />
+                  </span>
+                  <span style={{ gridRow: i + 1 }} className="col-start-3 text-right font-semibold">{sales}</span>
+                </li>
+              );
+            })}
+          </ul>
+          {needed !== null && (
+            <span aria-hidden="true" style={{ gridRow: "1 / span 3" }} className="relative col-start-2 self-stretch">
+              <span style={{ left: width(needed) }} className="absolute inset-y-0 -ml-px w-0.5 bg-brand" />
+            </span>
+          )}
+        </div>
+        {needed !== null && (
+          <p className="mt-2 flex items-center gap-2 text-sm">
+            <span aria-hidden="true" className="h-4 w-0.5 bg-brand" /> Break-even: {needed} sales
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}

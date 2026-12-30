@@ -1,0 +1,54 @@
+# Results
+
+Everything here was measured on 30 December 2026.
+
+## Automated tests
+
+| Kind | Tests | What they check |
+|---|---|---|
+| Unit (`tests/unit`) | 31 | Finance calculations, money, source checks, refused placeholder figures, settings |
+| Database (`tests/integration`) | 66 | Access to every business route, worker crashes and retries, spending limits, approvals, all agent workflows |
+| Browser (`tests/e2e`) | 10 | 5 journeys, each at desktop and phone sizes, on the production build |
+
+They use a temporary real MongoDB and stand-ins for OpenAI, Tavily, Google and Resend, so they cost nothing and give the same answer every time. GitHub runs all of them on every push.
+
+## Live test with real services
+
+The complete journey was run twice on https://aasaas.org, each time with a new account. No step failed. An attempt before them stopped at the first step, because the disposable test inbox did not show the confirmation email within two minutes.
+
+| Step | Run 1 | Run 2 | AI and search cost |
+|---|---|---|---|
+| Confirmation email | 9 s | 16 s | |
+| Project Manager's questions | 6 s | 6 s | included in the plan |
+| Plan by seven agents, with web search | 116 s | 106 s | $0.22 |
+| Boardroom, with web search | 76 s | 58 s | $0.19 to $0.20 |
+| Reading a PDF quotation | 7 s | 4 s | $0.002 |
+| Updating the affected reports | 51 s | 41 s | $0.11 |
+| Password reset email | 17 s | 10 s | |
+
+- A complete journey cost **$0.52** in run 2. In run 1, OpenAI did not answer one request in time. The step was repeated without help, but the lost request was counted at its highest possible cost, so that run shows $0.82.
+- In both runs the agents cited real local businesses with links.
+- The break-even point, profit and cash of run 2 were calculated again by a separate script. All results were the same as on the page.
+- The quotation price (187.50) and the Boardroom decision appeared in later reports, so the business memory works.
+- A second user could not open or delete the first user's business.
+- All nine business pages fit a phone screen and loaded in 1.2 to 1.5 seconds.
+- "Continue with Google" opens Google's login page for aasaas.org.
+
+## Deployment tests
+
+- A push to `main` was tested and released without help. A push with a failing browser test was not released.
+- Releases with a wrong image, a changed `compose.yml` and a crashing worker were tried on the server. All were refused or replaced by the previous version.
+- Stopped web and worker processes started again by themselves. A database backup was restored successfully.
+- The deployment key could not open a shell, copy files or read the secrets.
+
+## Known limitations
+
+- **One server.** If it fails, the site is offline. The backups are on the same server.
+- **Sources.** The code checks that a source was really found. It cannot check that the source supports every word, so the founder should open the link.
+- **Estimates.** Prices from the Financial Analyst are assumptions until the founder replaces them. Two plans for the same idea can propose different figures.
+- **Similar tasks.** A plan and a Boardroom decision can propose tasks that look alike. The founder can delete one.
+- **Shared AI budget.** All users together can spend $3 a day and $25 a month. After that, everything works except new AI jobs.
+- **Faulty release.** The site can be offline for up to two minutes before the previous version is back.
+- **Email.** The domain is new, so some mail providers may put messages in spam.
+- **Documents.** Only text is read. Scans and photos must be typed in.
+- **Language.** The interface is in English only.

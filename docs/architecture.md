@@ -1,5 +1,17 @@
 # Architecture
 
+## In plain English
+
+Aasaas has three programs, each in its own container on one server:
+
+1. **The web app** shows the pages and receives what the founder does. It never waits for the AI.
+2. **The worker** does the AI work in the background. It looks in the database for work, does it, and saves the result.
+3. **The database** (MongoDB) holds everything, including the list of work to do.
+
+When the founder asks for a plan, the web app writes a job into the database and answers at once. The worker finds the job, asks each agent in the right order, and saves each result as a **draft**. The page reads the same records to show the progress. When the founder presses Approve, the web app turns the drafts into the current plan, figures, risks and tasks.
+
+Caddy stands in front of the web app and provides HTTPS.
+
 ```mermaid
 flowchart LR
   Browser -->|HTTPS| Caddy
@@ -28,7 +40,7 @@ Everything runs on one server. The web app and the worker are the same code star
 ```mermaid
 erDiagram
   user ||--o{ session : "logs in with"
-  user ||--o{ account : "has password in"
+  user ||--o{ account : "password or Google login in"
   user ||--o{ workspaces : owns
   workspaces ||--o{ runs : has
   runs ||--|{ steps : "is made of"
@@ -42,7 +54,9 @@ erDiagram
   workspaces ||--o{ documents : has
   workspaces ||--o{ knowledges : has
   documents |o--o| knowledges : "confirmed as"
+  workspaces ||--o{ decisions : has
   runs ||--o| decisions : "ends in"
+  runs ||--o{ sources : "searched in"
   runs ||--o{ usages : costs
   tasks }o--o{ tasks : "waits for"
 
@@ -119,6 +133,18 @@ erDiagram
     int costMicros }
 ```
 
+The diagram shows the most important fields. The full definitions are in `src/models/`, one file per collection.
+
+**Rules the database itself enforces** with unique indexes, so they hold even when two requests arrive together:
+
+| Rule | Index |
+|---|---|
+| One open job of each kind per business | `one_open_run_per_kind` in `src/models/run.ts` |
+| One report per step, and one report per version number | `stepId`, and `workspaceId + agent + version`, in `src/models/report.ts` |
+| An approved proposal creates each task and risk once | `originKey` in `src/models/task.ts` and `src/models/risk.ts` |
+| One decision per Boardroom session | `runId` in `src/models/decision.ts` |
+| One set of figures per business | `workspaceId` in `src/models/finance.ts` |
+
 Better Auth manages `user`, `session`, `account`, `verification` and `rateLimit`. `counters` holds running totals for the spending limits and source numbers.
 
 ## How a plan is made
@@ -132,7 +158,44 @@ flowchart LR
   P --> F2{{Founder approves or rejects}}
 ```
 
-The **Boardroom** has a fixed number of rounds, so a debate always ends: independent positions, then answers with the Critic's review, then a conclusion that keeps the disagreements.
+The order is a list in code: `PLAN_STEPS` in `src/engine/workflows.ts`. Each box is one step in the database.
+
+### What happens inside one step
+
+```mermaid
+flowchart TD
+  C["Worker claims the step: claimStep"] --> X["Collect what this agent may know: buildContext"]
+  X --> S{"Market Researcher?"}
+  S -->|yes| W["Choose searches, read results, search again if needed: searchFor"] --> R
+  S -->|no| R["Reserve the highest possible cost: withBudget"]
+  R --> O["Ask OpenAI for an answer in a fixed shape: askAi"]
+  O --> V{"Right shape and sensible values? Zod, checkReport"}
+  V -->|no, first time| O
+  V -->|no, second time| F["Step fails and is tried again later, at most 3 times"]
+  V -->|yes| K["Check every cited source: verifyClaims"]
+  K --> D["Save a draft: saveReport"]
+```
+
+### The Boardroom
+
+```mermaid
+flowchart LR
+  Q{{Founder's question}} --> H["Project Manager chooses 2 or 3 advisers"]
+  H -. only if asked .-> WS["Web search"]
+  H & WS --> P1["Round 1: each adviser answers alone"]
+  P1 --> R2["Round 2: advisers answer each other"]
+  P1 --> CR["Round 2: Critic checks everyone"]
+  R2 & CR --> C3["Round 3: one recommendation and the remaining disagreements"]
+  C3 --> D{{Founder decides}}
+  D -->|approve| T[Tasks are created]
+  D -->|research more| H
+```
+
+The number of rounds is fixed, so a debate always ends. "Research more" starts a new session.
+
+### Business memory
+
+Agents remember nothing themselves. Before each step, `buildContext` in `src/agents/context.ts` reads the memory of this one business from the database: the profile, the founder's answers, confirmed information, earlier decisions, saved sources, the latest reports and the calculated figures.
 
 **New information** maps to agents in a small table (`AFFECTED` in `src/engine/workflows.ts`). Only those agents and the Project Manager work again.
 

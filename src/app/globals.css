@@ -19,6 +19,7 @@
   --border: #d9dfe2;
   --input: #8b98a1;
   --ring: #14505c;
+  --brand: #d99a26; /* the base stone of the logo */
   --radius: 0.375rem;
 }
 
@@ -42,6 +43,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-brand: var(--brand);
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 2px);

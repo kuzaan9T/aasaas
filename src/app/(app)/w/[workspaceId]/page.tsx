@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
-import { calculateFinance } from "@/lib/finance";
+import { Button } from "@/components/ui/button";
+import { SCENARIOS, type Scenario, calculateFinance } from "@/lib/finance";
 import { loadWorkspace } from "@/lib/load-workspace";
 import { formatMoney } from "@/lib/money";
 import { formatDate } from "@/lib/source-links";
@@ -11,6 +12,8 @@ import { ReportModel } from "@/models/report";
 import { RiskModel } from "@/models/risk";
 import { OPEN_STATUSES, RUN_KINDS, RUN_STATUSES, RunModel } from "@/models/run";
 import { TaskModel } from "@/models/task";
+import { BreakEven } from "./break-even";
+import { CashChart } from "./cash-chart";
 
 const link = "font-medium text-primary underline";
 
@@ -19,7 +22,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
   const filter = { workspaceId: workspace._id };
   const base = `/w/${workspace.id}`;
   const [actions, runs, summary, savedFinance, tasks, risks] = await Promise.all([
-    recentActions(workspace._id),
+    recentActions(workspace._id, 6),
     RunModel.find({ ...filter, status: { $in: [...OPEN_STATUSES, "failed"] } }).sort({ createdAt: -1 }).limit(20),
     ReportModel.findOne({ ...filter, agent: "project_manager", status: "approved" }),
     FinanceModel.findOne(filter),
@@ -46,104 +49,117 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
   ];
   const missing = facts.filter(([, value]) => !value).map(([label]) => label.toLowerCase());
 
+  const budget = workspace.budgetCents;
+  const moneyLines = finance && Object.fromEntries(
+    SCENARIOS.map((s) => [s, [-finance.startupCents, ...finance.scenarios[s].cashByMonth].map((cents) => cents + (budget ?? 0))]),
+  ) as Record<Scenario, number[]>;
+
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_18rem]">
+    <div className="space-y-6">
       {open.some((r) => r.status === "queued" || r.status === "running") && <AutoRefresh />}
-      <div className="min-w-0 space-y-10">
-        {open.length > 0 && (
-          <section className="rounded-md border-2 border-primary bg-card p-5">
-            <h2 className="text-lg font-semibold">Happening now</h2>
-            <ul className="mt-2 space-y-2">
-              {open.map((run) => (
-                <li key={run.id} className="break-words">
-                  <Link href={pathOf(run)} className={link}>{run.input.question ?? RUN_KINDS[run.kind]}</Link>
-                  <span className="text-muted-foreground"> {RUN_STATUSES[run.status].toLowerCase()}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {summary ? (
-          <section>
-            <h2 className="text-lg font-semibold">Your plan</h2>
-            <p className="mt-2 leading-relaxed break-words">{summary.content.summary}</p>
-            <Link href={`${base}/plan`} className={`mt-2 inline-block ${link}`}>Read all reports</Link>
-          </section>
-        ) : (
-          open.length === 0 && (
-            <section className="rounded-md border bg-card p-5">
-              <h2 className="text-lg font-semibold">You have no plan yet</h2>
-              <p className="mt-1">Seven specialists can research your market, work out the costs and challenge each other.</p>
-              <Link href={`${base}/plan`} className={`mt-3 inline-block ${link}`}>Plan this business</Link>
-            </section>
-          )
-        )}
-        {finance && (
-          <section>
-            <h2 className="text-lg font-semibold">Money</h2>
-            <p className="mt-2">
-              {finance.breakEvenUnits === null
-                ? "At the current price each sale earns nothing, so the business never breaks even."
-                : `You break even at ${finance.breakEvenUnits} sales a month. With ${finance.scenarios.base.units} sales, the expected monthly result is ${money(finance.scenarios.base.profitCents)}.`}
+      {open.length > 0 && (
+        <section className="rounded-lg border-2 border-brand bg-card p-5">
+          <h2 className="font-semibold">Happening now</h2>
+          <ul className="mt-1 space-y-1">
+            {open.map((run) => (
+              <li key={run.id} className="break-words">
+                <Link href={pathOf(run)} className={link}>{run.input.question ?? RUN_KINDS[run.kind]}</Link>
+                <span className="text-muted-foreground"> {RUN_STATUSES[run.status].toLowerCase()}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {!summary && open.length === 0 && (
+        <section className="rounded-lg bg-primary p-6 text-primary-foreground sm:p-8">
+          <h2 className="text-3xl leading-tight font-semibold sm:text-4xl">You have no plan yet</h2>
+          <p className="mt-3 max-w-prose text-lg text-white/85">Seven specialists can research your market, work out the costs and challenge each other. It takes about two minutes.</p>
+          <Button asChild variant="secondary" size="lg" className="mt-6">
+            <Link href={`${base}/plan`}>Plan this business</Link>
+          </Button>
+        </section>
+      )}
+      {finance && <BreakEven finance={finance} money={money} />}
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        {moneyLines && (
+          <Panel title={budget == null ? "Cash in the first year" : "Your money in the first year"} href={`${base}/finances`} more="Open finances">
+            <p className="mb-4 text-sm text-muted-foreground">
+              {budget == null ? "What the business has earned or cost so far, starting costs included." : `Starting from the ${money(budget)} you have, after the starting costs.`}
             </p>
-            <Link href={`${base}/finances`} className={`mt-2 inline-block ${link}`}>Open finances</Link>
-          </section>
+            <CashChart currency={workspace.currency} lines={moneyLines} />
+          </Panel>
         )}
-        {next.length > 0 && (
-          <section>
-            <h2 className="text-lg font-semibold">What to do next</h2>
-            <ul className="mt-2 divide-y border-y">
+        {tasks.length > 0 && (
+          <Panel title="What to do next" href={`${base}/tasks`} more="Open tasks">
+            <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-accent">
+              <div style={{ width: `${(done.size / tasks.length) * 100}%` }} className="h-full bg-primary" />
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">{done.size} of {tasks.length} tasks completed</p>
+            <ul className="mt-2 divide-y">
               {next.map((task) => (
-                <li key={task.id} className="py-2 break-words">
+                <li key={task.id} className="py-2.5 break-words">
                   {task.title}
                   <span className="block text-sm text-muted-foreground">{[task.milestone, task.dueDate && `due ${task.dueDate}`].filter(Boolean).join(", ")}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {done.size} of {tasks.length} tasks completed. <Link href={`${base}/tasks`} className={link}>Open tasks</Link>
-            </p>
-          </section>
+          </Panel>
+        )}
+        {summary && (
+          <Panel title="Your plan" href={`${base}/plan`} more="Read all reports">
+            <p className="leading-relaxed break-words">{summary.content.summary}</p>
+          </Panel>
         )}
         {risks.length > 0 && (
-          <section>
-            <h2 className="text-lg font-semibold">Biggest risks</h2>
-            <ul className="mt-2 list-disc space-y-1 pl-5">{risks.map((r) => <li key={r.id} className="break-words">{r.title}</li>)}</ul>
-            <Link href={`${base}/risks`} className={`mt-2 inline-block ${link}`}>Open risks</Link>
-          </section>
+          <Panel title="Biggest risks" href={`${base}/risks`} more="Open risks">
+            <ul className="divide-y">
+              {risks.map((r) => (
+                <li key={r.id} className="py-2.5 break-words first:pt-0">
+                  <span className="font-medium">{r.title}</span>
+                  <span className="block text-sm text-muted-foreground">{r.mitigation}</span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
         )}
-        <section>
-          <h2 className="text-lg font-semibold">The idea</h2>
-          <p className="mt-2 leading-relaxed break-words whitespace-pre-line">{workspace.idea}</p>
-          <dl className="mt-6 divide-y border-y">
+        <Panel title="The idea" href={`${base}/profile`} more="Edit">
+          <p className="leading-relaxed break-words whitespace-pre-line">{workspace.idea}</p>
+          <dl className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
             {facts
               .filter(([, value]) => value)
               .map(([label, value]) => (
-                <div key={label} className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
-                  <dt className="text-muted-foreground">{label}</dt>
+                <div key={label}>
+                  <dt className="text-sm text-muted-foreground">{label}</dt>
                   <dd className="break-words whitespace-pre-line">{value}</dd>
                 </div>
               ))}
           </dl>
-          {missing.length > 0 && (
-            <p className="mt-4 text-sm text-muted-foreground">
-              Not filled in yet: {missing.join(", ")}.{" "}
-              <Link href={`${base}/profile`} className="text-primary underline">Complete the profile</Link>
-            </p>
-          )}
-        </section>
+          {missing.length > 0 && <p className="mt-4 text-sm text-muted-foreground">Not filled in yet: {missing.join(", ")}.</p>}
+        </Panel>
+        <Panel title="Recent changes" href={`${base}/history`} more="Full history">
+          <ul className="space-y-2.5 text-sm">
+            {actions.map((entry) => (
+              <li key={entry.id} className="flex justify-between gap-4">
+                <span className="min-w-0 break-words">{entry.action}</span>
+                <span className="shrink-0 text-muted-foreground">{formatDate(entry.createdAt)}</span>
+              </li>
+            ))}
+          </ul>
+        </Panel>
       </div>
-      <section>
-        <h2 className="text-lg font-semibold">Recent changes</h2>
-        <ul className="mt-2 space-y-3 text-sm">
-          {actions.map((entry) => (
-            <li key={entry.id} className="break-words">
-              {entry.action}
-              <span className="block text-muted-foreground">{formatDate(entry.createdAt)}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
+  );
+}
+
+function Panel({ title, href, more, children }: { title: string; href: string; more: string; children: React.ReactNode }) {
+  return (
+    <section className="min-w-0 rounded-lg border bg-card p-5 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
+        <h2 className="text-lg font-semibold">{title}</h2>
+        <Link href={href} className={`text-sm ${link}`}>{more}</Link>
+      </div>
+      {children}
+    </section>
   );
 }

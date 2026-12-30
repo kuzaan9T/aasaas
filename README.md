@@ -22,7 +22,7 @@ Many people with a business idea cannot pay a market researcher, an analyst and 
 | Finances calculated by code, plan updates from new information or documents | Built |
 | Spending limits checked before every AI request | Built |
 
-All of this is tested with a stand-in for the AI and search services. See the [checklist](docs/compliance.md) for what has been checked with the real services on the live site.
+Automated tests use a stand-in for the AI and search services. The same journey was also run on the live site with the real services: see the [results](docs/results.md).
 
 ## How it works
 
@@ -65,6 +65,7 @@ The tests start their own temporary MongoDB and stand-ins for OpenAI, Tavily and
 - [Code walkthrough](docs/walkthrough.md)
 - [Deployment](docs/deployment.md)
 - [Final project requirements checklist](docs/compliance.md)
+- [Test results, AI times and costs, known limitations](docs/results.md)
 
 ## License
 

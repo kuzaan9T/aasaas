@@ -1,61 +1,52 @@
 # Dugsiiye final project requirements
 
-**Done** means built and checked on the live site. **Built** means it works in automated tests but has not been checked live. Last update: 30 December 2026.
+**Done** means built, and checked on the live site where that is possible. Test results, times, costs and limitations are in [results.md](results.md). Last update: 30 December 2026.
 
-## Core requirements
+## 1. Core requirements
 
-| # | Requirement | Status | Evidence, or what is missing |
+| # | Requirement | Status | What was built | Where to look |
+|---|---|---|---|---|
+| 1 | Problem solving | Done | People with a business idea start with untested assumptions. Aasaas researches, plans, criticises and keeps the plan up to date | `README.md`, home page, `tests/e2e/journey.spec.ts` |
+| 2 | Agentic or AI-powered | Done | Seven agents work in steps, choose their own web searches, use each other's results, debate and propose tasks | `AGENTS` in `src/agents/agents.ts`, `searchFor` and `chair` in `src/engine/handlers.ts` |
+| 3 | Full-stack | Done | Next.js pages, API routes, and a separate worker | `src/app/`, `src/app/api/v1/`, `src/worker.ts` |
+| 4 | Database | Done | 14 linked application collections, unique indexes, amounts in whole cents | `src/models/`, diagram in `architecture.md` |
+| 5 | UX/UI | Done | Same pages for desktop and phone. No page is wider than a phone screen | `src/components/`, `src/app/globals.css` |
+| 6 | Errors and validation | Done | One Zod schema checks the form and the server. Clear messages, automatic retries and a "Try again" button | `readBody` in `src/lib/api.ts`, `failStep` and `retryRun` in `src/engine/engine.ts` |
+| 7 | Security | Done | Every business is loaded by id **and** owner. Origin check, login limits, hidden keys, upload checks | `requireWorkspace` in `src/lib/workspaces.ts`, `apiRoute` in `src/lib/api.ts`, `src/lib/auth.ts` |
+| 8 | Testing | Done | 97 unit and database tests, 10 browser tests, run on every push | `tests/`, `.github/workflows/ci.yml` |
+| 9 | Deployment | Done | Live at https://aasaas.org. Each push that passes its tests is released, and a faulty release is replaced by the previous version | `deploy/aasaas-deploy`, `deployment.md` |
+| 10 | Domain and hosting | Done | Paid Contabo server, own domain `aasaas.org`, valid HTTPS certificate | https://aasaas.org |
+| 11 | Mobile applications | Not applicable | This is a web application | |
+| 12 | Version control | Done | Git and GitHub, small commits with clear messages | `git log` |
+
+## 2. AI requirements
+
+| Requirement | Status | What was built | Where to look |
 |---|---|---|---|
-| 1 | Problem solving | Done | The full journey was run on the live site: idea, questions, plan, approval, Boardroom decision, tasks, quotation, updated plan. Also automated in `journey.spec.ts` |
-| 2 | Agentic or AI-powered | Done | Seven agents that search, build on each other, criticise and debate. Live run with real AI and real web search: plan in 116 s, Boardroom in 76 s, both citing real local businesses |
-| 3 | Full-stack | Done | Next.js pages, API routes and a separate worker, all running on the live server |
-| 4 | Database | Done | Linked MongoDB collections with indexes and a diagram in `architecture.md`. Restoring a backup was tested |
-| 5 | UX/UI | Done | Live pages inspected at desktop and phone sizes. No page is wider than the phone screen, and pages opened in 1.1 to 1.3 s |
-| 6 | Errors and validation | Done | Same Zod rules in the form and on the server, clear messages, "Try again" for stopped jobs. In the live run OpenAI timed out once and the step was repeated without help |
-| 7 | Security | Done | Access tests for every business route, origin checks, login limits, upload checks. Checked live: headers, login limit, closed database port, private pages, and a second user who could not open the first user's business |
-| 8 | Testing | Done | 97 unit and database tests and 10 browser tests, run on every push |
-| 9 | Deployment | Done | Live at https://aasaas.org since 30 December 2026. GitHub tests and releases each push to `main`. Faulty releases were tried on the server and rolled back by themselves |
-| 10 | Domain and hosting | Done | Paid Contabo server, registered domain `aasaas.org`, valid HTTPS certificate |
-| 11 | Mobile applications | Not applicable | This is a web application |
-| 12 | Version control | Done | Git repository on GitHub with separate commits per part |
+| AI solves a specific problem | Done | Without the agents there is no research, plan, criticism or debate | `PLAN_STEPS` in `src/engine/workflows.ts` |
+| The student understands the AI service | Depends on the student | Models, prices, request settings and limits are in two short files | `src/agents/ai.ts`, `src/lib/budget.ts` |
+| Errors and unexpected output are handled | Done | An invalid answer gets one repair, a failed step is tried 3 times, a refusal or missing credit gets its own message | `askAi` and `explainFailure` in `src/agents/ai.ts` |
+| Limitations, hallucinations and privacy | Done | A claim without a source that was really found becomes an "Assumption". The privacy page names every outside service | `verifyClaims` in `src/agents/agents.ts`, `src/app/(public)/privacy/page.tsx` |
+| AI works with the application's data and main flows | Done | Agents receive the profile, answers, decisions, figures and earlier reports. Approved results become figures, risks and tasks | `buildContext` in `src/agents/context.ts`, `src/lib/approvals.ts` |
+| Limited permissions | Done | Agents receive text and return text. They have no tool that changes or deletes anything | `src/agents/ai.ts` |
+| Logged actions | Done | Every step, request, cost and founder action is saved | `logAction`, `src/models/usage.ts`, the History page |
+| Users approve important actions | Done | Agents write drafts. Only the founder's approval changes the business, and deleting asks for confirmation | `approveReports` and `decide` in `src/lib/approvals.ts` |
 
-## AI requirements
+## 3. Production quality
 
-| Requirement | Status | Evidence |
-|---|---|---|
-| AI solves a specific problem | Done | Research, planning and criticism for one real business |
-| The student understands the AI service used | Explained in `walkthrough.md` | Depends on practice |
-| AI errors and unexpected output are handled | Done | Tests for invalid answers, refusals, outages, missing credit and a used-up budget |
-| Limitations, hallucinations and privacy considered | Done | Source checks, "Assumption" labels, terms and privacy pages |
-| AI works with the application's data and main flows | Done | Reports, figures, risks, decisions and tasks |
-| Limited permissions, logged actions, approval of important actions | Done | Agents have no access to the database. `approvals.ts`, the History page |
-
-## Production quality
-
-| Rule | How it is checked |
+| Rule | How it is met |
 |---|---|
-| No broken buttons, links, forms or pages | Only finished pages are in the menus. Browser tests use them |
-| No fake data | The app shows only what the user entered or the agents produced. Test data exists only in temporary databases |
-| No unused or duplicated code | Lint and review |
-| The student can explain the code | `walkthrough.md`. This one depends on practice, not on the code |
+| No broken buttons, links, forms or pages | The browser tests go through the main journey at desktop and phone sizes, and the live pages were inspected |
+| No fake data presented as real | The app shows only what the user entered or the agents produced. Test data exists only in temporary test databases |
+| No generic design or text | Own name, logo and wording. No stock images, invented reviews or statistics |
+| No unused, duplicated or broken code | Unused files, exports and packages were searched for and removed. Lint and type checks run on every push |
+| No AI feature without a purpose | Each agent writes a part of the plan, checks it or helps decide |
+| The student can explain the code | `walkthrough.md`. This depends on the student, not on the code |
 
-## Live test, 30 December 2026
+## 4. Non-negotiable requirements
 
-One test business on https://aasaas.org, with the real OpenAI, Tavily and Resend services.
-
-| Step | Time | AI and search cost |
-|---|---|---|
-| Confirmation email arrives | 9 s | |
-| Project Manager's questions | 6 s | included in the plan |
-| Plan by seven agents, with web search | 116 s | $0.221 |
-| Boardroom session, with web search | 76 s | $0.198 |
-| Reading a PDF quotation | 7 s | $0.002 |
-| Updating the affected reports | 51 s | $0.398 at most |
-| Password reset email arrives | 17 s | |
-
-The update cost includes one request that timed out at OpenAI. Its real cost is unknown, so the app counted the highest possible cost ($0.285). The other three requests cost $0.114.
-
-## Still open
-
-- **Continue with Google** is built and passes its browser test. It appears on the site when the Google keys are set on the server.
-- The student has to practise explaining the code.
+| Requirement | Status |
+|---|---|
+| Solve a real problem | Done |
+| Be agentic or AI-powered | Done |
+| Be functional and in production | Done: paid hosting, own domain, HTTPS |

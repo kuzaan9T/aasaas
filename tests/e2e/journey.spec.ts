@@ -78,5 +78,12 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   await logIn(page, email);
   await page.getByRole("link", { name: /Laundry delivery/ }).click();
   await expect(page.getByText("1 of 4 tasks completed")).toBeVisible();
+
+  // The dashboard shows the same results as the Finances page.
+  await expect(page.getByRole("heading", { name: /^At 100 sales a month you earn USD/ })).toBeVisible();
+  await expect(page.getByText("Break-even: 23 sales")).toBeVisible();
+  const chart = page.getByRole("slider", { name: "Month" });
+  await chart.press("ArrowLeft");
+  await expect(page.getByText("After 11 months")).toBeVisible();
   await expectNoSidewaysScroll(page);
 });
