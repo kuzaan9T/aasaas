@@ -1,0 +1,30 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const PAGES = [
+  ["", "Overview"],
+  ["/profile", "Business profile"],
+] as const;
+
+export function WorkspaceNav({ base }: { base: string }) {
+  const pathname = usePathname();
+  return (
+    <nav aria-label="Business pages" className="mt-4 mb-8 flex gap-6 overflow-x-auto border-b">
+      {PAGES.map(([path, label]) => {
+        const current = pathname === base + path;
+        return (
+          <Link
+            key={path}
+            href={base + path}
+            aria-current={current ? "page" : undefined}
+            className="border-b-2 border-transparent pb-2 text-sm whitespace-nowrap text-muted-foreground aria-[current=page]:border-primary aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+          >
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

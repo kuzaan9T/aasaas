@@ -1,0 +1,17 @@
+export type ApiFailure = { error: string; fields?: Record<string, string[]> };
+export type ApiResult<T> = { ok: true; data: T } | ({ ok: false } & ApiFailure);
+
+/** Calls our own API from the browser and always returns a result that can be shown. */
+export async function callApi<T>(method: "POST" | "PUT" | "DELETE", url: string, body?: unknown): Promise<ApiResult<T>> {
+  try {
+    const response = await fetch(url, {
+      method,
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const data = response.status === 204 ? null : await response.json();
+    return response.ok ? { ok: true, data } : { ok: false, ...data };
+  } catch {
+    return { ok: false, error: "The server could not be reached. Check your connection and try again." };
+  }
+}
