@@ -19,6 +19,7 @@ export default function PrivacyPage() {
         [
           "Who receives data",
           [
+            "If you choose \"Continue with Google\", Google learns that you use Aasaas and gives us your name, email address and profile picture address. We do not get access to your Gmail, contacts or files.",
             "Resend receives your email address in order to deliver confirmation and password emails.",
             "When you start a plan, a Boardroom session or a document, OpenAI receives the business information that task needs, including your notes and the text of the document. We ask OpenAI not to store the answers. OpenAI may keep requests for a limited time to detect abuse, under its own terms.",
             "Tavily receives web search terms. The AI writes them, so they can mention your type of business and city.",

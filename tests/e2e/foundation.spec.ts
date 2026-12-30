@@ -44,6 +44,21 @@ test("register, confirm, add a business, log out and find it again", async ({ pa
   await expect(page.getByText("You have not added a business yet")).toBeVisible();
 });
 
+test("continue with Google asks only for the name and email, and explains a failure", async ({ page }) => {
+  await page.route("https://accounts.google.com/**", (route) => route.fulfill({ body: "Google" }));
+  await page.goto("/register");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await page.waitForURL("https://accounts.google.com/**");
+  const query = new URL(page.url()).searchParams;
+  expect(query.get("redirect_uri")).toBe("http://localhost:3210/api/auth/callback/google");
+  expect(query.get("scope")?.split(" ").sort()).toEqual(["email", "openid", "profile"]);
+  expect(query.get("state")).toBeTruthy();
+
+  await page.goto("/api/auth/callback/google?error=access_denied&state=unknown");
+  await expect(page).toHaveURL(/\/login\?/);
+  await expect(page.getByRole("alert").filter({ hasText: "Google login did not work" })).toBeVisible();
+});
+
 test("a password never ends up in the address, even without JavaScript", async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false, extraHTTPHeaders: visitor() })).newPage();
   await logIn(page, "someone@example.com");

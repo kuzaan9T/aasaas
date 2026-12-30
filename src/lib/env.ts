@@ -7,6 +7,8 @@ const envSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32, "must be at least 32 characters"),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().min(1),
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL_STANDARD: z.string().default("gpt-6.1-terra"),
   OPENAI_MODEL_STRONG: z.string().default("gpt-6.2-sol"),
@@ -19,6 +21,12 @@ const envSchema = z.object({
 
 /** Accounts need a confirmed email address, so nobody can register before email works. */
 export const isRegistrationOpen = () => getEnv().NODE_ENV !== "production" || Boolean(getEnv().RESEND_API_KEY);
+
+/** Google login is optional. The button is shown only when both values are set. */
+export function getGoogleKeys() {
+  const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } = getEnv();
+  return clientId && clientSecret ? { clientId, clientSecret } : null;
+}
 
 let cached: z.infer<typeof envSchema> | undefined;
 

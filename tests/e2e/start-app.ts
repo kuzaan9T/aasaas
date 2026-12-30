@@ -28,6 +28,8 @@ const env = {
   APP_URL: "http://localhost:3210",
   BETTER_AUTH_SECRET: "end-to-end-test-secret-32-characters-long",
   EMAIL_FROM: "test@example.com",
+  GOOGLE_CLIENT_ID: "test-client",
+  GOOGLE_CLIENT_SECRET: "test-secret",
   RESEND_API_KEY: "re_test",
   RESEND_BASE_URL: `http://127.0.0.1:${MAIL_PORT}`,
 };

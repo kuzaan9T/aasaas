@@ -54,7 +54,7 @@ export function PasswordForm() {
   );
 }
 
-export function DeleteAccount() {
+export function DeleteAccount({ withPassword }: { withPassword: boolean }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
   return (
@@ -63,21 +63,24 @@ export function DeleteAccount() {
       title="Delete your account?"
       description="This removes your account and all of your businesses. It cannot be undone."
       onConfirm={async () => {
-        if (!password) return "Enter your password to confirm.";
-        const { error } = await authClient.deleteUser({ password });
+        if (withPassword && !password) return "Enter your password to confirm.";
+        const { error } = await authClient.deleteUser(withPassword ? { password } : {});
+        if (error?.code === "SESSION_NOT_FRESH") return "For safety, log out, log in again and then delete your account.";
         if (error) return error.message ?? FAILED;
         router.replace("/");
         router.refresh();
       }}
     >
-      <Field id="delete-password" label="Password">
-        <Input
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-      </Field>
+      {withPassword && (
+        <Field id="delete-password" label="Password">
+          <Input
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+        </Field>
+      )}
     </ConfirmDelete>
   );
 }

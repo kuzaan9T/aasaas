@@ -78,7 +78,9 @@ On the server:
 /opt/aasaas/app/deploy/set-secret.sh RESEND_API_KEY     # also OPENAI_API_KEY and TAVILY_API_KEY
 ```
 
-It asks for the key without showing it, saves it and restarts the app. Registration stays closed until `RESEND_API_KEY` is set, because every account must confirm its email. Also set a monthly budget in the OpenAI project, as a second limit.
+For "Continue with Google", create an OAuth client (type: web application) at console.cloud.google.com with the redirect address `https://aasaas.org/api/auth/callback/google`. Save `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` the same way. The button appears when both are set.
+
+The script asks for the key without showing it, saves it and restarts the app. Registration stays closed until `RESEND_API_KEY` is set, because every account must confirm its email. Also set a monthly budget in the OpenAI project, as a second limit.
 
 Check the OpenAI key and models: `docker exec aasaas-worker-1 node_modules/.bin/tsx src/check-ai.ts`
 

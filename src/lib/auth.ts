@@ -3,10 +3,11 @@ import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { deleteWorkspacesOwnedBy } from "./workspaces";
 import { sendEmail } from "./email";
-import { getEnv, isRegistrationOpen } from "./env";
+import { getEnv, getGoogleKeys, isRegistrationOpen } from "./env";
 
 function createAuth() {
   const env = getEnv();
+  const google = getGoogleKeys();
   const db = new MongoClient(env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 }).db();
 
   // Sending runs in the background. Waiting for it would make the response
@@ -46,6 +47,14 @@ function createAuth() {
           "Confirm your email for Aasaas",
           `Welcome to Aasaas. Open this link to confirm your email address:\n\n${url}\n\nIt expires in 1 hour.`,
         ),
+    },
+    socialProviders: google ? { google: { ...google, prompt: "select_account" } } : {},
+    onAPIError: { errorURL: `${env.APP_URL}/login` }, // our own page explains a failed Google login
+    account: {
+      encryptOAuthTokens: true,
+      // Google can open an existing account only when both sides have confirmed the
+      // email. Otherwise someone could register your address first and wait for you.
+      accountLinking: { enabled: true, requireLocalEmailVerified: true },
     },
     user: {
       deleteUser: {

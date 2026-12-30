@@ -14,6 +14,8 @@ Written to help you explain the code. Each part says what it does, how, why, and
 
 **You may be asked**
 - *Why does registering with an existing email show the same message?* So nobody can use the page to find out who has an account.
+- *How does "Continue with Google" work?* The browser goes to Google. Google sends it back with a one-time code, and our server exchanges the code for the name and email. We never see the Google password.
+- *Can someone take over an account through Google?* An existing account is linked only if Google **and** we have both confirmed the same email address.
 - *How are passwords stored?* As a hash, which cannot be turned back into the password.
 
 ### 2. Workspaces and access control
