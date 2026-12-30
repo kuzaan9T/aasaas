@@ -1,0 +1,39 @@
+import { spawn } from "node:child_process";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { text } from "node:stream/consumers";
+import { MongoMemoryServer } from "mongodb-memory-server-core";
+
+// Starts the production build with a temporary database and a stand-in for the
+// Resend API that saves each email to a file, so tests can open its link.
+const MAIL_PORT = 3211;
+await rm("test-results/mail", { recursive: true, force: true });
+await mkdir("test-results/mail", { recursive: true });
+let count = 0;
+createServer(async (request, response) => {
+  await writeFile(`test-results/mail/${String(++count).padStart(4, "0")}.json`, await text(request));
+  response.setHeader("Content-Type", "application/json").end(JSON.stringify({ id: String(count) }));
+}).listen(MAIL_PORT, "127.0.0.1");
+
+const mongo = await MongoMemoryServer.create();
+const app = spawn("node", ["node_modules/next/dist/bin/next", "start", "-p", "3210"], {
+  stdio: "inherit",
+  env: {
+    ...process.env,
+    MONGODB_URI: `${mongo.getUri()}e2e`,
+    APP_URL: "http://localhost:3210",
+    BETTER_AUTH_SECRET: "end-to-end-test-secret-32-characters-long",
+    EMAIL_FROM: "test@example.com",
+    RESEND_API_KEY: "re_test",
+    RESEND_BASE_URL: `http://127.0.0.1:${MAIL_PORT}`,
+  },
+});
+
+async function stop() {
+  app.kill();
+  await mongo.stop();
+  process.exit();
+}
+process.on("SIGINT", stop);
+process.on("SIGTERM", stop);
+app.on("exit", stop);
