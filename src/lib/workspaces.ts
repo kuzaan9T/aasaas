@@ -1,7 +1,16 @@
-import { isValidObjectId, type Types } from "mongoose";
+import { type Model, type Types, isValidObjectId } from "mongoose";
 import { AuditLogModel } from "@/models/audit-log";
+import { DecisionModel } from "@/models/decision";
+import { DocumentModel } from "@/models/document";
+import { FinanceModel } from "@/models/finance";
+import { KnowledgeModel } from "@/models/knowledge";
+import { ReportModel } from "@/models/report";
+import { RiskModel } from "@/models/risk";
 import { RunModel } from "@/models/run";
+import { SourceModel } from "@/models/source";
 import { StepModel } from "@/models/step";
+import { TaskModel } from "@/models/task";
+import { CounterModel, UsageModel } from "@/models/usage";
 import { type WorkspaceDoc, WorkspaceModel } from "@/models/workspace";
 import { connectDb } from "./db";
 import { AppError } from "./errors";
@@ -48,11 +57,16 @@ export async function updateWorkspace(workspace: WorkspaceDoc, userId: string, i
   return workspace;
 }
 
+/** Every collection that holds data of one business. */
+const CONTENTS = [
+  StepModel, RunModel, ReportModel, SourceModel, FinanceModel, KnowledgeModel, DocumentModel,
+  DecisionModel, RiskModel, TaskModel, UsageModel, AuditLogModel,
+] as unknown as Model<{ workspaceId: Types.ObjectId }>[];
+
 /** Deletes the contents first. If it stops halfway, the workspace is still listed and can be deleted again. */
 export async function deleteWorkspace(workspaceId: Types.ObjectId) {
-  for (const collection of [StepModel, RunModel, AuditLogModel] as const) {
-    await (collection as typeof StepModel).deleteMany({ workspaceId });
-  }
+  for (const collection of CONTENTS) await collection.deleteMany({ workspaceId });
+  await CounterModel.deleteOne({ _id: `sources:${workspaceId}` });
   await WorkspaceModel.deleteOne({ _id: workspaceId });
 }
 

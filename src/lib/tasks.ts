@@ -1,0 +1,42 @@
+import { isValidObjectId, type Types } from "mongoose";
+import { type TaskDoc, TaskModel } from "@/models/task";
+import { AppError } from "./errors";
+import type { TaskInput } from "./task-schema";
+
+export async function requireTask(workspaceId: Types.ObjectId, taskId: string) {
+  const task = isValidObjectId(taskId) ? await TaskModel.findOne({ _id: taskId, workspaceId }) : null;
+  if (!task) throw new AppError(404, "This task was not found.");
+  return task;
+}
+
+export async function saveTask(workspaceId: Types.ObjectId, input: TaskInput, task?: TaskDoc) {
+  const target = task ?? new TaskModel({ workspaceId });
+  const tasks = await TaskModel.find({ workspaceId });
+  const byId = new Map(tasks.map((t) => [t.id as string, t]));
+  if (input.dependsOn.some((id) => !byId.has(id))) throw new AppError(422, "A task to wait for was not found.");
+  if (dependsOnItself(target.id, input.dependsOn, byId)) {
+    throw new AppError(422, "These tasks would wait for each other forever.");
+  }
+  const open = input.dependsOn.map((id) => byId.get(id)).find((t) => t && t.status !== "completed");
+  if (input.status === "completed" && open) throw new AppError(409, `Complete "${open.title}" first.`);
+
+  const completedAt = input.status === "completed" ? (target.completedAt ?? new Date()) : null;
+  target.set({ ...input, completedAt });
+  return target.save();
+}
+
+function dependsOnItself(id: string, dependsOn: string[], byId: Map<string, TaskDoc>) {
+  const seen = new Set<string>();
+  const queue = [...dependsOn];
+  for (let next = queue.pop(); next; next = queue.pop()) {
+    if (next === id) return true;
+    if (!seen.has(next)) queue.push(...(byId.get(next)?.dependsOn.map(String) ?? []));
+    seen.add(next);
+  }
+  return false;
+}
+
+export async function deleteTask(task: TaskDoc) {
+  await TaskModel.updateMany({ workspaceId: task.workspaceId }, { $pull: { dependsOn: task._id } });
+  await task.deleteOne();
+}
