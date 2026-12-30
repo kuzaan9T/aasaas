@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ResetPasswordForm } from "./reset-password-form";
+
+export const metadata: Metadata = { title: "Choose a new password" };
+
+export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
+  const { token } = await searchParams;
+  return (
+    <>
+      <h1 className="mb-6 text-2xl font-semibold">Choose a new password</h1>
+      {token ? (
+        <ResetPasswordForm token={token} />
+      ) : (
+        <p>
+          This link has expired or was already used.{" "}
+          <Link href="/forgot-password" className="text-primary underline">
+            Request a new one
+          </Link>
+        </p>
+      )}
+    </>
+  );
+}
