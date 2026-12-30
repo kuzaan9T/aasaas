@@ -3,7 +3,7 @@ import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { deleteWorkspacesOwnedBy } from "./workspaces";
 import { sendEmail } from "./email";
-import { getEnv } from "./env";
+import { getEnv, isRegistrationOpen } from "./env";
 
 function createAuth() {
   const env = getEnv();
@@ -25,6 +25,7 @@ function createAuth() {
     database: mongodbAdapter(db),
     emailAndPassword: {
       enabled: true,
+      disableSignUp: !isRegistrationOpen(),
       minPasswordLength: 10,
       requireEmailVerification: true,
       revokeSessionsOnPasswordReset: true,

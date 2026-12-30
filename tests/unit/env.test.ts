@@ -19,8 +19,12 @@ it("accepts a complete configuration", async () => {
   await expect(load({})).resolves.toMatchObject(valid);
 });
 
-it("requires an email key in production", async () => {
-  await expect(load({ NODE_ENV: "production" })).rejects.toThrow("RESEND_API_KEY");
+it("keeps registration closed in production until email works", async () => {
+  await load({ NODE_ENV: "production" });
+  expect((await import("@/lib/env")).isRegistrationOpen()).toBe(false);
+  vi.resetModules();
+  await load({ NODE_ENV: "production", RESEND_API_KEY: "re_test" });
+  expect((await import("@/lib/env")).isRegistrationOpen()).toBe(true);
 });
 
 it("does not reveal a secret in the error message", async () => {

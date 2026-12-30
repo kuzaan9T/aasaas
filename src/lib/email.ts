@@ -6,12 +6,13 @@ import { getEnv } from "./env";
 type Email = { to: string; subject: string; text: string };
 
 /**
- * Sends through Resend. Without an API key (development and tests only, see
- * env.ts) the message is written to .mail/ so its link can still be opened.
+ * Sends through Resend. Without an API key, in development
+ * only, the message is written to .mail/ so its link can still be opened.
  */
 export async function sendEmail(email: Email) {
   const env = getEnv();
   if (!env.RESEND_API_KEY) {
+    if (env.NODE_ENV === "production") throw new Error("RESEND_API_KEY is not set");
     const folder = path.join(process.cwd(), ".mail");
     await mkdir(folder, { recursive: true });
     await writeFile(path.join(folder, `${Date.now()}.json`), JSON.stringify(email, null, 2));

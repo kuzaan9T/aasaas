@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Notice } from "@/components/notice";
+import { isRegistrationOpen } from "@/lib/env";
 import { getUser } from "@/lib/session";
 import { RegisterForm } from "./register-form";
 
@@ -11,7 +13,7 @@ export default async function RegisterPage() {
   return (
     <>
       <h1 className="mb-6 text-2xl font-semibold">Create an account</h1>
-      <RegisterForm />
+      {isRegistrationOpen() ? <RegisterForm /> : <Notice>Registration is not open yet. Please come back later.</Notice>}
       <p className="mt-6 text-sm text-muted-foreground">
         By creating an account you accept the{" "}
         <Link href="/terms" className="text-primary underline">

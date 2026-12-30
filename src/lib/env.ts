@@ -1,26 +1,24 @@
 import { z } from "zod";
 
-const envSchema = z
-  .object({
-    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-    MONGODB_URI: z.string().min(1),
-    APP_URL: z.url(),
-    BETTER_AUTH_SECRET: z.string().min(32, "must be at least 32 characters"),
-    RESEND_API_KEY: z.string().optional(),
-    EMAIL_FROM: z.string().min(1),
-    OPENAI_API_KEY: z.string().optional(),
-    OPENAI_MODEL_STANDARD: z.string().default("gpt-6.1-terra"),
-    OPENAI_MODEL_STRONG: z.string().default("gpt-6.2-sol"),
-    TAVILY_API_KEY: z.string().optional(),
-    TAVILY_BASE_URL: z.url().default("https://api.tavily.com"),
-    AI_DAILY_LIMIT_USD: z.coerce.number().positive().default(3),
-    AI_MONTHLY_LIMIT_USD: z.coerce.number().positive().default(25),
-    AI_RUNS_PER_USER_PER_DAY: z.coerce.number().int().positive().default(15),
-  })
-  .refine((env) => env.NODE_ENV !== "production" || env.RESEND_API_KEY, {
-    path: ["RESEND_API_KEY"],
-    message: "is required in production",
-  });
+const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  MONGODB_URI: z.string().min(1),
+  APP_URL: z.url(),
+  BETTER_AUTH_SECRET: z.string().min(32, "must be at least 32 characters"),
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().min(1),
+  OPENAI_API_KEY: z.string().optional(),
+  OPENAI_MODEL_STANDARD: z.string().default("gpt-6.1-terra"),
+  OPENAI_MODEL_STRONG: z.string().default("gpt-6.2-sol"),
+  TAVILY_API_KEY: z.string().optional(),
+  TAVILY_BASE_URL: z.url().default("https://api.tavily.com"),
+  AI_DAILY_LIMIT_USD: z.coerce.number().positive().default(3),
+  AI_MONTHLY_LIMIT_USD: z.coerce.number().positive().default(25),
+  AI_RUNS_PER_USER_PER_DAY: z.coerce.number().int().positive().default(15),
+});
+
+/** Accounts need a confirmed email address, so nobody can register before email works. */
+export const isRegistrationOpen = () => getEnv().NODE_ENV !== "production" || Boolean(getEnv().RESEND_API_KEY);
 
 let cached: z.infer<typeof envSchema> | undefined;
 
