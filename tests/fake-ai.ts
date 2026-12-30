@@ -89,6 +89,10 @@ export async function startFakeAi(port = 0) {
   const queued = new Map<string, Reply[]>();
 
   const server = createServer(async (request, response) => {
+    if (request.url === "/models") {
+      const data = ["gpt-6.1-terra", "gpt-6.2-sol"].map((id) => ({ id, object: "model" }));
+      return response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ object: "list", data }));
+    }
     const body = (await json(request)) as AiRequest & { query: string };
     const send = (status: number, value: unknown) =>
       response.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(value));

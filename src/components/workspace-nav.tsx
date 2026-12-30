@@ -18,7 +18,7 @@ const PAGES = [
 export function WorkspaceNav({ base }: { base: string }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Business pages" className="mt-4 mb-8 flex gap-6 overflow-x-auto border-b">
+    <nav aria-label="Business pages" className="mt-4 mb-8 flex flex-wrap gap-x-6 gap-y-2 border-b">
       {PAGES.map(([path, label]) => {
         const current = path ? pathname.startsWith(base + path) : pathname === base;
         return (

@@ -6,7 +6,7 @@ const BASIS = { source: "", founder: "From you", assumption: "Assumption" };
 
 /** Statements with what they are based on, so facts and guesses never look the same. */
 export function Claims({ items, sources }: { items: Claim[]; sources: SourceLinks }) {
-  if (items.length === 0) return <p className="mt-2 text-sm text-muted-foreground">Nothing reliable was found.</p>;
+  if (items.length === 0) return <p className="mt-2 text-sm text-muted-foreground">Nothing to report here.</p>;
   return (
     <ul className="mt-2 space-y-3">
       {items.map((claim, i) => (

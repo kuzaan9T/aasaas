@@ -29,8 +29,7 @@ export default function LandingPage() {
       <section className="mt-20">
         <h2 className="text-xl font-semibold">The team</h2>
         <p className="mt-2 max-w-xl text-muted-foreground">
-          Aasaas is still being built. Today you can create an account and record your business. The agents below are
-          added next.
+          Seven specialists share the work. Each one sees your business, your answers and what the others found.
         </p>
         <dl className="mt-6 divide-y border-y">
           {TEAM.map(([role, work]) => (
@@ -40,6 +39,17 @@ export default function LandingPage() {
             </div>
           ))}
         </dl>
+      </section>
+
+      <section className="mt-16 max-w-2xl">
+        <h2 className="text-xl font-semibold">How it works</h2>
+        <ol className="mt-4 list-decimal space-y-3 pl-5">
+          <li>Describe your idea, your city and the money you have. The team asks about what is missing.</li>
+          <li>They research and write seven reports. Every statement shows a source, or is marked as an assumption.</li>
+          <li>You approve or reject the plan. Approved steps become tasks.</li>
+          <li>Take a hard choice to the Boardroom. Advisers argue it out in front of you, and you decide.</li>
+          <li>Add a real price or customer feedback. Only the affected parts of the plan are written again.</li>
+        </ol>
       </section>
     </>
   );

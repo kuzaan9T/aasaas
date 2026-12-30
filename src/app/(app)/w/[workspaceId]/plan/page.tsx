@@ -65,11 +65,11 @@ export default async function PlanPage({ params, searchParams }: Props) {
           </div>
         </section>
       )}
-      {open && <RunProgress run={run} />}
+      {open && run.status !== "awaiting_approval" && <RunProgress run={run} />}
 
       {report && selected && (
         <div className="grid gap-8 lg:grid-cols-[13rem_1fr]">
-          <nav aria-label="Reports" className="flex gap-4 overflow-x-auto lg:flex-col lg:gap-1">
+          <nav aria-label="Reports" className="flex flex-wrap gap-1 lg:flex-col">
             {written.map((id) => (
               <Link
                 key={id}

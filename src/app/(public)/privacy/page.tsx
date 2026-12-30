@@ -12,7 +12,7 @@ export default function PrivacyPage() {
         [
           "What we store",
           [
-            "Your name, email address, a protected form of your password that cannot be read back, and the business information you enter. For security we also store the IP address and browser type of each login session.",
+            "Your name, email address, a protected form of your password that cannot be read back, and the business information you enter. From an uploaded document we keep only the text, not the file. For security we also store the IP address and browser type of each login session.",
             "One cookie keeps you logged in. There is no advertising or visitor tracking.",
           ],
         ],
@@ -20,7 +20,9 @@ export default function PrivacyPage() {
           "Who receives data",
           [
             "Resend receives your email address in order to deliver confirmation and password emails.",
-            "The AI features are not active yet. When they are, OpenAI will receive the business information needed for each task, and Tavily will receive web search terms. This page will be updated first.",
+            "When you start a plan, a Boardroom session or a document, OpenAI receives the business information that task needs, including your notes and the text of the document. We ask OpenAI not to store the answers. OpenAI may keep requests for a limited time to detect abuse, under its own terms.",
+            "Tavily receives web search terms. The AI writes them, so they can mention your type of business and city.",
+            "Do not enter other people's private information, such as phone numbers or identity documents.",
             "We do not sell your data.",
           ],
         ],

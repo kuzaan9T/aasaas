@@ -19,6 +19,7 @@ export default function TermsPage() {
           "Not professional advice",
           [
             "Aasaas helps you think through a business. It does not replace a lawyer, an accountant or a licensed adviser. Estimates and projections are not promises. Check important facts yourself before spending money.",
+            "The reports are written by AI. They can be wrong or incomplete, even when they show a source. Open the source and read it yourself.",
           ],
         ],
         [

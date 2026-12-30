@@ -63,7 +63,7 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
                 {SCENARIOS.map((s) => <th key={s} className="p-3 text-right font-medium">{NAMES[s]}</th>)}
               </tr>
             </thead>
-            <tbody className="divide-y tabular-nums">
+            <tbody className="divide-y">
               <Row label="Sales" values={SCENARIOS.map((s) => String(result.scenarios[s].units))} />
               <Row label="Income" values={SCENARIOS.map((s) => money(result.scenarios[s].revenueCents))} />
               <Row label="Costs of the sales" values={SCENARIOS.map((s) => money(result.scenarios[s].variableCents))} />
@@ -139,9 +139,9 @@ const wholeNumber = (text: string) => (/^\d{1,7}$/.test(text.trim()) ? Number(te
 
 function Row({ label, values, strong }: { label: string; values: string[]; strong?: boolean }) {
   return (
-    <tr className={strong ? "font-semibold" : undefined}>
-      <th scope="row" className="p-3 text-left font-[inherit]">{label}</th>
-      {values.map((value, i) => <td key={i} className={`p-3 text-right ${value.includes("-") ? "text-destructive" : ""}`}>{value}</td>)}
+    <tr className={strong ? "font-semibold" : "font-normal"}>
+      <th scope="row" className="p-3 text-left [font-weight:inherit]">{label}</th>
+      {values.map((value, i) => <td key={i} className={`p-3 text-right whitespace-nowrap ${value.includes("-") ? "text-destructive" : ""}`}>{value}</td>)}
     </tr>
   );
 }
