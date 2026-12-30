@@ -36,7 +36,9 @@ export function AuthForm({ fields, submitLabel, onSubmit }: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5">
+    // "post" matters when a slow phone submits before the JavaScript is ready: the
+    // browser would otherwise put the password in the address.
+    <form method="post" onSubmit={submit} className="space-y-5">
       {fields.map((name) => {
         const { label, type, autoComplete, ...rest } = FIELDS[name];
         return (

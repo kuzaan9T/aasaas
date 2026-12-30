@@ -30,7 +30,6 @@ export default async function FinancesPage({ params }: { params: Promise<{ works
         </p>
       )}
       <FinanceEditor
-        key={saved ? String(saved.updatedAt) : "new"}
         workspaceId={workspace.id}
         currency={workspace.currency}
         budgetCents={workspace.budgetCents ?? null}

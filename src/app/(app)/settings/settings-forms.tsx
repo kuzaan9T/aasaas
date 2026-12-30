@@ -24,7 +24,7 @@ export function NameForm({ name }: { name: string }) {
   }
 
   return (
-    <form onSubmit={save} className="space-y-4">
+    <form method="post" onSubmit={save} className="space-y-4">
       <Field id="name" label="Your name">
         <Input name="name" defaultValue={name} autoComplete="name" required maxLength={100} />
       </Field>
