@@ -1,45 +1,7 @@
-import { randomUUID } from "node:crypto";
-import { readFile, readdir } from "node:fs/promises";
-import { type Page, expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { expectNoSidewaysScroll, logIn, openEmailedLink, register, visitor } from "./helpers";
 
-const MAIL = "test-results/mail";
-const password = "correct-horse-battery";
-
-/** Login attempts are limited per address, so every visitor in these tests gets their own. */
-const visitor = () => ({ "x-forwarded-for": `10.${[1, 2, 3].map(() => Math.floor(Math.random() * 250) + 1).join(".")}` });
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
-
-/** Opens the newest link that the app "emailed" to this address. */
-async function openEmailedLink(page: Page, to: string, subject: string) {
-  let link: string | undefined;
-  await expect
-    .poll(async () => {
-      const files = (await readdir(MAIL).catch(() => [])).sort().reverse();
-      const emails = await Promise.all(files.map(async (f) => JSON.parse(await readFile(`${MAIL}/${f}`, "utf8"))));
-      const email = emails.find((e) => [e.to].flat().includes(to) && e.subject.startsWith(subject));
-      return (link = email?.text.match(/https?:\S+/)?.[0]);
-    })
-    .toBeTruthy();
-  await page.goto(link!);
-}
-
-async function register(page: Page) {
-  const email = `${randomUUID()}@example.com`;
-  await page.goto("/register");
-  await page.getByLabel("Your name").fill("Test Founder");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("New password").fill(password);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByRole("status")).toContainText("We sent a link");
-  return email;
-}
-
-async function logIn(page: Page, email: string, pass = password) {
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(pass);
-  await page.getByRole("button", { name: "Log in" }).click();
-}
 
 test("register, confirm, add a business, log out and find it again", async ({ page, browser }) => {
   const email = await register(page);
@@ -59,8 +21,7 @@ test("register, confirm, add a business, log out and find it again", async ({ pa
   await expect(page.getByText("USD 1,000.00")).toBeVisible();
   const url = page.url();
 
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
+  await expectNoSidewaysScroll(page);
 
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/login/);
