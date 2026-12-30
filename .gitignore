@@ -1,0 +1,30 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets: only .env.example may be committed
+.env*
+!.env.example
+
+# tests
+coverage/
+playwright-report/
+test-results/
+
+# local files that are not part of the product
+/the plan.txt
+/Dugsiiye-Final-Project-Requirements.pdf
+.claude/
+
+# misc
+*.log
+.DS_Store
+.vscode/
+
+# development emails written by src/lib/email.ts
+.mail/
