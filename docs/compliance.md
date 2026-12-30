@@ -7,7 +7,7 @@
 | # | Requirement | Status | Evidence, or what is missing |
 |---|---|---|---|
 | 1 | Problem solving | Built | Idea to approved plan, decision, tasks and updated plan. Tested as one journey in `journey.spec.ts` |
-| 2 | Agentic or AI-powered | Built | Seven agents that search, build on each other, criticise and debate. **Not yet run with the real AI service** |
+| 2 | Agentic or AI-powered | Built | Seven agents that search, build on each other, criticise and debate. A plan and Boardroom sessions were run with the real OpenAI service on 30 December 2026: 25 requests, about 2.5 minutes, $0.18. Real web search is not tested yet |
 | 3 | Full-stack | Built | Next.js pages, API routes and a separate worker |
 | 4 | Database | Built | Linked MongoDB collections with indexes and a diagram in `architecture.md` |
 | 5 | UX/UI | Built | Whole journey tested at desktop and phone sizes |

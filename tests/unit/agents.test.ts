@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkTasks, toFinance, verifyClaims } from "@/agents/agents";
+import { type RawReport, checkReport, checkTasks, toFinance, verifyClaims } from "@/agents/agents";
 
 const known = new Set(["S1"]);
 
@@ -26,6 +26,18 @@ it("stores amounts as whole cents", () => {
     known,
   );
   expect(finance).toMatchObject({ priceCents: 1999, monthlyUnits: { conservative: 1 }, costs: [{ amountCents: 29, basis: "assumption" }] });
+});
+
+it("refuses placeholder figures", () => {
+  const report = (price: number, base: number, amounts: number[]): RawReport => ({
+    summary: "", sections: {}, missingInformation: [], changes: [],
+    finance: {
+      unitName: "bag", price, monthlyUnits: { conservative: 0, base, optimistic: base },
+      costs: amounts.map((amount, i) => ({ label: "Cost", type: i === 0 ? "fixed" : "variable", amount, basis: "assumption", sourceRefs: [] })),
+    },
+  });
+  expect(checkReport(report(5, 40, [90, 2]))).toEqual([]);
+  expect(checkReport(report(1, 0, []))).toHaveLength(3);
 });
 
 it("refuses tasks that depend on themselves or on later tasks", () => {
