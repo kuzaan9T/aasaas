@@ -66,6 +66,7 @@ case $action in
     else
       compose "$version" logs --tail 100 web worker || true
       if [ -n "$current" ] && start "$current"; then
+        [ "$version" = "$current" ] || docker rmi "aasaas-app:$version" >> "$log" 2>&1 || true
         stop "The new version did not start. Went back to $current. Details: $log on the server."
       fi
       [ -n "$current" ] || compose "$version" stop web worker || true

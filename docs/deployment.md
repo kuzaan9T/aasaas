@@ -84,7 +84,7 @@ Check the OpenAI key and models: `docker exec aasaas-worker-1 node_modules/.bin/
 
 ## Go back to the previous version
 
-A release that does not become healthy is replaced by the previous version automatically. To go back by hand, run this on the server:
+A release that does not become healthy is replaced by the previous version automatically. The site can be unreachable for up to two minutes while that happens. To go back by hand, run this on the server:
 
 ```bash
 aasaas-deploy status
