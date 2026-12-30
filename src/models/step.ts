@@ -1,4 +1,4 @@
-import { type HydratedDocument, type InferSchemaType, Schema, model, models, type Model } from "mongoose";
+import mongoose, { type HydratedDocument, type InferSchemaType, type Model, Schema } from "mongoose";
 
 export const STEP_STATUSES = ["queued", "running", "completed", "failed", "cancelled"] as const;
 
@@ -30,4 +30,4 @@ stepSchema.index({ status: 1, availableAt: 1 });
 
 type Step = InferSchemaType<typeof stepSchema>;
 export type StepDoc = HydratedDocument<Step>;
-export const StepModel = (models.Step as Model<Step>) ?? model("Step", stepSchema);
+export const StepModel = (mongoose.models.Step as Model<Step>) ?? mongoose.model("Step", stepSchema);

@@ -1,4 +1,4 @@
-import { type InferSchemaType, type HydratedDocument, Schema, model, models, type Model } from "mongoose";
+import mongoose, { type InferSchemaType, type HydratedDocument, type Model, Schema } from "mongoose";
 import { CURRENCIES, STAGES } from "@/lib/workspace-schema";
 
 const workspaceSchema = new Schema(
@@ -22,4 +22,4 @@ const workspaceSchema = new Schema(
 
 type Workspace = InferSchemaType<typeof workspaceSchema>;
 export type WorkspaceDoc = HydratedDocument<Workspace>;
-export const WorkspaceModel = (models.Workspace as Model<Workspace>) ?? model("Workspace", workspaceSchema);
+export const WorkspaceModel = (mongoose.models.Workspace as Model<Workspace>) ?? mongoose.model("Workspace", workspaceSchema);

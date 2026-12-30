@@ -1,4 +1,4 @@
-import { type HydratedDocument, type InferSchemaType, Schema, model, models, type Model } from "mongoose";
+import mongoose, { type HydratedDocument, type InferSchemaType, type Model, Schema } from "mongoose";
 
 export const RUN_STATUSES = [
   "queued",
@@ -24,4 +24,4 @@ runSchema.index({ workspaceId: 1, createdAt: -1 });
 
 type Run = InferSchemaType<typeof runSchema>;
 export type RunDoc = HydratedDocument<Run>;
-export const RunModel = (models.Run as Model<Run>) ?? model("Run", runSchema);
+export const RunModel = (mongoose.models.Run as Model<Run>) ?? mongoose.model("Run", runSchema);

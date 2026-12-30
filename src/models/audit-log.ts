@@ -1,4 +1,4 @@
-import { type InferSchemaType, Schema, model, models, type Model } from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 
 const auditLogSchema = new Schema(
   {
@@ -13,4 +13,4 @@ const auditLogSchema = new Schema(
 auditLogSchema.index({ workspaceId: 1, createdAt: -1 });
 
 type AuditLog = InferSchemaType<typeof auditLogSchema>;
-export const AuditLogModel = (models.AuditLog as Model<AuditLog>) ?? model("AuditLog", auditLogSchema);
+export const AuditLogModel = (mongoose.models.AuditLog as Model<AuditLog>) ?? mongoose.model("AuditLog", auditLogSchema);
