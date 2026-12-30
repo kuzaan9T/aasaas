@@ -1,21 +1,95 @@
 import { randomUUID } from "node:crypto";
 import type { Types } from "mongoose";
-import { type RunDoc, RunModel } from "@/models/run";
+import { AppError } from "@/lib/errors";
+import { type RunDoc, type RunInput, type RunKind, RunModel } from "@/models/run";
 import { type StepDoc, StepModel } from "@/models/step";
 
 export const MAX_ATTEMPTS = 3;
 export const LEASE_MS = 60_000;
 const RETRY_DELAY_MS = 5_000;
 
-export type StepPlan = { key: string; dependsOn?: string[] };
+/** Marks a step that waits for the founder. No worker can take it. */
+const FOUNDER = "founder";
+
+export type StepPlan = { key: string; dependsOn?: string[]; waitForFounder?: boolean };
 
 /** Saves a run and its steps. The worker picks them up from the database. */
-export async function createRun(workspaceId: Types.ObjectId, kind: string, plan: StepPlan[]): Promise<RunDoc> {
-  const run = await RunModel.create({ workspaceId, kind });
-  await StepModel.insertMany(
-    plan.map(({ key, dependsOn = [] }) => ({ runId: run._id, workspaceId, key, dependsOn, waitingOn: dependsOn })),
-  );
+export async function createRun(
+  workspaceId: Types.ObjectId,
+  kind: RunKind,
+  plan: StepPlan[],
+  options: { input?: RunInput; needsApproval?: boolean } = {},
+): Promise<RunDoc> {
+  const run = await RunModel.create({ workspaceId, kind, ...options }).catch((error) => {
+    if (error.code === 11000) throw new AppError(409, "A job of this kind is already open. Finish or cancel it first.");
+    throw error;
+  });
+  await addSteps(run, plan);
   return run;
+}
+
+/** Adds steps to a run. Each key is saved once, so repeating this is safe. */
+export async function addSteps(run: RunDoc, plan: StepPlan[]) {
+  await StepModel.bulkWrite(
+    plan.map(({ key, dependsOn = [], waitForFounder }) => ({
+      updateOne: {
+        filter: { runId: run._id, key },
+        update: {
+          $setOnInsert: {
+            workspaceId: run.workspaceId,
+            dependsOn,
+            waitingOn: waitForFounder ? [...dependsOn, FOUNDER] : dependsOn,
+          },
+        },
+        upsert: true,
+      },
+    })),
+  );
+}
+
+/** Finishes a step on behalf of the founder. Works once. */
+export async function completeFounderStep(runId: Types.ObjectId, key: string, output: unknown) {
+  const result = await StepModel.updateOne(
+    { runId, key, status: "queued", waitingOn: FOUNDER },
+    { $set: { status: "completed", output, finishedAt: new Date() } },
+  );
+  if (result.matchedCount === 0) return false;
+  await RunModel.updateOne({ _id: runId, status: "awaiting_information" }, { $set: { status: "running" } });
+  await settleRun(runId);
+  return true;
+}
+
+/** Tries the unfinished steps again. Finished work is kept. */
+export async function retryRun(run: RunDoc) {
+  const changed = await RunModel.updateOne(
+    { _id: run._id, status: "failed" },
+    { $set: { status: "running", finishedAt: null } },
+  ).catch((error) => {
+    if (error.code === 11000) throw new AppError(409, "A newer job of this kind is open. Finish or cancel it first.");
+    throw error;
+  });
+  if (changed.matchedCount === 0) throw new AppError(409, "Only a stopped job can be tried again.");
+  for (const step of await StepModel.find({ runId: run._id, status: { $in: ["failed", "cancelled"] } })) {
+    await StepModel.updateOne(
+      { _id: step._id },
+      { $set: { status: "queued", attempts: 0, waitingOn: step.dependsOn, availableAt: new Date(), error: null, finishedAt: null } },
+    );
+  }
+  await settleRun(run._id);
+}
+
+/** Stops a run. A step in progress loses its claim, so its result is not saved. */
+export async function cancelRun(run: RunDoc) {
+  const finishedAt = new Date();
+  const changed = await RunModel.updateOne(
+    { _id: run._id, status: { $in: ["queued", "running", "awaiting_information"] } },
+    { $set: { status: "cancelled", finishedAt } },
+  );
+  if (changed.matchedCount === 0) throw new AppError(409, "This job can no longer be cancelled.");
+  await StepModel.updateMany(
+    { runId: run._id, status: { $in: ["queued", "running"] } },
+    { $set: { status: "cancelled", claimToken: null, leaseUntil: null, finishedAt } },
+  );
 }
 
 /**
@@ -111,7 +185,9 @@ export async function settleRun(runId: Types.ObjectId) {
   // read. Ended steps never change, so once all have ended this answer is final.
   const statuses = await StepModel.distinct("status", { runId });
   if (statuses.length === 0 || statuses.includes("queued") || statuses.includes("running")) return;
-  const status = statuses.every((s) => s === "completed") ? "completed" : "failed";
+  const run = await RunModel.findById(runId);
+  const succeeded = statuses.every((s) => s === "completed");
+  const status = !succeeded ? "failed" : run?.needsApproval ? "awaiting_approval" : "completed";
   await RunModel.updateOne(
     { _id: runId, status: { $in: ["queued", "running"] } },
     { $set: { status, finishedAt: new Date() } },
@@ -127,7 +203,8 @@ export async function recover(now = new Date()) {
     { status: "running", leaseUntil: { $lt: now }, attempts: { $gte: MAX_ATTEMPTS } },
     { $set: { status: "failed", error: "The step stopped unexpectedly.", finishedAt: now, claimToken: null, leaseUntil: null } },
   );
-  for (const run of await RunModel.find({ status: { $in: ["queued", "running"] } }).select("_id")) {
+  const unfinished = ["queued", "running", "awaiting_information"] as const;
+  for (const run of await RunModel.find({ status: { $in: unfinished } }).select("_id")) {
     await settleRun(run._id);
   }
 }

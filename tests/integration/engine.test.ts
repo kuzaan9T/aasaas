@@ -12,7 +12,7 @@ setUpTestDb();
 const workspaceId = new Types.ObjectId();
 const later = (ms: number) => new Date(Date.now() + ms);
 const afterLease = () => later(LEASE_MS + 1_000);
-const start = (...plan: Parameters<typeof createRun>[2]) => createRun(workspaceId, "test", plan);
+const start = (...plan: Parameters<typeof createRun>[2]) => createRun(workspaceId, "plan", plan);
 const claim = async (now?: Date) => (await claimStep(now)) ?? expect.unreachable("no step was ready");
 const step = (key: string) => StepModel.findOne({ key }).orFail();
 const runStatus = async () => (await RunModel.findOne().orFail()).status;

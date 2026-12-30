@@ -12,7 +12,7 @@ setUpTestDb();
 // Starts the real program, exactly as the server does. The other tests load the
 // code through Vitest, which accepts imports that plain Node.js refuses.
 it("starts, takes work from the database and closes the run", async () => {
-  const run = await createRun(new Types.ObjectId(), "test", [{ key: "step-without-handler" }]);
+  const run = await createRun(new Types.ObjectId(), "plan", [{ key: "step-without-handler" }]);
   const worker = spawn(process.execPath, ["--import", "tsx", "src/worker.ts"], { env: process.env });
   let log = "";
   for (const stream of [worker.stdout, worker.stderr]) stream.on("data", (chunk) => (log += chunk));

@@ -1,4 +1,301 @@
+import type { z } from "zod";
+import {
+  AGENTS,
+  AGENT_IDS,
+  ADVISERS,
+  type AgentId,
+  type Position,
+  type RawReport,
+  type ReportContent,
+  chairSchema,
+  checkReport,
+  checkTasks,
+  conclusionSchema,
+  critiqueSchema,
+  extractionSchema,
+  instructionsFor,
+  positionSchema,
+  questionsSchema,
+  reportSchema,
+  reviewSchema,
+  searchPlanSchema,
+  toFinance,
+  verifyClaims,
+} from "@/agents/agents";
+import { type AskOptions, askAi } from "@/agents/ai";
+import { buildContext } from "@/agents/context";
+import { searchWeb } from "@/agents/search";
+import { AppError } from "@/lib/errors";
+import { DocumentModel } from "@/models/document";
+import { FinanceModel } from "@/models/finance";
+import { KnowledgeModel } from "@/models/knowledge";
+import { ReportModel } from "@/models/report";
+import { type RunDoc, RunModel } from "@/models/run";
+import { type StepDoc, StepModel } from "@/models/step";
+import { type WorkspaceDoc, WorkspaceModel } from "@/models/workspace";
+import { addSteps, completeFounderStep } from "./engine";
 import type { StepHandler } from "./process-step";
 
-/** Which code runs for each step key. The seven agents are registered here on Day 2. */
-export const handlers: Record<string, StepHandler> = {};
+const MAX_QUESTIONS = 5;
+const MAX_SEARCHES = 6;
+const SEARCH_ROUNDS = 2;
+const MAX_ADVISERS = 3;
+
+type Job = { step: StepDoc; run: RunDoc; workspace: WorkspaceDoc; signal: AbortSignal };
+/** A step key is "name" or "name:agent", for example "report:critic". */
+type Work = (job: Job, agent: AgentId) => Promise<unknown>;
+
+const WORK: Record<string, Work> = { intake, report, chair, research, position, review, critique, conclusion, extract };
+
+export function findHandler(key: string): StepHandler | undefined {
+  const [name = "", agent = "project_manager"] = key.split(":");
+  const work = WORK[name];
+  if (!work || !AGENT_IDS.includes(agent as AgentId)) return undefined;
+  return async (step, signal) => {
+    const [run, workspace] = await Promise.all([
+      RunModel.findById(step.runId),
+      WorkspaceModel.findById(step.workspaceId),
+    ]);
+    if (!run || !workspace) throw new AppError(404, "This business was deleted.");
+    return work({ step, run, workspace, signal }, agent as AgentId);
+  };
+}
+
+function ask<T extends z.ZodType>(
+  job: Job,
+  agent: AgentId,
+  task: string,
+  input: unknown,
+  schemaName: string,
+  schema: T,
+  check?: AskOptions<T>["check"],
+) {
+  return askAi({
+    spender: { workspaceId: job.workspace._id, runId: job.run._id },
+    tier: AGENTS[agent].tier,
+    instructions: instructionsFor(agent, task),
+    input,
+    schema,
+    schemaName,
+    check,
+    signal: job.signal,
+  });
+}
+
+/** The Project Manager asks for missing facts before the others start. */
+async function intake(job: Job) {
+  const { data } = await buildContext(job.workspace, job.run);
+  const { questions } = await ask(
+    job,
+    "project_manager",
+    `List at most ${MAX_QUESTIONS} short questions whose answers would change the plan and that only the founder can answer. Do not ask for anything already given. An empty list is fine.`,
+    data,
+    "intake_questions",
+    questionsSchema,
+  );
+  const selected = questions.slice(0, MAX_QUESTIONS);
+  if (selected.length === 0) {
+    await completeFounderStep(job.run._id, "answers", []);
+  } else {
+    await RunModel.updateOne(
+      { _id: job.run._id, status: "running" },
+      { $set: { questions: selected, status: "awaiting_information" } },
+    );
+  }
+  return { questions: selected };
+}
+
+/** The agent chooses its searches, reads the results and may then search once more. */
+async function searchFor(job: Job, goal: string) {
+  const done: { query: string; results: { title: string; excerpt: string }[] }[] = [];
+  for (let round = 0; round < SEARCH_ROUNDS && done.length < MAX_SEARCHES; round++) {
+    const { data } = await buildContext(job.workspace, job.run);
+    const { queries } = await ask(
+      job,
+      "market_researcher",
+      `${goal} Choose up to 3 web searches in the language most likely to give results. Search the founder's own city first, then comparable places nearby. Return no searches when the results are already enough.`,
+      { business: data.business, goal, searchesDone: done },
+      "search_plan",
+      searchPlanSchema,
+    );
+    const next = queries.slice(0, Math.min(3, MAX_SEARCHES - done.length));
+    if (next.length === 0) break;
+    for (const query of next) {
+      const results = await searchWeb({ workspaceId: job.workspace._id, runId: job.run._id }, query, job.signal);
+      done.push({ query, results: results.map(({ title, excerpt }) => ({ title, excerpt })) });
+    }
+  }
+  return done.map(({ query, results }) => ({ query, found: results.length }));
+}
+
+async function report(job: Job, agent: AgentId) {
+  const saved = await ReportModel.findOne({ stepId: job.step._id });
+  if (saved) return { reportId: saved.id }; // an earlier attempt saved it before stopping
+
+  const isUpdate = job.run.kind === "update";
+  const searches =
+    agent === "market_researcher"
+      ? await searchFor(job, isUpdate ? "Check the newly confirmed information." : "Find competitors, prices and customers for this business.")
+      : [];
+  const { data, knownRefs } = await buildContext(job.workspace, job.run);
+  const newInformation = job.run.input.knowledgeId ? await KnowledgeModel.findById(job.run.input.knowledgeId).lean() : null;
+  // After the first approval the figures belong to the founder, and agents only explain them.
+  const proposeFinance = !isUpdate && !(await FinanceModel.exists({ workspaceId: job.workspace._id }));
+  const raw = await ask(
+    job,
+    agent,
+    isUpdate
+      ? `New confirmed information has arrived. Write a new version of your "${AGENTS[agent].report}" report. Keep what is still true, change what the new information affects, and list each difference in changes.${agent === "project_manager" ? " Propose tasks only for new work." : ""}`
+      : `Write your "${AGENTS[agent].report}" report.${agent === "project_manager" ? " Propose 5 to 12 concrete tasks in the order they should be done." : ""}`,
+    { ...data, searches, newInformation: newInformation && { kind: newInformation.kind, title: newInformation.title, details: newInformation.details } },
+    `${agent}_report`,
+    reportSchema(agent, { proposeFinance }),
+    checkReport,
+  );
+  return { reportId: await saveReport(job, agent, toContent(raw, knownRefs)) };
+}
+
+function toContent({ finance, sections, ...rest }: RawReport, known: Set<string>): ReportContent {
+  return {
+    ...rest,
+    sections: Object.fromEntries(Object.entries(sections).map(([key, items]) => [key, verifyClaims(items, known)])),
+    ...(finance && { finance: toFinance(finance, known) }),
+  };
+}
+
+/** Saves a draft with the next version number. The unique step id allows only one report per step. */
+async function saveReport({ step, run, workspace }: Job, agent: AgentId, content: ReportContent): Promise<string> {
+  const workspaceId = workspace._id;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const latest = await ReportModel.findOne({ workspaceId, agent }).sort({ version: -1 }).select("version");
+    try {
+      const saved = await ReportModel.create({
+        workspaceId, runId: run._id, stepId: step._id, agent, content, version: (latest?.version ?? 0) + 1,
+      });
+      return saved.id;
+    } catch (error) {
+      if ((error as { code?: number }).code !== 11000) throw error;
+      const existing = await ReportModel.findOne({ stepId: step._id });
+      if (existing) return existing.id;
+      // Otherwise another run took this version number, so try the next one.
+    }
+  }
+  throw new Error("The report could not be saved.");
+}
+
+// ---------------------------------------------------------------- Boardroom
+
+/** Chooses who takes part, then adds the rounds. The number of rounds is fixed, so a debate always ends. */
+async function chair(job: Job) {
+  const { question, research: withResearch } = job.run.input;
+  const { data } = await buildContext(job.workspace, job.run);
+  const choice = await ask(
+    job,
+    "project_manager",
+    `Choose the 2 or 3 advisers whose knowledge matters most for the founder's question. Available: ${ADVISERS.join(", ")}.`,
+    { question, business: data.business },
+    "boardroom_chair",
+    chairSchema,
+    ({ advisers }) => (new Set(advisers).size < 2 ? ["Choose at least 2 different advisers."] : []),
+  );
+  const advisers = [...new Set(choice.advisers)].slice(0, MAX_ADVISERS);
+  const positions = advisers.map((id) => `position:${id}`);
+  const reviews = advisers.map((id) => `review:${id}`);
+  await addSteps(job.run, [
+    ...(withResearch ? [{ key: "research:market_researcher", dependsOn: ["chair"] }] : []),
+    ...positions.map((key) => ({ key, dependsOn: [withResearch ? "research:market_researcher" : "chair"] })),
+    { key: "critique:critic", dependsOn: positions },
+    ...reviews.map((key) => ({ key, dependsOn: positions })),
+    { key: "conclusion", dependsOn: ["critique:critic", ...reviews] },
+  ]);
+  return { advisers, reason: choice.reason };
+}
+
+async function research(job: Job) {
+  const { question, note } = job.run.input;
+  return { searches: await searchFor(job, `Find evidence for this decision: ${question} ${note ?? ""}`.trim()) };
+}
+
+/** Round 1. Each adviser answers alone, without seeing the others. */
+async function position(job: Job, agent: AgentId) {
+  const { data, knownRefs } = await buildContext(job.workspace, job.run);
+  const answer = await ask(
+    job,
+    agent,
+    "Take a clear position on the founder's question from your own field. In reasoning, give the reasons in 2 to 4 sentences.",
+    { question: job.run.input.question, founderNote: job.run.input.note, ...data },
+    "boardroom_position",
+    positionSchema,
+  );
+  return { ...answer, evidence: verifyClaims(answer.evidence, knownRefs) };
+}
+
+/** Earlier contributions of this session, by agent name. */
+async function contributions(job: Job, prefix: string) {
+  const steps = await StepModel.find({ runId: job.run._id, status: "completed", key: new RegExp(`^${prefix}:`) }).lean();
+  return steps.map((s) => ({ agent: AGENTS[s.key.split(":")[1] as AgentId].name, ...(s.output as Position) }));
+}
+
+/** Round 2. Advisers answer each other, and the Critic checks everyone. */
+async function review(job: Job, agent: AgentId) {
+  const { data } = await buildContext(job.workspace, job.run);
+  return ask(
+    job,
+    agent,
+    `Respond to each of the other positions. You are the ${AGENTS[agent].name}; do not respond to yourself. Disagree when you have a reason, and change your mind when the others are right.`,
+    { question: job.run.input.question, positions: await contributions(job, "position"), business: data.business, calculatedFinances: data.calculatedFinances },
+    "boardroom_review",
+    reviewSchema,
+  );
+}
+async function critique(job: Job) {
+  const { data } = await buildContext(job.workspace, job.run);
+  return ask(
+    job,
+    "critic",
+    "Check every position in this debate.",
+    { question: job.run.input.question, positions: await contributions(job, "position"), business: data.business, calculatedFinances: data.calculatedFinances, sources: data.sources },
+    "boardroom_critique",
+    critiqueSchema,
+  );
+}
+
+/** Round 3. One recommendation, with the disagreements left visible. */
+async function conclusion(job: Job) {
+  const { data } = await buildContext(job.workspace, job.run);
+  return ask(
+    job,
+    "project_manager",
+    "Conclude the debate for the founder. Do not hide disagreement: list every point the advisers still see differently. Give 2 to 5 next steps.",
+    {
+      question: job.run.input.question,
+      positions: await contributions(job, "position"),
+      reviews: await contributions(job, "review"),
+      critique: await contributions(job, "critique"),
+      business: data.business,
+      calculatedFinances: data.calculatedFinances,
+    },
+    "boardroom_conclusion",
+    conclusionSchema,
+    ({ nextSteps }) => checkTasks(nextSteps),
+  );
+}
+
+// ---------------------------------------------------------------- Documents
+
+/** Reads amounts and facts from an uploaded document. The founder checks them before they are used. */
+async function extract(job: Job) {
+  const document = await DocumentModel.findOne({ _id: job.run.input.documentId, workspaceId: job.workspace._id });
+  if (!document) throw new AppError(404, "The document was deleted.");
+  const extracted = await ask(
+    job,
+    "project_manager",
+    "Read this document the founder uploaded. Copy its facts and amounts exactly. Do not estimate, convert or add anything that is not written in it. If it has no amounts, leave costs empty.",
+    { businessCurrency: job.workspace.currency, documentName: document.name, documentText: document.text },
+    "document_extraction",
+    extractionSchema,
+    ({ costs }) => (costs.some((c) => c.amount < 0) ? ["Amounts must not be negative."] : []),
+  );
+  await DocumentModel.updateOne({ _id: document._id }, { $set: { extracted } });
+  return { documentId: document.id };
+}

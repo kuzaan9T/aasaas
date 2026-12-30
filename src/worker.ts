@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import mongoose from "mongoose";
 import { claimStep, recover } from "./engine/engine";
-import { handlers } from "./engine/handlers";
+import { findHandler } from "./engine/handlers";
 import { processStep } from "./engine/process-step";
 import { connectDb } from "./lib/db";
 
@@ -32,7 +32,7 @@ async function loop(task: () => Promise<number>) {
 async function takeOneStep() {
   const step = await claimStep();
   if (!step) return IDLE_MS;
-  await processStep(step, handlers[step.key]);
+  await processStep(step, findHandler(step.key));
   return 0;
 }
 
