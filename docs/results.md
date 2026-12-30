@@ -32,6 +32,7 @@ The complete journey was run twice on https://aasaas.org, each time with a new a
 - The quotation price (187.50) and the Boardroom decision appeared in later reports, so the business memory works.
 - A second user could not open or delete the first user's business.
 - All nine business pages fit a phone screen and loaded in 1.2 to 1.5 seconds.
+- A final click-through of every page passed 31 of 31 checks on desktop and on a phone: menus, links, forms, loading states, and messages for wrong input, a wrong file and a lost connection.
 - "Continue with Google" opens Google's login page for aasaas.org.
 
 ## Deployment tests

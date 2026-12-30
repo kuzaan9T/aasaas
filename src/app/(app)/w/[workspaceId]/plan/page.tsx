@@ -44,7 +44,7 @@ export default async function PlanPage({ params, searchParams }: Props) {
           <p>
             {hasPlan
               ? "The team can plan everything again from the start. For one new fact, use New information instead: it is faster and updates only what changed."
-              : "Seven specialists will research your market, plan the business and challenge each other's work. This takes several minutes. Nothing becomes part of your plan until you approve it."}
+              : "Seven specialists will research your market, plan the business and challenge each other's work. This takes about two minutes. Nothing becomes part of your plan until you approve it."}
           </p>
           <div className="mt-4">
             <ActionButton url={api} label={hasPlan ? "Plan again" : "Start planning"} busyLabel="Starting..." variant={hasPlan ? "outline" : "default"} />
