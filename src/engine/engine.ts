@@ -107,11 +107,14 @@ export async function settleRun(runId: Types.ObjectId) {
     { $set: { status: "cancelled", error: "An earlier step failed.", finishedAt: new Date() } },
   );
 
-  const unfinished = await StepModel.exists({ runId, status: { $in: ["queued", "running"] } });
-  if (unfinished || steps.length === 0) return;
+  // Read again: another worker may have finished or failed a step since the first
+  // read. Ended steps never change, so once all have ended this answer is final.
+  const statuses = await StepModel.distinct("status", { runId });
+  if (statuses.length === 0 || statuses.includes("queued") || statuses.includes("running")) return;
+  const status = statuses.every((s) => s === "completed") ? "completed" : "failed";
   await RunModel.updateOne(
     { _id: runId, status: { $in: ["queued", "running"] } },
-    { $set: { status: dead.size > 0 ? "failed" : "completed", finishedAt: new Date() } },
+    { $set: { status, finishedAt: new Date() } },
   );
 }
 

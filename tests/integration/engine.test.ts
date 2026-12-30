@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { describe, expect, it, vi } from "vitest";
-import { LEASE_MS, MAX_ATTEMPTS, claimStep, completeStep, createRun, failStep, recover, renewLease } from "@/engine/engine";
+import { LEASE_MS, MAX_ATTEMPTS, claimStep, completeStep, createRun, failStep, recover, renewLease, settleRun } from "@/engine/engine";
 import { processStep } from "@/engine/process-step";
 import { AppError } from "@/lib/errors";
 import { RunModel } from "@/models/run";
@@ -102,6 +102,18 @@ describe("failures", () => {
     expect((await step("a")).output).toBe("kept");
     expect((await step("c")).status).toBe("cancelled");
     expect((await step("d")).status).toBe("cancelled");
+    expect(await runStatus()).toBe("failed");
+  });
+});
+
+describe("closing a run", () => {
+  it("never reports success when a step fails while the run is being checked", async () => {
+    const run = await start({ key: "a" });
+    const a = await claim();
+    const before = await StepModel.find(); // what a slow check saw: still running
+    await StepModel.updateOne({ _id: a._id }, { status: "failed" });
+    vi.spyOn(StepModel, "find").mockResolvedValueOnce(before);
+    await settleRun(run._id);
     expect(await runStatus()).toBe("failed");
   });
 });
