@@ -43,7 +43,7 @@ export default function LandingPage() {
 
       <section className="mt-16 max-w-2xl">
         <h2 className="text-xl font-semibold">How it works</h2>
-        <ol className="mt-4 list-decimal space-y-3 pl-5">
+        <ol className="mt-4 list-decimal space-y-3 pl-7">
           <li>Describe your idea, your city and the money you have. The team asks about what is missing.</li>
           <li>They research and write seven reports. Every statement shows a source, or is marked as an assumption.</li>
           <li>You approve or reject the plan. Approved steps become tasks.</li>

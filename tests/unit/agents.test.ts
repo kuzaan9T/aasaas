@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type RawReport, checkReport, checkTasks, toFinance, verifyClaims } from "@/agents/agents";
+import { type RawReport, checkReport, checkTasks, removeLabels, toFinance, verifyClaims } from "@/agents/agents";
 
 const known = new Set(["S1"]);
 
@@ -17,6 +17,14 @@ describe("verifyClaims", () => {
       { basis: "assumption", sourceRefs: [] },
       { basis: "founder", sourceRefs: [] },
     ]);
+  });
+});
+
+it("removes source labels from texts but keeps the lists of sources", () => {
+  const claim = { text: "Likenew has a locker (S23, S24). UClean washes [S3]. Size (S) fits.", sourceRefs: ["S23", "S24"] };
+  expect(removeLabels({ claims: [claim], count: 2 })).toEqual({
+    claims: [{ text: "Likenew has a locker. UClean washes. Size (S) fits.", sourceRefs: ["S23", "S24"] }],
+    count: 2,
   });
 });
 

@@ -3,6 +3,7 @@
 
 export const SCENARIOS = ["conservative", "base", "optimistic"] as const;
 export type Scenario = (typeof SCENARIOS)[number];
+export const SCENARIO_NAMES: Record<Scenario, string> = { conservative: "Careful", base: "Expected", optimistic: "Good" };
 
 export const COST_TYPES = {
   startup: "One-time, before opening",

@@ -46,10 +46,12 @@ export default async function RisksPage({ params }: { params: Promise<{ workspac
           <h2 className="text-lg font-semibold">Assumptions in your plan</h2>
           <p className="mt-1 text-muted-foreground">Nobody has checked these yet. When you learn the truth, add it under New information.</p>
           {assumptions.map(({ agent, items }) => (
-            <div key={agent} className="mt-6">
-              <h3 className="font-semibold">{AGENTS[agent].report}</h3>
+            <details key={agent} className="mt-4">
+              <summary className="cursor-pointer font-semibold">
+                {AGENTS[agent].report} <span className="text-sm font-normal text-muted-foreground">{items.length}</span>
+              </summary>
               <Claims items={items} sources={sources} />
-            </div>
+            </details>
           ))}
         </section>
       )}

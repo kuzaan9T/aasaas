@@ -8,14 +8,13 @@ import { Select } from "@/components/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAction } from "@/components/use-action";
-import { COST_TYPES, type CostItem, type CostType, SCENARIOS, type Scenario, calculateFinance } from "@/lib/finance";
+import { COST_TYPES, type CostItem, type CostType, SCENARIOS, SCENARIO_NAMES, type Scenario, calculateFinance } from "@/lib/finance";
 import { formatMoney, parseMoney } from "@/lib/money";
 
 type CostRow = { label: string; type: CostType; amount: string; basis: CostItem["basis"]; sourceRefs: string[] };
 export type FinanceForm = { unitName: string; price: string; monthlyUnits: Record<Scenario, string>; costs: CostRow[] };
 
 const BASIS = { source: "From a source", founder: "Your estimate", assumption: "AI assumption", actual: "Confirmed amount" };
-const NAMES = { conservative: "Careful", base: "Expected", optimistic: "Good" };
 
 type Props = { workspaceId: string; currency: string; budgetCents: number | null; initial: FinanceForm; sources: SourceLinks };
 
@@ -60,7 +59,7 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
             <thead>
               <tr className="border-b text-left">
                 <th className="p-3 font-medium">Each month</th>
-                {SCENARIOS.map((s) => <th key={s} className="p-3 text-right font-medium">{NAMES[s]}</th>)}
+                {SCENARIOS.map((s) => <th key={s} className="p-3 text-right font-medium">{SCENARIO_NAMES[s]}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -102,7 +101,7 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
         </div>
         <div className="grid gap-5 sm:grid-cols-3">
           {SCENARIOS.map((s) => (
-            <Field key={s} id={`units-${s}`} label={`Sales a month: ${NAMES[s].toLowerCase()}`}>
+            <Field key={s} id={`units-${s}`} label={`Sales a month: ${SCENARIO_NAMES[s].toLowerCase()}`}>
               <Input inputMode="numeric" value={form.monthlyUnits[s]} onChange={(e) => update({ monthlyUnits: { ...form.monthlyUnits, [s]: e.target.value } })} required />
             </Field>
           ))}
@@ -111,7 +110,7 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
         <ul className="space-y-4">
           {form.costs.map((cost, i) => (
             <li key={i} className="border-t pt-4">
-              <div className="grid gap-3 sm:grid-cols-[1fr_12rem_8rem_auto]">
+              <div className="grid gap-3 sm:grid-cols-[1fr_14rem_8rem_auto]">
                 <Input aria-label={`Cost ${i + 1} name`} value={cost.label} onChange={(e) => updateCost(i, { label: e.target.value, basis: cost.basis, sourceRefs: cost.sourceRefs })} />
                 <Select aria-label={`Cost ${i + 1} type`} value={cost.type} onChange={(e) => updateCost(i, { type: e.target.value as CostType, basis: cost.basis, sourceRefs: cost.sourceRefs })}>
                   {Object.entries(COST_TYPES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}

@@ -1,6 +1,6 @@
 import type { Types } from "mongoose";
 import { formatMoney } from "@/lib/money";
-import { type FinanceInputs, SCENARIOS, calculateFinance } from "@/lib/finance";
+import { COST_TYPES, type FinanceInputs, SCENARIOS, SCENARIO_NAMES, calculateFinance } from "@/lib/finance";
 import { STAGES } from "@/lib/workspace-schema";
 import { DecisionModel } from "@/models/decision";
 import { FinanceModel, toFinanceInputs } from "@/models/finance";
@@ -84,7 +84,7 @@ export function describeFinance(inputs: FinanceInputs, money: (cents: number) =>
   return {
     oneSaleIs: inputs.unitName,
     price: money(inputs.priceCents),
-    costs: inputs.costs.map((c) => `${c.label}: ${money(c.amountCents)} (${c.type}, ${c.basis})`),
+    costs: inputs.costs.map((c) => `${c.label}: ${money(c.amountCents)} (${COST_TYPES[c.type].toLowerCase()}, ${c.basis})`),
     startingCosts: money(result.startupCents),
     fixedCostsPerMonth: money(result.fixedCents),
     earnedPerSaleAfterVariableCosts: money(result.marginCents),
@@ -92,7 +92,7 @@ export function describeFinance(inputs: FinanceInputs, money: (cents: number) =>
     scenarios: Object.fromEntries(
       SCENARIOS.map((name) => {
         const s = result.scenarios[name];
-        return [name, `${s.units} sales a month, monthly profit ${money(s.profitCents)}, cash needed in the first year ${money(s.cashNeededCents)}`];
+        return [SCENARIO_NAMES[name], `${s.units} sales a month, monthly profit ${money(s.profitCents)}, cash needed in the first year ${money(s.cashNeededCents)}`];
       }),
     ),
   };

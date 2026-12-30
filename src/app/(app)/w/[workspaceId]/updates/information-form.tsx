@@ -66,7 +66,7 @@ export function InformationForm({ workspaceId, currency, document }: Props) {
         <legend className="text-sm font-medium">Confirmed amounts in {currency}</legend>
         <p className="text-sm text-muted-foreground">Use the same name as a cost in your finances to replace the estimate.</p>
         {costs.map((cost, i) => (
-          <div key={i} className="grid gap-3 border-t pt-3 sm:grid-cols-[1fr_12rem_8rem_auto]">
+          <div key={i} className="grid gap-3 border-t pt-3 sm:grid-cols-[1fr_14rem_8rem_auto]">
             <Input aria-label={`Amount ${i + 1} name`} value={cost.label} onChange={(e) => change(i, { label: e.target.value })} />
             <Select aria-label={`Amount ${i + 1} type`} value={cost.type} onChange={(e) => change(i, { type: e.target.value as CostType })}>
               {Object.entries(COST_TYPES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}

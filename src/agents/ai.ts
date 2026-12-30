@@ -5,6 +5,7 @@ import type { z } from "zod";
 import { tokenCostMicros, withBudget } from "@/lib/budget";
 import { getEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors";
+import { removeLabels } from "./agents";
 
 const MAX_OUTPUT_TOKENS = 12_000;
 
@@ -87,7 +88,7 @@ async function requestOnce<T extends z.ZodType>(options: AskOptions<T>, input: s
     return { ok: false, text, problems: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`) };
   }
   const problems = options.check?.(parsed.data) ?? [];
-  return problems.length > 0 ? { ok: false, text, problems } : { ok: true, value: parsed.data };
+  return problems.length > 0 ? { ok: false, text, problems } : { ok: true, value: removeLabels(parsed.data) };
 }
 
 /** Temporary problems are thrown again so the step is retried. Others need a person and stop at once. */

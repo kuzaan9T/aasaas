@@ -17,14 +17,15 @@ export default async function HistoryPage({ params }: { params: Promise<{ worksp
     DecisionModel.find(filter).sort({ createdAt: -1 }).limit(50),
     RunModel.find(filter).sort({ createdAt: -1 }).limit(20),
     recentActions(workspace._id, 50),
-    UsageModel.aggregate<{ _id: string; requests: number; micros: number }>([
+    UsageModel.aggregate<{ _id: string; requests: number; micros: number; unknown: number }>([
       { $match: filter },
-      { $group: { _id: { $toString: "$runId" }, requests: { $sum: 1 }, micros: { $sum: { $ifNull: ["$costMicros", "$reservedMicros"] } } } },
+      { $group: { _id: { $toString: "$runId" }, requests: { $sum: 1 }, micros: { $sum: { $ifNull: ["$costMicros", "$reservedMicros"] } }, unknown: { $sum: { $cond: [{ $eq: ["$costMicros", null] }, 1, 0] } } } },
     ]),
   ]);
   const costs = new Map(usage.map((u) => [u._id, u]));
   const total = usage.reduce((sum, u) => sum + u.micros, 0);
-  const dollars = (micros: number) => `$${(micros / 1_000_000).toFixed(3)}`;
+  // When a request fails, its real cost is unknown and the highest possible cost is counted.
+  const dollars = (micros: number, unknown: number) => `${unknown > 0 ? "at most " : ""}$${(micros / 1_000_000).toFixed(3)}`;
   return (
     <div className="max-w-3xl space-y-12">
       <section>
@@ -43,7 +44,7 @@ export default async function HistoryPage({ params }: { params: Promise<{ worksp
       </section>
       <section>
         <h2 className="text-lg font-semibold">What the agents did</h2>
-        <p className="mt-1 text-muted-foreground">AI and search cost for this business so far: {dollars(total)}</p>
+        <p className="mt-1 text-muted-foreground">AI and search cost for this business so far: {dollars(total, usage.reduce((sum, u) => sum + u.unknown, 0))}</p>
         <ul className="mt-3 space-y-3">
           {runs.map((run) => {
             const cost = costs.get(run.id);
@@ -53,7 +54,7 @@ export default async function HistoryPage({ params }: { params: Promise<{ worksp
                   <summary className="cursor-pointer">
                     <span className="font-medium">{RUN_KINDS[run.kind]}</span>{" "}
                     <span className="text-sm text-muted-foreground">
-                      {formatDate(run.createdAt)}, {cost ? `${cost.requests} requests, ${dollars(cost.micros)}` : "no requests"}
+                      {formatDate(run.createdAt)}, {cost ? `${cost.requests} ${cost.requests === 1 ? "request" : "requests"}, ${dollars(cost.micros, cost.unknown)}` : "no requests"}
                     </span>
                   </summary>
                   <div className="mt-3"><RunProgress run={run} /></div>

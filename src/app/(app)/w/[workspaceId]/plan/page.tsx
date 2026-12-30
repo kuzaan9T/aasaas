@@ -133,7 +133,7 @@ function ReportBody({ agent, content, currency, sources }: {
             <li>One sale is: {finance.oneSaleIs}, for {finance.price}</li>
             <li>Break-even: {finance.breakEven}</li>
             {Object.entries(finance.scenarios).map(([name, text]) => (
-              <li key={name}><span className="capitalize">{name}</span>: {text}</li>
+              <li key={name}>{name}: {text}</li>
             ))}
             {finance.costs.map((cost, i) => <li key={i}>{cost}</li>)}
           </ul>
