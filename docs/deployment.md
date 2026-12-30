@@ -21,9 +21,11 @@ Aasaas runs on a Linux server with Docker, behind the Caddy web server. It keeps
    MONGO_ROOT_PASSWORD=       # openssl rand -hex 32
    APP_DB_PASSWORD=       # openssl rand -hex 32
    MONGODB_URI=mongodb://aasaas:<APP_DB_PASSWORD>@db:27017/aasaas
-   RESEND_API_KEY=
+   RESEND_API_KEY=            # add with the script below
    EMAIL_FROM="Aasaas <no-reply@aasaas.org>"
    ```
+
+   `deploy/set-secret.sh RESEND_API_KEY` asks for a key and saves it without showing it on the screen.
 
 4. Create `/etc/caddy/aasaas.caddy`, then add `import /etc/caddy/aasaas.caddy` to the Caddyfile. Copy the Caddyfile first.
 

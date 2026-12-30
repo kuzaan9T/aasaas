@@ -57,6 +57,7 @@ Written to help you explain the code. Each part says what it does, how, why, and
 
 **You may be asked**
 - *What if the worker crashes in the middle?* The step is taken again after the lease ends, at most 3 times. Finished steps are kept.
+- *Which bug did testing find?* Two workers looked at the same run while a step was failing, and the run was marked "completed" from old information. `settleRun` now reads the steps again before it decides. A test repeats that exact moment.
 - *What does idempotent mean?* Doing something twice has the same effect as doing it once.
 
 ### 4. Deployment
