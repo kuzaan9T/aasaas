@@ -3,6 +3,7 @@ name: aasaas
 
 x-app: &app
   image: aasaas-app
+  pull_policy: never # built on the server, never downloaded
   env_file: /opt/aasaas/.env
   restart: unless-stopped
   init: true
