@@ -129,10 +129,12 @@ Written to help you explain the code. Each part says what it does, how, why, and
 
 ### 10. Deployment
 
-**Main files:** `Dockerfile`, `compose.yml`, `deploy/`
+**Main files:** `Dockerfile`, `compose.yml`, `deploy/aasaas-deploy`, `.github/workflows/ci.yml`
 
-**What:** three containers on the server: web, worker and database. Caddy receives visitors and provides HTTPS.
+**What:** three containers on the server: web, worker and database. Caddy receives visitors and provides HTTPS. A push to `main` is tested by GitHub and, only if everything passes, deployed.
 
 **You may be asked**
 - *Can someone connect to the database from the internet?* No. It has no public port, only the two app containers can reach it, and it needs a password.
 - *What happens after the server restarts?* Docker starts the containers again, and the data is kept in a volume.
+- *What if a new version is broken?* The server backs up the database, starts the new version and asks it for its version number over HTTPS. If the answer is wrong, the previous version starts again.
+- *What if someone steals the deployment key?* It can only install, restart or roll back Aasaas. It cannot open a shell, read the secrets or touch other applications.

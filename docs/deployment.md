@@ -5,9 +5,31 @@ Aasaas runs on a Linux server with Docker, behind the Caddy web server. It keeps
 ```text
 /opt/aasaas/.env       secrets, readable only by root
 /opt/aasaas/app        the code
-/opt/aasaas/backups    daily database backups, kept for 14 days
+/opt/aasaas/backups    database backups, daily and before each release, kept for 14 days
 /etc/caddy/aasaas.caddy   address and HTTPS
 ```
+
+## How a release reaches the site
+
+```mermaid
+flowchart LR
+  P[Push to main] --> C[Lint, types, tests, build]
+  P --> B[Browser tests]
+  C & B --> I[GitHub builds the image]
+  I -->|SSH, restricted user| S[aasaas-deploy on the server]
+  S --> K[Back up the database] --> N[Start the new version]
+  N -->|healthy over HTTPS| L[Live]
+  N -->|not healthy| R[Start the previous version]
+```
+
+- Pull requests run the checks but never deploy.
+- One deployment runs at a time. GitHub queues them, and the server has its own lock.
+- The site reports its version at `/api/health`, so each deployment proves that the new code is the one answering.
+- The database volume and `.env` are not part of a release.
+
+**Why it is safe to give GitHub a key.** The key belongs to the user `aasaas-deploy`. It has no password and is not in the `docker` group, and its key can start only `/usr/local/sbin/aasaas-deploy`. It cannot open a shell, copy files or read the secrets. It also cannot change `compose.yml`: when that file changes, the deployment stops until an administrator runs `deploy/install.sh`.
+
+GitHub needs three Actions secrets: `DEPLOY_HOST`, `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS` (the server's public host key, so the pipeline cannot be tricked into connecting to another machine).
 
 ## First setup
 
@@ -19,13 +41,10 @@ Aasaas runs on a Linux server with Docker, behind the Caddy web server. It keeps
    APP_URL=https://aasaas.org
    BETTER_AUTH_SECRET=        # openssl rand -hex 32
    MONGO_ROOT_PASSWORD=       # openssl rand -hex 32
-   APP_DB_PASSWORD=       # openssl rand -hex 32
+   APP_DB_PASSWORD=           # openssl rand -hex 32
    MONGODB_URI=mongodb://aasaas:<APP_DB_PASSWORD>@db:27017/aasaas
-   RESEND_API_KEY=            # add with the script below
    EMAIL_FROM="Aasaas <no-reply@aasaas.org>"
    ```
-
-   `deploy/set-secret.sh RESEND_API_KEY` asks for a key and saves it without showing it on the screen. Use it for `OPENAI_API_KEY` and `TAVILY_API_KEY` too. Also set a monthly budget in the OpenAI project, as a second limit.
 
 4. Create `/etc/caddy/aasaas.caddy`, then add `import /etc/caddy/aasaas.caddy` to the Caddyfile. Copy the Caddyfile first.
 
@@ -37,33 +56,62 @@ Aasaas runs on a Linux server with Docker, behind the Caddy web server. It keeps
    ```
 
    Run `caddy validate --config /etc/caddy/Caddyfile`, and only if it passes `systemctl reload caddy`. Caddy requests and renews the free certificate itself.
-5. Add the backup to `/etc/cron.d/aasaas-backup`:
+5. Create a key for deployments and install the server side. This also adds the daily backup.
 
-   ```text
-   20 2 * * * root /opt/aasaas/app/deploy/backup.sh
+   ```bash
+   ssh-keygen -t ed25519 -N "" -f deploy_key
+   ADMIN=root@server ADMIN_KEY=~/.ssh/admin_key deploy/install.sh deploy_key.pub
+   gh secret set DEPLOY_SSH_KEY < deploy_key
+   gh secret set DEPLOY_HOST --body "server address"
+   ssh-keyscan -t ed25519 "server address" | gh secret set DEPLOY_KNOWN_HOSTS
+   rm deploy_key
    ```
 
-## Release a new version
+   Compare the scanned host key with `/etc/ssh/ssh_host_ed25519_key.pub` on the server.
+6. Push to `main`.
+
+## Add or change an API key
+
+On the server:
 
 ```bash
-DEPLOY_HOST=root@server DEPLOY_KEY=~/.ssh/key deploy/deploy.sh
+/opt/aasaas/app/deploy/set-secret.sh RESEND_API_KEY     # also OPENAI_API_KEY and TAVILY_API_KEY
 ```
 
-It sends the committed code, builds it, restarts the containers and waits until they are healthy. If the build fails, the running version is not touched.
+It asks for the key without showing it, saves it and restarts the app. Registration stays closed until `RESEND_API_KEY` is set, because every account must confirm its email. Also set a monthly budget in the OpenAI project, as a second limit.
 
-**Check the AI key and models:** `docker compose --env-file /opt/aasaas/.env run --rm worker node_modules/.bin/tsx src/check-ai.ts`
+Check the OpenAI key and models: `docker exec aasaas-worker-1 node_modules/.bin/tsx src/check-ai.ts`
 
-**Go back:** the previous code is in `/opt/aasaas/app.old`. Swap the folders and run `docker compose --env-file /opt/aasaas/.env up -d --build` in `app`.
+## Go back to the previous version
+
+A release that does not become healthy is replaced by the previous version automatically. To go back by hand, run this on the server:
+
+```bash
+aasaas-deploy status
+aasaas-deploy rollback
+```
+
+The next push to `main` deploys again, so also revert the faulty commit: `git revert <commit>`. A rollback changes the code, not the data. If a release damaged data, restore the backup that was made just before it.
+
+## Logs and health
+
+```bash
+docker ps --filter name=aasaas                 # state of web, worker and database
+docker logs --since 1h aasaas-web-1            # also aasaas-worker-1 and aasaas-db-1
+tail -50 /opt/aasaas/deploy.log                # deployments
+```
+
+Docker keeps up to 30 MB of logs per container and starts containers again after a crash or a server restart.
 
 ## Restore a backup
 
 This replaces the current data.
 
 ```bash
-docker compose --env-file /opt/aasaas/.env stop web worker
+docker stop aasaas-web-1 aasaas-worker-1
 docker exec -i aasaas-db-1 sh -c 'mongorestore --archive --gzip --drop \
   --authenticationDatabase admin -u root -p "$MONGO_INITDB_ROOT_PASSWORD"' < /opt/aasaas/backups/FILE.gz
-docker compose --env-file /opt/aasaas/.env start web worker
+docker start aasaas-web-1 aasaas-worker-1
 ```
 
 The backups are on the same server. Copy one elsewhere before the exam in case the server itself is lost.
