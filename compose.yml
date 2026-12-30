@@ -1,0 +1,56 @@
+# Production services on the server. Secrets come from /opt/aasaas/.env.
+name: aasaas
+
+x-app: &app
+  image: aasaas-app
+  env_file: /opt/aasaas/.env
+  restart: unless-stopped
+  init: true
+  mem_limit: 768m
+  security_opt: ["no-new-privileges:true"]
+  logging: &logging
+    options: { max-size: 10m, max-file: "3" }
+  depends_on:
+    db: { condition: service_healthy }
+
+services:
+  web:
+    <<: *app
+    build: .
+    # Only reachable from the server itself. Caddy adds HTTPS and the domain.
+    ports: ["127.0.0.1:3400:3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+
+  worker:
+    <<: *app
+    command: ["node_modules/.bin/tsx", "src/worker.ts"]
+    stop_grace_period: 30s
+
+  db:
+    image: mongo:8.0
+    # No "ports" on purpose: the database cannot be reached from the internet.
+    command: ["--wiredTigerCacheSizeGB", "0.5"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
+    volumes:
+      - db-data:/data/db
+      - ./deploy/create-db-user.js:/docker-entrypoint-initdb.d/create-db-user.js:ro
+    restart: unless-stopped
+    mem_limit: 1g
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  db-data:
