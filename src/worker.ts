@@ -1,3 +1,6 @@
+import { writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import mongoose from "mongoose";
 import { claimStep, recover } from "./engine/engine";
@@ -41,6 +44,8 @@ console.info("[worker] ready");
 await Promise.all([
   loop(async () => {
     await recover();
+    // Docker reads the age of this file to see that the worker is alive (see compose.yml).
+    await writeFile(path.join(tmpdir(), "aasaas-worker-alive"), "");
     return RECOVER_EVERY_MS;
   }),
   ...Array.from({ length: CONCURRENCY }, () => loop(takeOneStep)),
