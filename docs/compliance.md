@@ -12,10 +12,10 @@
 | 4 | Database | Built | Linked MongoDB collections with indexes and a diagram in `architecture.md` |
 | 5 | UX/UI | Built | Whole journey tested at desktop and phone sizes |
 | 6 | Errors and validation | Built | Same Zod rules in the form and on the server, clear messages, "Try again" for stopped jobs |
-| 7 | Security | Built | Access tests for every business route, origin checks, login limits, upload checks, database without public access |
+| 7 | Security | Built | Access tests for every business route, origin checks, login limits, upload checks. Checked on the live site: headers, login limit, closed database port, private pages |
 | 8 | Testing | Built | Unit, database and browser tests |
-| 9 | Deployment | Prepared | Docker setup and guide ready. The site is not open yet: it waits for the email key |
-| 10 | Domain and hosting | Prepared | Paid Contabo server, registered domain `aasaas.org`, valid HTTPS certificate |
+| 9 | Deployment | Built | Live at https://aasaas.org since 30 December 2026. Registration opens when the email key is set. Faulty releases were tried on the server and rolled back by themselves. The GitHub pipeline has not run yet |
+| 10 | Domain and hosting | Done | Paid Contabo server, registered domain `aasaas.org`, valid HTTPS certificate |
 | 11 | Mobile applications | Not applicable | This is a web application |
 | 12 | Version control | Built | Git repository with separate commits per part |
 
@@ -41,6 +41,7 @@
 
 ## Still to check on the live site
 
+- The first automatic deployment from GitHub
 - Registration with a real email
 - A plan, a Boardroom session and a document with the real AI service
 - The full demonstration on a phone
