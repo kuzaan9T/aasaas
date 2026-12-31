@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { BreakEven } from "@/components/break-even";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { SCENARIOS, type Scenario, calculateFinance, cashOutlook } from "@/lib/finance";
 import { loadWorkspace } from "@/lib/load-workspace";
 import { formatMoney } from "@/lib/money";
-import { formatDate } from "@/lib/source-links";
+import { formatDate } from "@/lib/format-date";
 import { STAGES } from "@/lib/workspace-schema";
 import { recentActions } from "@/lib/workspaces";
 import { FinanceModel, toFinanceInputs } from "@/models/finance";
@@ -16,6 +17,8 @@ import { ReportModel } from "@/models/report";
 import { RiskModel } from "@/models/risk";
 import { OPEN_STATUSES, RUN_KINDS, RUN_STATUSES, RunModel } from "@/models/run";
 import { TaskModel } from "@/models/task";
+
+export const metadata: Metadata = { title: "Overview" };
 
 const link = "font-medium text-primary underline";
 
@@ -43,11 +46,11 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
   const facts: [string, string][] = [
     ["Stage", STAGES[workspace.stage]],
     ["Location", [workspace.city, workspace.country].filter(Boolean).join(", ")],
-    ["Money available", workspace.budgetCents == null ? "" : money(workspace.budgetCents)],
+    ["Startup budget", workspace.budgetCents == null ? "" : money(workspace.budgetCents)],
     ["Industry", workspace.industry],
-    ["Customers", workspace.targetCustomers],
+    ["Target customers", workspace.targetCustomers],
     ["Goals", workspace.goals],
-    ["Limits", workspace.constraints],
+    ["Constraints", workspace.constraints],
   ];
   const missing = facts.filter(([, value]) => !value).map(([label]) => label.toLowerCase());
 
@@ -63,11 +66,11 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
       href: pathOf(run),
       title: run.input.question ?? RUN_KINDS[run.kind],
       why: run.kind === "boardroom" ? `Boardroom: ${RUN_STATUSES[run.status].toLowerCase()}` : RUN_STATUSES[run.status],
-      go: run.status === "awaiting_approval" ? "Read and decide" : run.status === "awaiting_information" ? "Answer the questions" : "See the progress",
+      go: run.status === "awaiting_approval" ? "Review and decide" : run.status === "awaiting_information" ? "Answer the questions" : "View progress",
     })),
-    ...(task ? [{ href: `${base}/tasks`, title: task.title, why: ["Next task", task.dueDate && `due ${task.dueDate}`].filter(Boolean).join(", "), go: "Open tasks" }] : []),
-    ...(risk ? [{ href: `${base}/risks`, title: risk.title, why: "High risk that is still open", go: "Open risks" }] : []),
-    ...(summary && budget === null ? [{ href: `${base}/profile`, title: "Add the money you can start with", why: "Without it there is no cash balance", go: "Open the profile" }] : []),
+    ...(task ? [{ href: `${base}/tasks`, title: task.title, why: ["Next task", task.dueDate && `due ${formatDate(new Date(task.dueDate))}`].filter(Boolean).join(", "), go: "View tasks" }] : []),
+    ...(risk ? [{ href: `${base}/risks`, title: risk.title, why: "Unresolved high risk", go: "View risks" }] : []),
+    ...(summary && budget === null ? [{ href: `${base}/profile`, title: "Add your startup budget", why: "Required to calculate your cash balance", go: "Edit profile" }] : []),
   ].slice(0, 4);
   const [first, ...others] = priorities;
 
@@ -84,7 +87,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
           </div>
           {others.length > 0 && (
             <div className="xl:border-t-2 xl:border-foreground/80 xl:pt-5">
-              <h3 className="font-semibold">After that</h3>
+              <h3 className="font-semibold">Also needs attention</h3>
               <ul className="mt-2 divide-y">
                 {others.map(({ href, title, why }) => (
                   <li key={href + title}>
@@ -101,10 +104,10 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
       )}
       {!summary && open.length === 0 && (
         <section className="rounded-lg bg-primary p-6 text-primary-foreground sm:p-8">
-          <h2 className="text-3xl leading-tight font-semibold sm:text-4xl">You have no plan yet</h2>
-          <p className="mt-3 max-w-prose text-lg text-white/85">Seven specialists can research your market, work out the costs and challenge each other. It takes about two minutes.</p>
+          <h2 className="text-3xl leading-tight font-semibold sm:text-4xl">Create your business plan</h2>
+          <p className="mt-3 max-w-prose text-lg text-white/85">Seven AI specialists research your market, estimate your costs and challenge each other&apos;s work. This usually takes about two minutes.</p>
           <Button asChild variant="secondary" size="lg" className="mt-6">
-            <Link href={`${base}/plan`}>Plan this business</Link>
+            <Link href={`${base}/plan`}>Get started</Link>
           </Button>
         </section>
       )}
@@ -112,17 +115,17 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
 
       <div className="grid gap-x-12 gap-y-14 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {outlook && moneyLines && (
-          <Panel title={budget === null ? "Net cash flow in the first year" : "Cash balance in the first year"} href={`${base}/finances`} more="Open finances">
+          <Panel title={budget === null ? "Net cash flow in the first year" : "Cash balance in the first year"} href={`${base}/finances`} more="View finances">
             <p className="mb-4 text-sm text-muted-foreground">
               {budget === null
-                ? "Income minus all costs, starting costs included. Add the money you have to the business profile to see your cash balance."
-                : `Your starting money plus the net cash flow. As expected after 12 months: ${money(budget)} ${(outlook.base.net[12] ?? 0) < 0 ? "−" : "+"} ${money(Math.abs(outlook.base.net[12] ?? 0))} = ${money(outlook.base.balance?.[12] ?? 0)}.`}
+                ? "Revenue minus all costs, including startup costs. Add your startup budget to the business profile to see your cash balance."
+                : `Your startup budget plus net cash flow. Expected balance after 12 months: ${money(budget)} ${(outlook.base.net[12] ?? 0) < 0 ? "−" : "+"} ${money(Math.abs(outlook.base.net[12] ?? 0))} = ${money(outlook.base.balance?.[12] ?? 0)}.`}
             </p>
             <CashChart label={budget === null ? "Net cash flow" : "Cash balance"} currency={workspace.currency} lines={moneyLines} />
           </Panel>
         )}
         {tasks.length > 0 && (
-          <Panel title="What to do next" href={`${base}/tasks`} more="Open tasks">
+          <Panel title="Next tasks" href={`${base}/tasks`} more="View tasks">
             <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-accent">
               <div style={{ width: `${(done.size / tasks.length) * 100}%` }} className="h-full bg-primary" />
             </div>
@@ -133,7 +136,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
                   {task.title}
                   <span className="mt-0.5 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
                     <Level level={task.priority} noun="priority" />
-                    {[task.milestone, task.dueDate && `due ${task.dueDate}`].filter(Boolean).join(", ")}
+                    {[task.milestone, task.dueDate && `due ${formatDate(new Date(task.dueDate))}`].filter(Boolean).join(", ")}
                   </span>
                 </li>
               ))}
@@ -141,12 +144,12 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
           </Panel>
         )}
         {summary && (
-          <Panel title="Your plan" href={`${base}/plan`} more="Read all reports">
+          <Panel title="Your plan" href={`${base}/plan`} more="View all reports">
             <p className="leading-relaxed break-words">{summary.content.summary}</p>
           </Panel>
         )}
         {risks.length > 0 && (
-          <Panel title="Biggest risks" href={`${base}/risks`} more="Open risks">
+          <Panel title="High risks" href={`${base}/risks`} more="View risks">
             <ul className="divide-y">
               {risks.map((r) => (
                 <li key={r.id} className="py-2.5 break-words first:pt-0">
@@ -157,7 +160,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
             </ul>
           </Panel>
         )}
-        <Panel title="The idea" href={`${base}/profile`} more="Edit">
+        <Panel title="Business idea" href={`${base}/profile`} more="Edit">
           <p className="leading-relaxed break-words whitespace-pre-line">{workspace.idea}</p>
           <dl className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
             {facts
@@ -169,9 +172,9 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
                 </div>
               ))}
           </dl>
-          {missing.length > 0 && <p className="mt-4 text-sm text-muted-foreground">Not filled in yet: {missing.join(", ")}.</p>}
+          {missing.length > 0 && <p className="mt-4 text-sm text-muted-foreground">Not provided: {missing.join(", ")}.</p>}
         </Panel>
-        <Panel title="Recent changes" href={`${base}/history`} more="Full history">
+        <Panel title="Recent activity" href={`${base}/history`} more="View history">
           <ul className="space-y-2.5 text-sm">
             {actions.map((entry) => (
               <li key={entry.id} className="flex justify-between gap-4">

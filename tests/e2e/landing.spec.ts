@@ -32,7 +32,7 @@ test("the photographs change without losing the idea, and load only when they ar
 test("an idea from the home page is still there after registering, and starts no AI work", async ({ page }) => {
   await page.goto("/");
   await submit(page);
-  await expect(page.getByRole("alert").filter({ hasText: "Describe your idea first" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Enter your business idea" })).toBeVisible();
   await field(page).fill(IDEA);
   await field(page).press("Enter");
   await expect(page).toHaveURL(/register/);
@@ -41,12 +41,12 @@ test("an idea from the home page is still there after registering, and starts no
   const email = await register(page);
   await openEmailedLink(page, email, "Confirm");
   await expect(page).toHaveURL(/workspaces\/new/);
-  await expect(page.getByLabel("What do you want to do?")).toHaveValue(IDEA);
+  await expect(page.getByLabel("Describe your business idea")).toHaveValue(IDEA);
   await page.getByLabel("Business name").fill("Garowe bakery");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("We copied this from your description.")).toBeVisible();
+  await expect(page.getByText("We filled in these details from your description.")).toBeVisible();
   await expect(page.getByLabel("City")).toHaveValue("Garowe");
-  await expect(page.getByLabel("Money available to start")).toHaveValue("2500");
+  await expect(page.getByLabel("Startup budget")).toHaveValue("2500");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText(IDEA)).toBeVisible();
@@ -67,7 +67,7 @@ test("an idea from the home page is still there after registering, and starts no
   await submit(page);
   await expect(page).toHaveURL(/register/);
   await logIn(page, email);
-  await expect(page.getByLabel("What do you want to do?")).toHaveValue("Repair phones at the market in Garowe.");
+  await expect(page.getByLabel("Describe your business idea")).toHaveValue("Repair phones at the market in Garowe.");
 });
 
 test("an idea from the home page survives registering with Google", async ({ page }) => {
@@ -84,18 +84,31 @@ test("an idea from the home page survives registering with Google", async ({ pag
   await submit(page);
   await page.getByRole("button", { name: "Continue with Google" }).click();
   await expect(page).toHaveURL(/workspaces\/new/);
-  await expect(page.getByLabel("What do you want to do?")).toHaveValue(IDEA);
+  await expect(page.getByLabel("Describe your business idea")).toHaveValue(IDEA);
   await page.getByRole("link", { name: "Settings" }).click();
   await expect(page.getByText(`Logged in as ${email}`)).toBeVisible();
-  await expect(page.getByText("You log in with Google, so there is no password here.")).toBeVisible();
+  await expect(page.getByText("You log in with Google, so this account does not have a password.")).toBeVisible();
 });
 
 test("the demo shows the product and says that it is an example", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Explore a demo" }).first().click();
-  await expect(page.getByText("An example we wrote.")).toBeVisible();
+  await expect(page.getByText("Illustrative example with sample data.")).toBeVisible();
   await expect(page.getByRole("heading", { name: /^Should I buy two washing machines/ })).toBeInViewport();
-  await expect(page.getByText("The Financial Analyst changed position. One reply disagrees.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "At 100 sales a month you earn USD 75.00" })).toBeVisible();
+  await expect(page.getByText("The Financial Analyst changed position. One response disagrees.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "At 100 sales per month, the estimated profit is USD 75.00" })).toBeVisible();
   await expectNoSidewaysScroll(page);
+});
+
+test("the footer shows the current year and leads to the legal pages", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByText(`© ${new Date().getFullYear()} Aasaas`)).toBeVisible();
+  await expect(footer.getByText("AI-generated imagery for illustrative purposes.")).toBeVisible();
+  for (const name of ["Privacy Policy", "Terms of Service"]) {
+    await footer.getByRole("link", { name }).click();
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await expect(page).toHaveTitle(`${name} | Aasaas`);
+    await expectNoSidewaysScroll(page);
+  }
 });

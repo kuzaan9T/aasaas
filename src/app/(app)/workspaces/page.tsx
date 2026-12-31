@@ -31,7 +31,7 @@ export default async function WorkspacesPage() {
       <ContinueIdea />
       {workspaces.length === 0 ? (
         <div className="rounded-md border bg-card p-6">
-          <p>You have not added a business yet. Start with the idea; the details can wait.</p>
+          <p>You have not added a business yet. Start with your idea and add the details later.</p>
           <Button asChild className="mt-4">
             <Link href="/workspaces/new">Add your first business</Link>
           </Button>

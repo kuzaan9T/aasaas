@@ -42,10 +42,10 @@ const AFFECTED: Record<InformationKind, AgentId[]> = {
 async function prepare(workspace: WorkspaceDoc, userId: string, kind: RunKind) {
   const env = getEnv();
   if (!env.OPENAI_API_KEY || !env.TAVILY_API_KEY) {
-    throw new AppError(503, "The AI service is not set up yet. Please try again later.");
+    throw new AppError(503, "The AI service is currently unavailable. Please try again later.");
   }
   if (await RunModel.exists({ workspaceId: workspace._id, kind, status: { $in: OPEN_STATUSES } })) {
-    throw new AppError(409, "A job of this kind is already open. Finish or cancel it first.");
+    throw new AppError(409, "This type of work is already in progress. Complete or cancel it before starting again.");
   }
   await countRunStart(userId);
 }
@@ -88,7 +88,7 @@ export async function addInformation(workspace: WorkspaceDoc, userId: string, in
         { $set: { confirmedAt: new Date() } },
       )
     : null;
-  if (info.documentId && !document) throw new AppError(409, "This document was already used or deleted.");
+  if (info.documentId && !document) throw new AppError(409, "This document has already been used or deleted.");
 
   const costs = info.costs.map(({ label, type, amount }) => ({
     label,

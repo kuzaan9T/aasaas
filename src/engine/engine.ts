@@ -21,7 +21,7 @@ export async function createRun(
   options: { input?: RunInput; needsApproval?: boolean } = {},
 ): Promise<RunDoc> {
   const run = await RunModel.create({ workspaceId, kind, ...options }).catch((error) => {
-    if (error.code === 11000) throw new AppError(409, "A job of this kind is already open. Finish or cancel it first.");
+    if (error.code === 11000) throw new AppError(409, "This type of work is already in progress. Complete or cancel it before starting again.");
     throw error;
   });
   await addSteps(run, plan);
@@ -65,10 +65,10 @@ export async function retryRun(run: RunDoc) {
     { _id: run._id, status: "failed" },
     { $set: { status: "running", finishedAt: null } },
   ).catch((error) => {
-    if (error.code === 11000) throw new AppError(409, "A newer job of this kind is open. Finish or cancel it first.");
+    if (error.code === 11000) throw new AppError(409, "A newer version of this work is in progress. Complete or cancel it before trying again.");
     throw error;
   });
-  if (changed.matchedCount === 0) throw new AppError(409, "Only a stopped job can be tried again.");
+  if (changed.matchedCount === 0) throw new AppError(409, "This work cannot be retried because it has not stopped.");
   for (const step of await StepModel.find({ runId: run._id, status: { $in: ["failed", "cancelled"] } })) {
     await StepModel.updateOne(
       { _id: step._id },
@@ -85,7 +85,7 @@ export async function cancelRun(run: RunDoc) {
     { _id: run._id, status: { $in: ["queued", "running", "awaiting_information"] } },
     { $set: { status: "cancelled", finishedAt } },
   );
-  if (changed.matchedCount === 0) throw new AppError(409, "This job can no longer be cancelled.");
+  if (changed.matchedCount === 0) throw new AppError(409, "This work can no longer be cancelled.");
   await StepModel.updateMany(
     { runId: run._id, status: { $in: ["queued", "running"] } },
     { $set: { status: "cancelled", claimToken: null, leaseUntil: null, finishedAt } },
@@ -178,7 +178,7 @@ export async function settleRun(runId: Types.ObjectId) {
   }
   await StepModel.updateMany(
     { runId, status: "queued", key: { $in: [...dead] } },
-    { $set: { status: "cancelled", error: "An earlier step failed.", finishedAt: new Date() } },
+    { $set: { status: "cancelled", error: "Not completed because an earlier step failed.", finishedAt: new Date() } },
   );
 
   // Read again: another worker may have finished or failed a step since the first
@@ -201,7 +201,7 @@ export async function settleRun(runId: Types.ObjectId) {
 export async function recover(now = new Date()) {
   await StepModel.updateMany(
     { status: "running", leaseUntil: { $lt: now }, attempts: { $gte: MAX_ATTEMPTS } },
-    { $set: { status: "failed", error: "The step stopped unexpectedly.", finishedAt: now, claimToken: null, leaseUntil: null } },
+    { $set: { status: "failed", error: "This step stopped unexpectedly.", finishedAt: now, claimToken: null, leaseUntil: null } },
   );
   const unfinished = ["queued", "running", "awaiting_information"] as const;
   for (const run of await RunModel.find({ status: { $in: unfinished } }).select("_id")) {

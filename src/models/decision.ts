@@ -3,8 +3,8 @@ import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 export const CHOICES = {
   approved: "Approved",
   rejected: "Rejected",
-  deferred: "Decide later",
-  more_research: "Asked for more research",
+  deferred: "Deferred",
+  more_research: "More research requested",
 } as const;
 
 /** What the founder decided after a Boardroom session, with the advice they had at that moment. */

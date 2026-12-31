@@ -129,7 +129,7 @@ describe("processStep", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     await start({ key: "a" });
     await processStep(await claim(), () => new Promise(() => {}), { timeoutMs: 50 });
-    expect(await step("a")).toMatchObject({ status: "queued", error: "The step took too long." });
+    expect(await step("a")).toMatchObject({ status: "queued", error: "This step exceeded its time limit." });
   });
 
   it("aborts the handler when another worker has taken over", async () => {
@@ -153,6 +153,6 @@ describe("processStep", () => {
     await processStep(await claim(), () => Promise.reject(new AppError(402, "The AI budget is used up.")));
     await processStep(await claim(), () => Promise.reject(new Error("password=hunter2")));
     const errors = (await StepModel.find()).map((s) => s.error).sort();
-    expect(errors).toEqual(["The AI budget is used up.", "The step failed unexpectedly."]);
+    expect(errors).toEqual(["The AI budget is used up.", "This step could not be completed."]);
   });
 });

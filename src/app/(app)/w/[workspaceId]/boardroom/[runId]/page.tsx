@@ -8,7 +8,8 @@ import { TextList } from "@/components/claims";
 import { DebateRounds, DebateStages, Recommendation } from "@/components/debate";
 import { type Debate, buildDebate } from "@/lib/debate";
 import { loadWorkspace } from "@/lib/load-workspace";
-import { formatDate, sourceLinks } from "@/lib/source-links";
+import { formatDate } from "@/lib/format-date";
+import { sourceLinks } from "@/lib/source-links";
 import { CHOICES, DecisionModel } from "@/models/decision";
 import { RUN_STATUSES, type RunDoc, RunModel } from "@/models/run";
 import { StepModel } from "@/models/step";
@@ -47,7 +48,7 @@ export default async function SessionPage({ params }: { params: Promise<{ worksp
         <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="space-y-6">
             <Recommendation conclusion={conclusion} />
-            <TextList title={decision ? "Proposed next steps" : "Next steps, which become tasks if you approve"} items={conclusion.nextSteps.map((s) => `${s.title}. ${s.description}`)} limit={4} />
+            <TextList title={decision ? "Proposed next steps" : "Proposed next steps (added to your tasks if you approve)"} items={conclusion.nextSteps.map((s) => `${s.title}. ${s.description}`)} limit={4} />
           </div>
           <div className="xl:sticky xl:top-8 xl:self-start">
             {run.status === "awaiting_approval" && <DecisionForm workspaceId={workspace.id} runId={run.id} />}
@@ -66,10 +67,10 @@ export default async function SessionPage({ params }: { params: Promise<{ worksp
         <section>
           <div className="mb-10 max-w-3xl">
             <h2 className="text-2xl font-semibold">The debate</h2>
-            {debate.chair.said && <p className="mt-2 leading-relaxed break-words">The Project Manager invited {list(debate.advisers.map((a) => `the ${a.name}`))}. {debate.chair.said.reason}</p>}
+            {debate.chair.said && <p className="mt-2 leading-relaxed break-words">The Project Manager selected {list(debate.advisers.map((a) => `the ${a.name}`))}. {debate.chair.said.reason}</p>}
             {debate.searches?.said && debate.searches.said.searches.length > 0 && (
               <div className="mt-4">
-                <TextList title={`The ${AGENTS.market_researcher.name} searched the web first`} items={debate.searches.said.searches.map((s) => `“${s.query}”, ${s.found} ${s.found === 1 ? "result" : "results"}`)} />
+                <TextList title={`The ${AGENTS.market_researcher.name} searched the web before the debate`} items={debate.searches.said.searches.map((s) => `“${s.query}”, ${s.found} ${s.found === 1 ? "result" : "results"}`)} />
               </div>
             )}
           </div>
@@ -79,19 +80,19 @@ export default async function SessionPage({ params }: { params: Promise<{ worksp
 
       {conclusion && (
         <section>
-          <h2 className="text-2xl font-semibold">The options compared</h2>
+          <h2 className="text-2xl font-semibold">Options compared</h2>
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             {conclusion.alternatives.map((option, i) => (
               <article key={i} className="min-w-0 space-y-4 rounded-lg border bg-card p-5 sm:p-6">
                 <h3 className="text-lg font-semibold break-words">{option.option}</h3>
-                <TextList title="For" items={option.advantages} limit={3} />
-                <TextList title="Against" items={option.disadvantages} limit={3} />
+                <TextList title="Advantages" items={option.advantages} limit={3} />
+                <TextList title="Disadvantages" items={option.disadvantages} limit={3} />
               </article>
             ))}
           </div>
           <div className="mt-8 grid gap-6 md:grid-cols-2">
-            <TextList title="Effect on money" items={conclusion.financialImplications} limit={3} />
-            <TextList title="Effect on daily work" items={conclusion.operationalImplications} limit={3} />
+            <TextList title="Financial impact" items={conclusion.financialImplications} limit={3} />
+            <TextList title="Operational impact" items={conclusion.operationalImplications} limit={3} />
           </div>
         </section>
       )}
@@ -112,7 +113,7 @@ function Activity({ run, debate }: { run: RunDoc; debate: Debate }) {
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <p role="status" className="text-lg font-semibold">{working && now ? now.name : RUN_STATUSES[run.status]}</p>
-          {working && <p className="mt-1 text-muted-foreground">You can close this page. The work continues.</p>}
+          {working && <p className="mt-1 text-muted-foreground">You can leave this page. The work will continue.</p>}
           {errors.map((error, i) => <p key={i} className="mt-1 text-destructive">{error}</p>)}
         </div>
         {working && <ActionButton url={url} body={{ action: "cancel" }} label="Cancel" variant="outline" />}

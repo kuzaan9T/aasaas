@@ -26,13 +26,13 @@ export function IdeaFields({ form }: { form: BusinessForm }) {
       </Field>
       <Field
         id="idea"
-        label="What do you want to do?"
-        hint="For example: collect laundry from homes, have it washed and deliver it back the next day."
+        label="Describe your business idea"
+        hint="For example: collect laundry from homes and return it clean the next day."
         error={errorOf(form, "idea")}
       >
         <Textarea rows={5} {...form.register("idea")} />
       </Field>
-      <Field id="stage" label="Where are you now?" error={errorOf(form, "stage")}>
+      <Field id="stage" label="Current stage" error={errorOf(form, "stage")}>
         <Select {...form.register("stage")}>
           {Object.entries(STAGES).map(([value, label]) => (
             <option key={value} value={value}>
@@ -56,7 +56,7 @@ export function MoneyFields({ form }: { form: BusinessForm }) {
         <Field id="country" label="Country" error={errorOf(form, "country")}>
           <Input {...form.register("country")} />
         </Field>
-        <Field id="budget" label="Money available to start" error={errorOf(form, "budget")}>
+        <Field id="budget" label="Startup budget" error={errorOf(form, "budget")}>
           <Input inputMode="decimal" {...form.register("budget")} />
         </Field>
         <Field id="currency" label="Currency" error={errorOf(form, "currency")}>
@@ -78,16 +78,16 @@ export function DetailFields({ form }: { form: BusinessForm }) {
       <Field id="industry" label="Industry" error={errorOf(form, "industry")}>
         <Input {...form.register("industry")} />
       </Field>
-      <Field id="targetCustomers" label="Who are the customers?" error={errorOf(form, "targetCustomers")}>
+      <Field id="targetCustomers" label="Target customers" error={errorOf(form, "targetCustomers")}>
         <Textarea rows={3} {...form.register("targetCustomers")} />
       </Field>
-      <Field id="goals" label="What do you want to achieve?" error={errorOf(form, "goals")}>
+      <Field id="goals" label="Goals" error={errorOf(form, "goals")}>
         <Textarea rows={3} {...form.register("goals")} />
       </Field>
       <Field
         id="constraints"
-        label="What limits you?"
-        hint="For example: no vehicle, or only free in the evenings."
+        label="Constraints"
+        hint="For example: no vehicle, or available only in the evenings."
         error={errorOf(form, "constraints")}
       >
         <Textarea rows={3} {...form.register("constraints")} />
@@ -114,24 +114,24 @@ export function WorkspaceForm({ workspaceId, initial }: { workspaceId: string; i
       return;
     }
     form.reset(values);
-    setNotice({ tone: "success", text: "Your changes were saved." });
+    setNotice({ tone: "success", text: "Your changes have been saved." });
     router.refresh();
   }
 
   return (
     <form onSubmit={form.handleSubmit(save)} noValidate className="space-y-10">
       <fieldset className="space-y-5">
-        <legend className="mb-4 text-lg font-semibold">The idea</legend>
+        <legend className="mb-4 text-lg font-semibold">Business idea</legend>
         <IdeaFields form={form} />
       </fieldset>
       <fieldset className="space-y-5">
-        <legend className="mb-1 text-lg font-semibold">What you know so far</legend>
-        <p className="text-sm text-muted-foreground">Leave anything empty if you are not sure yet.</p>
+        <legend className="mb-1 text-lg font-semibold">Business details</legend>
+        <p className="text-sm text-muted-foreground">All fields are optional. You can add details at any time.</p>
         <MoneyFields form={form} />
         <DetailFields form={form} />
       </fieldset>
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
-      <Button type="submit" disabled={isSubmitting}>{isSubmitting ? "Saving..." : "Save changes"}</Button>
+      <Button type="submit" disabled={isSubmitting}>{isSubmitting ? "Saving…" : "Save changes"}</Button>
     </form>
   );
 }

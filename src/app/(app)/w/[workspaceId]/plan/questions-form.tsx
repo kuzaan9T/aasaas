@@ -16,8 +16,8 @@ export function QuestionsForm({ url, questions }: { url: string; questions: stri
   return (
     <form onSubmit={submit} className="space-y-5 rounded-md border-2 border-primary bg-card p-5">
       <div>
-        <h2 className="text-lg font-semibold">A few questions first</h2>
-        <p className="mt-1">Leave a question empty if you do not know. The team will treat it as unknown.</p>
+        <h2 className="text-lg font-semibold">A few questions before we begin</h2>
+        <p className="mt-1">Leave a question blank if you are not sure. The team will treat it as unknown.</p>
       </div>
       {questions.map((question, i) => (
         <Field key={i} id={`answer-${i}`} label={question}>
@@ -25,7 +25,7 @@ export function QuestionsForm({ url, questions }: { url: string; questions: stri
         </Field>
       ))}
       {error && <Notice>{error}</Notice>}
-      <Button type="submit" disabled={busy}>{busy ? "Sending..." : "Continue planning"}</Button>
+      <Button type="submit" disabled={busy}>{busy ? "Sending…" : "Continue planning"}</Button>
     </form>
   );
 }

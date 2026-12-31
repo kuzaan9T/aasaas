@@ -34,7 +34,7 @@ function createAuth() {
         sendInBackground(
           user.email,
           "Reset your Aasaas password",
-          `Open this link to choose a new password:\n\n${url}\n\nIt expires in 1 hour. If you did not ask for this, you can ignore this email.`,
+          `We received a request to reset the password for your Aasaas account.\n\nChoose a new password:\n${url}\n\nThis link expires in 1 hour. If you did not request a password reset, you can ignore this email. Your password will not change.\n\nAasaas`,
         ),
     },
     emailVerification: {
@@ -44,8 +44,8 @@ function createAuth() {
       sendVerificationEmail: ({ user, url }) =>
         sendInBackground(
           user.email,
-          "Confirm your email for Aasaas",
-          `Welcome to Aasaas. Open this link to confirm your email address:\n\n${url}\n\nIt expires in 1 hour.`,
+          "Confirm your email address for Aasaas",
+          `Welcome to Aasaas.\n\nConfirm your email address to activate your account:\n${url}\n\nThis link expires in 1 hour. If you did not create an account, you can ignore this email.\n\nAasaas`,
         ),
     },
     socialProviders: google ? { google: { ...google, prompt: "select_account" } } : {},

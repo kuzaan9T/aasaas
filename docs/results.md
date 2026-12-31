@@ -8,7 +8,7 @@ Everything here was measured on 30 December 2026, except the automated tests, wh
 |---|---|---|
 | Unit (`tests/unit`) | 56 | The idea from the home page, long texts, chart axis, finance calculations, net cash flow and cash balance, the debate view, money, source checks, refused placeholder figures, settings |
 | Database (`tests/integration`) | 66 | Access to every business route, worker crashes and retries, spending limits, approvals, all agent workflows |
-| Browser (`tests/e2e`) | 18 | 9 journeys, each at desktop and phone sizes, on the production build |
+| Browser (`tests/e2e`) | 20 | 10 journeys, each at desktop and phone sizes, on the production build |
 
 They use a temporary real MongoDB and stand-ins for OpenAI, Tavily, Google and Resend (the Google login test replaces only Google's own two answers, the rest is the real login), so they cost nothing and give the same answer every time. GitHub runs all of them on every push.
 

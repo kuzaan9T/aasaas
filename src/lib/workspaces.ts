@@ -29,7 +29,7 @@ export async function requireWorkspace(workspaceId: string, userId: string): Pro
   const workspace = isValidObjectId(workspaceId)
     ? await WorkspaceModel.findOne({ _id: workspaceId, ownerId: userId })
     : null;
-  if (!workspace) throw new AppError(404, "This business was not found.");
+  if (!workspace) throw new AppError(404, "This business could not be found.");
   return workspace;
 }
 
@@ -41,19 +41,25 @@ export async function listWorkspaces(userId: string) {
 export async function createWorkspace(userId: string, input: WorkspaceInput) {
   await connectDb();
   if ((await WorkspaceModel.countDocuments({ ownerId: userId })) >= MAX_WORKSPACES_PER_USER) {
-    throw new AppError(409, `You can have up to ${MAX_WORKSPACES_PER_USER} businesses. Delete one to add another.`);
+    throw new AppError(409, `You can have up to ${MAX_WORKSPACES_PER_USER} businesses. Delete one before adding another.`);
   }
   const workspace = await WorkspaceModel.create({ ownerId: userId, ...toRecord(input) });
   await logAction(workspace._id, userId, "Created the business");
   return workspace;
 }
 
+/** What the history calls each field of the profile. */
+const PROFILE_FIELDS = {
+  name: "business name", idea: "business idea", stage: "stage", industry: "industry", country: "country", city: "city", currency: "currency",
+  budgetCents: "startup budget", targetCustomers: "target customers", goals: "goals", constraints: "constraints",
+} as const;
+
 export async function updateWorkspace(workspace: WorkspaceDoc, userId: string, input: WorkspaceInput) {
   workspace.set(toRecord(input));
   const changed = workspace.modifiedPaths();
   if (changed.length === 0) return workspace;
   await workspace.save();
-  await logAction(workspace._id, userId, "Updated the business profile", `Changed: ${changed.join(", ")}`);
+  await logAction(workspace._id, userId, "Updated the business profile", `Changed: ${changed.map((path) => PROFILE_FIELDS[path as keyof typeof PROFILE_FIELDS] ?? path).join(", ")}`);
   return workspace;
 }
 

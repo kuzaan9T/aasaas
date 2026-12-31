@@ -13,6 +13,6 @@ export async function callApi<T>(method: "POST" | "PUT" | "DELETE", url: string,
     const data = response.status === 204 ? null : await response.json();
     return response.ok ? { ok: true, data } : { ok: false, ...data };
   } catch {
-    return { ok: false, error: "The server could not be reached. Check your connection and try again." };
+    return { ok: false, error: "We could not connect to Aasaas. Please check your connection and try again." };
   }
 }

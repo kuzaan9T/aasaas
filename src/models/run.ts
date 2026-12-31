@@ -3,12 +3,12 @@ import type { AgentId } from "@/agents/agents";
 import type { FinanceInputs } from "@/lib/finance";
 
 export const RUN_STATUSES = {
-  queued: "Waiting to start",
-  running: "Working",
-  awaiting_information: "Waiting for your answers",
-  awaiting_approval: "Waiting for your decision",
-  completed: "Finished",
-  failed: "Stopped by a problem",
+  queued: "Queued",
+  running: "In progress",
+  awaiting_information: "Awaiting your answers",
+  awaiting_approval: "Awaiting your decision",
+  completed: "Completed",
+  failed: "Stopped due to an error",
   cancelled: "Cancelled",
 } as const;
 export type RunStatus = keyof typeof RUN_STATUSES;
@@ -16,9 +16,9 @@ export const OPEN_STATUSES: RunStatus[] = ["queued", "running", "awaiting_inform
 
 export const RUN_KINDS = {
   plan: "Business plan",
-  boardroom: "Boardroom",
+  boardroom: "Boardroom session",
   update: "Plan update",
-  document: "Document reading",
+  document: "Document review",
 } as const;
 export type RunKind = keyof typeof RUN_KINDS;
 

@@ -14,7 +14,7 @@ type Props = {
 };
 
 /** A button that performs one action and shows an error next to itself when it fails. */
-export function ActionButton({ url, body, label, busyLabel = "Please wait...", variant }: Props) {
+export function ActionButton({ url, body, label, busyLabel = "Please wait…", variant }: Props) {
   const { busy, error, run } = useAction();
   return (
     <div className="space-y-2">

@@ -21,15 +21,15 @@ export function QuestionForm({ workspaceId }: { workspaceId: string }) {
   }
   return (
     <form onSubmit={submit} className="space-y-5">
-      <h2 className="text-xl font-semibold">Put a decision to the team</h2>
-      <Field id="question" label="What do you need to decide?" hint="For example: should I buy washing machines or work with existing laundries?">
+      <h2 className="text-xl font-semibold">Start a new debate</h2>
+      <Field id="question" label="What decision are you considering?" hint="For example: should I buy washing machines or work with existing laundries?">
         <Textarea name="question" rows={3} required minLength={10} maxLength={500} />
       </Field>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="research" className="size-4 accent-primary" /> Search the web for evidence first
+        <input type="checkbox" name="research" className="size-4 accent-primary" /> Search the web for evidence before the debate
       </label>
       {error && <Notice>{error}</Notice>}
-      <Button type="submit" disabled={busy}>{busy ? "Opening..." : "Start the debate"}</Button>
+      <Button type="submit" disabled={busy}>{busy ? "Starting…" : "Start debate"}</Button>
     </form>
   );
 }

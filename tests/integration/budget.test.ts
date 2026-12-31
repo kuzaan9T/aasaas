@@ -48,7 +48,7 @@ describe("the AI budget (3 dollars a day in tests)", () => {
 });
 
 it("refuses a model without a known price", () => {
-  expect(() => tokenCostMicros("unknown", 1, 1)).toThrow("No price");
+  expect(() => tokenCostMicros("unknown", 1, 1)).toThrow("not configured correctly");
   expect(tokenCostMicros("gpt-6.1-terra", 1_000_000, 1_000_000)).toBe(6 * DOLLAR);
 });
 

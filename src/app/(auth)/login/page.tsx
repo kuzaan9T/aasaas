@@ -17,8 +17,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       {(await searchParams).error && (
         <div className="mb-6">
           <Notice>
-            Google login did not work. If you already registered with this email, open the confirmation link we sent you
-            first, or log in with your password.
+            Google login was unsuccessful. If you registered with this email address, confirm it using the link we sent you, or log in with your password.
           </Notice>
         </div>
       )}
@@ -30,7 +29,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </Link>
       </p>
       <p className="mt-2 text-sm">
-        New here?{" "}
+        New to Aasaas?{" "}
         <Link href="/register" className="text-primary underline">
           Create an account
         </Link>

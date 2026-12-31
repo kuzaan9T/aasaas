@@ -18,7 +18,9 @@ export function saveDraft(idea: string) {
 export function readDraft(): string | null {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    return typeof saved?.idea === "string" && Date.now() - saved.savedAt < KEEP_MS ? saved.idea : null;
+    if (typeof saved?.idea === "string" && Date.now() - saved.savedAt < KEEP_MS) return saved.idea;
+    localStorage.removeItem(KEY);
+    return null;
   } catch {
     return null;
   }

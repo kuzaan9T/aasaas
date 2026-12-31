@@ -16,20 +16,20 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
     <>
       <h1 className="mb-6 text-3xl font-semibold tracking-tight">Create an account</h1>
       {getGoogleKeys() && <GoogleButton />}
-      {isRegistrationOpen() ? <RegisterForm /> : <Notice>Registration is not open yet. Please come back later.</Notice>}
+      {isRegistrationOpen() ? <RegisterForm /> : <Notice>Registration is currently closed. Please try again later.</Notice>}
       <p className="mt-6 text-sm text-muted-foreground">
-        By creating an account you accept the{" "}
+        By creating an account, you agree to the{" "}
         <Link href="/terms" className="text-primary underline">
-          terms
+          Terms of Service
         </Link>{" "}
-        and the{" "}
+        and acknowledge the{" "}
         <Link href="/privacy" className="text-primary underline">
-          privacy policy
+          Privacy Policy
         </Link>
         .
       </p>
       <p className="mt-2 text-sm">
-        Already registered?{" "}
+        Already have an account?{" "}
         <Link href="/login" className="text-primary underline">
           Log in
         </Link>

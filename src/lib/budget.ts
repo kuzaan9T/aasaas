@@ -19,7 +19,10 @@ export const SEARCH_COST_MICROS = 8_000;
 export function tokenCostMicros(model: string, inputTokens: number, outputTokens: number) {
   const price = PRICES[model];
   // Without a price the limits cannot be enforced, so an unknown model is refused.
-  if (!price) throw new AppError(503, `No price is known for the AI model "${model}".`);
+  if (!price) {
+    console.error("[ai] no price is known for the model", model);
+    throw new AppError(503, "The AI service is not configured correctly. Please try again later.");
+  }
   return Math.ceil(inputTokens * price.input + outputTokens * price.output);
 }
 
@@ -58,11 +61,11 @@ export async function withBudget<T>(
   const env = getEnv();
   const { day, month } = periods(new Date());
   if (!(await addWithinLimit(day, maxCostMicros, env.AI_DAILY_LIMIT_USD * MICROS))) {
-    throw new AppError(429, "Today's AI budget is used up. Try again tomorrow.");
+    throw new AppError(429, "Aasaas has reached its AI usage limit for today. Please try again tomorrow.");
   }
   if (!(await addWithinLimit(month, maxCostMicros, env.AI_MONTHLY_LIMIT_USD * MICROS))) {
     await CounterModel.updateOne({ _id: day }, { $inc: { value: -maxCostMicros } });
-    throw new AppError(429, "This month's AI budget is used up.");
+    throw new AppError(429, "Aasaas has reached its AI usage limit for this month. Please try again next month.");
   }
   const usage = await UsageModel.create({ workspaceId, runId, service, reservedMicros: maxCostMicros });
 
@@ -78,6 +81,6 @@ export async function countRunStart(userId: string) {
   const limit = getEnv().AI_RUNS_PER_USER_PER_DAY;
   const day = new Date().toISOString().slice(0, 10);
   if (!(await addWithinLimit(`runs:${userId}:${day}`, 1, limit))) {
-    throw new AppError(429, `You can start ${limit} AI jobs a day. Try again tomorrow.`);
+    throw new AppError(429, `You have reached the limit of ${limit} AI requests per day. Please try again tomorrow.`);
   }
 }

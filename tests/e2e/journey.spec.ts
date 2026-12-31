@@ -17,30 +17,30 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   await expect(page.getByRole("heading", { name: "Your plan is ready for review" })).toBeVisible(working);
   await page.getByRole("link", { name: "Market research" }).click();
   await expect(page.getByRole("link", { name: "City laundry prices" }).first()).toHaveAttribute("href", "https://example.com/laundry");
-  await expect(page.getByText("Half of all families want delivery.")).toContainText("Assumption");
+  await expect(page.getByText("Half of all families want delivery.")).toContainText("Unverified assumption");
   await expectNoSidewaysScroll(page);
   await page.getByRole("button", { name: "Approve" }).click();
-  await expect(page.getByRole("button", { name: "Plan again" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Regenerate plan" })).toBeVisible();
 
   await open("Finances");
-  await expect(page.getByText("You break even at 30 sales a month")).toBeVisible();
-  await page.getByLabel("Price of one sale (USD)").fill("2");
-  await expect(page.getByText("you never break even")).toBeVisible();
-  await page.getByLabel("Price of one sale (USD)").fill("6");
+  await expect(page.getByText("The break-even point is 30 sales per month")).toBeVisible();
+  await page.getByLabel("Price per sale (USD)").fill("2");
+  await expect(page.getByText("The business cannot break even at this price")).toBeVisible();
+  await page.getByLabel("Price per sale (USD)").fill("6");
   await page.getByRole("button", { name: "Save figures" }).click();
-  await expect(page.getByText("Your figures were saved.")).toBeVisible();
+  await expect(page.getByText("Your figures have been saved.")).toBeVisible();
   await expectNoSidewaysScroll(page);
 
   await open("Boardroom");
-  await page.getByLabel("What do you need to decide?").fill("Should I buy machines or work with laundries?");
-  await page.getByRole("button", { name: "Start the debate" }).click();
-  await expect(page.getByRole("heading", { name: "You decide" })).toBeVisible(working);
+  await page.getByLabel("What decision are you considering?").fill("Should I buy machines or work with laundries?");
+  await page.getByRole("button", { name: "Start debate" }).click();
+  await expect(page.getByRole("heading", { name: "Make your decision" })).toBeVisible(working);
   await expect(page.getByText("The advisers disagree about quality control.")).toBeVisible();
   // Both advisers, their replies and the kind of evidence are readable without opening anything.
   await expect(page.getByRole("heading", { name: "Operations Planner" })).toHaveCount(2);
   await expect(page.getByText("Disagrees with the Financial Analyst").first()).toBeVisible();
-  await expect(page.getByText("Kept their position")).toHaveCount(2);
-  await expect(page.getByRole("heading", { name: "Where they stand" })).toBeVisible();
+  await expect(page.getByText("Position maintained")).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: "Where the advisers stand" })).toBeVisible();
   await expect(page.getByText("Web source").first()).toBeVisible();
   await expectNoSidewaysScroll(page);
   await page.getByRole("button", { name: "Approve" }).click();
@@ -54,20 +54,20 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   await expect(page.getByText("1 of 4 tasks completed")).toBeVisible();
   await expectNoSidewaysScroll(page);
 
-  await open("New information");
+  await open("Updates");
   await page.getByLabel("File").setInputFiles({ name: "quote.txt", mimeType: "text/plain", buffer: Buffer.from("Two washing machines: USD 750.50") });
-  await page.getByRole("button", { name: "Upload and read" }).click();
-  await page.getByRole("link", { name: "Check and use" }).click(working);
+  await page.getByRole("button", { name: "Upload document" }).click();
+  await page.getByRole("link", { name: "Review and use" }).click(working);
   await expect(page.getByLabel("Amount 1", { exact: true })).toHaveValue("750.50");
   await expectNoSidewaysScroll(page);
   await page.getByRole("button", { name: "Confirm and save" }).click();
-  await expect(page.getByRole("heading", { name: "Your plan has a proposed update" })).toBeVisible(working);
-  await page.getByRole("link", { name: "Finances" }).last().click();
+  await expect(page.getByRole("heading", { name: "Your plan update is ready for review" })).toBeVisible(working);
+  await page.getByRole("link", { name: "Financial plan" }).click();
   await expect(page.getByText("The new price is included.")).toBeVisible();
   await page.getByRole("button", { name: "Approve" }).click();
-  await expect(page.getByRole("button", { name: "Plan again" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Regenerate plan" })).toBeVisible();
   await open("Finances");
-  await expect(page.getByLabel("Price of one sale (USD)")).toHaveValue("6.00");
+  await expect(page.getByLabel("Price per sale (USD)")).toHaveValue("6.00");
   await expect(page.getByText("Confirmed amount")).toHaveCount(1);
 
   await open("Risks");
@@ -85,7 +85,7 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   await expect(page.getByText("1 of 4 tasks completed")).toBeVisible();
 
   // The dashboard shows the same results as the Finances page.
-  await expect(page.getByRole("heading", { name: /^At 100 sales a month you earn USD/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^At 100 sales per month, the estimated profit is USD/ })).toBeVisible();
   await expect(page.getByText("Break-even: 23 sales")).toBeVisible();
   const chart = page.getByRole("slider", { name: "Month" });
   await chart.press("ArrowLeft");
@@ -94,10 +94,10 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   // Both pages must name the same amounts in the same way.
   const overviewBalance = await page.locator("dt", { hasText: "Expected" }).locator("xpath=../dd").innerText();
   await open("Finances");
-  await page.getByText("All figures in a table").click();
+  await page.getByText("View all figures").click();
   const cells = (name: string) => page.getByRole("row", { name }).getByRole("cell");
   await expect(cells("Cash balance after 12 months").nth(1)).toHaveText(overviewBalance.replace(/^USD\s/, ""));
   const amount = async (name: string) => Number((await cells(name).nth(1).innerText()).replace(/[^\d.-]/g, ""));
-  expect(await amount("Cash balance after 12 months")).toBeCloseTo((await amount("Your starting money")) + (await amount("Net cash flow after 12 months")), 2);
+  expect(await amount("Cash balance after 12 months")).toBeCloseTo((await amount("Startup budget")) + (await amount("Net cash flow after 12 months")), 2);
   await expectNoSidewaysScroll(page);
 });

@@ -12,10 +12,10 @@ const steps: DebateStep[] = [
     status: "completed",
     output: {
       recommendation: "Pay a laundry for each bag for the first three months.",
-      reasoning: "Machines need water, power and a room. You have not confirmed any of the three yet.",
+      reasoning: "Machines need water, power and a room. None of these has been confirmed.",
       evidence: [
         { text: "You can work six hours a day, mostly in the morning.", basis: "founder", sourceRefs: [] },
-        { text: "A laundry nearby has time for 80 more bags a month.", basis: "assumption", sourceRefs: [] },
+        { text: "A nearby laundry has capacity for 80 more bags per month.", basis: "assumption", sourceRefs: [] },
       ],
       risks: ["The laundry may be slow on busy days."],
       missingInformation: ["A written price from one laundry"],
@@ -26,12 +26,12 @@ const steps: DebateStep[] = [
     status: "completed",
     output: {
       recommendation: "Buy one machine as soon as you open.",
-      reasoning: "Paying for each bag takes half of your price, so every sale leaves you little.",
+      reasoning: "Paying for each bag takes half of your price, which leaves a small margin on every sale.",
       evidence: [
         { text: "You have USD 1,000 to start with.", basis: "founder", sourceRefs: [] },
         { text: "A used machine costs about USD 400.", basis: "assumption", sourceRefs: [] },
       ],
-      risks: ["A repair could use up the money that is left."],
+      risks: ["A repair could use the remaining budget."],
       missingInformation: ["The price of water"],
     },
   },
@@ -39,7 +39,7 @@ const steps: DebateStep[] = [
     key: "review:operations_planner",
     status: "completed",
     output: {
-      responses: [{ to: "Financial Analyst", stance: "disagree", comment: "A machine without a confirmed water supply earns nothing. Check the water first, then talk about buying." }],
+      responses: [{ to: "Financial Analyst", stance: "disagree", comment: "A machine without a confirmed water supply earns nothing. Confirm the supply before considering a purchase." }],
       changedMind: false,
       finalRecommendation: "Start with a laundry partner.",
     },
@@ -48,17 +48,17 @@ const steps: DebateStep[] = [
     key: "review:financial_analyst",
     status: "completed",
     output: {
-      responses: [{ to: "Operations Planner", stance: "partly", comment: "You are right about the water. But three months is only a date. The number of bags should decide when to buy." }],
+      responses: [{ to: "Operations Planner", stance: "partly", comment: "The water supply must be confirmed first. However, sales volume should determine when to buy, not a fixed date." }],
       changedMind: true,
-      finalRecommendation: "Start with a partner, and buy a machine at 80 bags a month.",
+      finalRecommendation: "Start with a partner, and buy a machine at 80 bags per month.",
     },
   },
 ];
 export const { advisers } = buildDebate(steps);
 
 export const conclusion = {
-  recommendation: "Do not buy machines yet. Pay a laundry for each bag until you sell 80 bags a month.",
-  summary: "Both advisers now agree to begin with a partner. They still differ on when to buy the first machine.",
+  recommendation: "Do not buy machines yet. Pay a laundry for each bag until you reach 80 bags per month.",
+  summary: "Both advisers now agree to begin with a partner. They differ on when to buy the first machine.",
   disagreements: ["Whether to review after three months or at 80 bags"],
   evidenceNeeded: ["A written price from one laundry"],
 };

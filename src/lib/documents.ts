@@ -12,16 +12,16 @@ const MAX_DOCUMENTS = 50;
 /** Checks an upload, reads its text and saves only that text. */
 export async function saveDocument(workspaceId: Types.ObjectId, file: File) {
   const type = path.extname(file.name).slice(1).toLowerCase();
-  if (type !== "pdf" && type !== "txt" && type !== "csv") throw new AppError(422, "Upload a PDF, TXT or CSV file.");
+  if (type !== "pdf" && type !== "txt" && type !== "csv") throw new AppError(422, "Please upload a PDF, TXT or CSV file.");
   if (file.size === 0) throw new AppError(422, "This file is empty.");
   if (file.size > MAX_BYTES) throw new AppError(413, "The file is larger than 5 MB.");
   if ((await DocumentModel.countDocuments({ workspaceId })) >= MAX_DOCUMENTS) {
-    throw new AppError(409, `You can keep up to ${MAX_DOCUMENTS} documents. Delete one first.`);
+    throw new AppError(409, `You can keep up to ${MAX_DOCUMENTS} documents. Delete one before uploading another.`);
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
   const text = (type === "pdf" ? await readPdf(bytes) : readPlainText(bytes)).trim();
   if (text.length < 10) {
-    throw new AppError(422, "No text was found. If this is a scan or a photo, type the information in the form instead.");
+    throw new AppError(422, "No readable text was found. If this is a scan or a photo, enter the information in the form instead.");
   }
   return DocumentModel.create({
     workspaceId,
@@ -41,7 +41,7 @@ async function readPdf(bytes: Uint8Array) {
     return (await extractText(pdf, { mergePages: true })).text;
   } catch (error) {
     if (error instanceof AppError) throw error;
-    throw new AppError(422, "This PDF could not be read. It may be damaged or protected by a password.");
+    throw new AppError(422, "This PDF could not be read. It may be damaged or password-protected.");
   }
 }
 

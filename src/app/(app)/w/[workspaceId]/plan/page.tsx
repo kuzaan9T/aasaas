@@ -8,14 +8,15 @@ import { PageTitle } from "@/components/page-title";
 import { RunProgress } from "@/components/run-progress";
 import { loadWorkspace } from "@/lib/load-workspace";
 import { formatMoney } from "@/lib/money";
-import { formatDate, sourceLinks } from "@/lib/source-links";
+import { formatDate } from "@/lib/format-date";
+import { sourceLinks } from "@/lib/source-links";
 import { ReportModel } from "@/models/report";
 import { RunModel } from "@/models/run";
 import { QuestionsForm } from "./questions-form";
 
 export const metadata: Metadata = { title: "Plan" };
 
-const STATUS = { draft: "Draft, not approved yet", approved: "Current", superseded: "Older version", rejected: "Rejected" };
+const STATUS = { draft: "Draft, awaiting approval", approved: "Current", superseded: "Previous version", rejected: "Rejected" };
 
 type Props = { params: Promise<{ workspaceId: string }>; searchParams: Promise<{ agent?: string; version?: string }> };
 
@@ -45,21 +46,20 @@ export default async function PlanPage({ params, searchParams }: Props) {
         <section className="rounded-md border bg-card p-5">
           <p>
             {hasPlan
-              ? "The team can plan everything again from the start. For one new fact, use New information instead: it is faster and updates only what changed."
-              : "Seven specialists will research your market, plan the business and challenge each other's work. This takes about two minutes. Nothing becomes part of your plan until you approve it."}
+              ? "Create a complete new version of your plan. To add a single fact, such as a new price, use Updates instead: only the affected reports are revised."
+              : "Seven AI specialists will research your market, prepare your plan and challenge each other's work. This usually takes about two minutes. Nothing is added to your plan without your approval."}
           </p>
           <div className="mt-4">
-            <ActionButton url={api} label={hasPlan ? "Plan again" : "Start planning"} busyLabel="Starting..." variant={hasPlan ? "outline" : "default"} />
+            <ActionButton url={api} label={hasPlan ? "Regenerate plan" : "Start planning"} busyLabel="Starting…" variant={hasPlan ? "outline" : "default"} />
           </div>
         </section>
       )}
       {run?.status === "awaiting_information" && <QuestionsForm url={`${api}/${run.id}`} questions={run.questions} />}
       {run?.status === "awaiting_approval" && (
         <section className="rounded-lg border-2 border-primary bg-card p-5 sm:p-6">
-          <h2 className="text-lg font-semibold">{run.kind === "update" ? "Your plan has a proposed update" : "Your plan is ready for review"}</h2>
+          <h2 className="text-lg font-semibold">{run.kind === "update" ? "Your plan update is ready for review" : "Your plan is ready for review"}</h2>
           <p className="mt-1">
-            Read the drafts below. When you approve, they become your current plan, the figures are saved and the proposed
-            tasks are created.
+            Review the draft reports below. If you approve them, they become your current plan, the figures are saved and the proposed tasks are created.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <ActionButton url={`${api}/${run.id}`} body={{ action: "approve" }} label="Approve" />
@@ -130,9 +130,9 @@ function ReportBody({ agent, content, currency, sources }: {
       {finance && (
         <section>
           <h3 className="font-semibold">Proposed figures</h3>
-          <p className="mt-1 text-sm text-muted-foreground">Results are calculated by the app from the amounts below. They are estimates, not promises.</p>
+          <p className="mt-1 text-sm text-muted-foreground">These results are calculated from the amounts below. They are estimates, and actual results may differ.</p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
-            <li>One sale is: {finance.oneSaleIs}, for {finance.price}</li>
+            <li>Product or service: {finance.oneSaleIs}, at {finance.price}</li>
             <li>Break-even: {finance.breakEven}</li>
             {Object.entries(finance.scenarios).map(([name, text]) => (
               <li key={name}>{name}: {text}</li>
@@ -147,9 +147,9 @@ function ReportBody({ agent, content, currency, sources }: {
           <Claims items={content.sections[key] ?? []} sources={sources} limit={4} />
         </section>
       ))}
-      {content.risks && <TextList title="Risks to add" items={content.risks.map((r) => `${r.title} (${r.severity}): ${r.description} What to do: ${r.mitigation}`)} />}
+      {content.risks && <TextList title="Identified risks" items={content.risks.map((r) => `${r.title} (${r.severity}): ${r.description} Recommended action: ${r.mitigation}`)} />}
       {content.tasks && <TextList title="Proposed tasks" items={content.tasks.map((t) => `${t.title} (${t.milestone}). ${t.description}`)} />}
-      <TextList title="Still missing" items={content.missingInformation} />
+      <TextList title="Missing information" items={content.missingInformation} />
     </>
   );
 }

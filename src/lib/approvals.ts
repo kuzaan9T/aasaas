@@ -19,7 +19,7 @@ import { logAction } from "./workspaces";
 // halfway, the run is still waiting and the founder can press the button again.
 
 async function requireWaiting(run: RunDoc) {
-  if (run.status !== "awaiting_approval") throw new AppError(409, "This was already decided.");
+  if (run.status !== "awaiting_approval") throw new AppError(409, "A decision has already been recorded.");
 }
 const close = (run: RunDoc) =>
   RunModel.updateOne({ _id: run._id, status: "awaiting_approval" }, { $set: { status: "completed", finishedAt: new Date() } });

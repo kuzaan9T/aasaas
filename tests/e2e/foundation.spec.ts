@@ -12,7 +12,7 @@ test("register, confirm, add a business, log out and find it again", async ({ pa
 
   await page.getByRole("link", { name: "Add your first business" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Enter a name")).toBeVisible();
+  await expect(page.getByText("Enter a business name")).toBeVisible();
   await addLaundry(page);
   await openSection(page, "Overview");
   await expect(page.getByText("USD 1,000.00")).toBeVisible();
@@ -53,7 +53,7 @@ test("continue with Google asks only for the name and email, and explains a fail
 
   await page.goto("/api/auth/callback/google?error=access_denied&state=unknown");
   await expect(page).toHaveURL(/\/login\?/);
-  await expect(page.getByRole("alert").filter({ hasText: "Google login did not work" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Google login was unsuccessful" })).toBeVisible();
 });
 
 test("a password never ends up in the address, even without JavaScript", async ({ browser }) => {
@@ -77,10 +77,10 @@ test("reset a forgotten password, then delete the account", async ({ page }) => 
   await openEmailedLink(page, email, "Reset");
   await page.getByLabel("New password").fill("a-different-password");
   await page.getByRole("button", { name: "Save new password" }).click();
-  await expect(page.getByRole("status")).toContainText("Your password was changed");
+  await expect(page.getByRole("status")).toContainText("Your password has been changed");
 
   await logIn(page, email);
-  await expect(page.getByRole("alert").filter({ hasText: "not correct" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "is incorrect" })).toBeVisible();
   await logIn(page, email, "a-different-password");
   await expect(page.getByRole("heading", { name: "Your businesses" })).toBeVisible();
 
@@ -91,5 +91,5 @@ test("reset a forgotten password, then delete the account", async ({ page }) => 
   await dialog.getByRole("button", { name: "Delete account" }).click();
   await expect(page).toHaveURL("/");
   await logIn(page, email, "a-different-password");
-  await expect(page.getByRole("alert").filter({ hasText: "not correct" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "is incorrect" })).toBeVisible();
 });

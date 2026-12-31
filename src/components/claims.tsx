@@ -8,9 +8,9 @@ type Basis = Claim["basis"] | "actual";
 /** Each kind of evidence differs in words, symbol and line, so nobody has to tell them apart by colour alone. */
 const BASIS: Record<Basis, { text: string; ink: string; line: string; icon: string }> = {
   source: { text: "Web source", ink: "text-primary", line: "border-solid border-primary", icon: "M6.5 9.5l3-3M7 4.5l1.2-1.2a3 3 0 0 1 4.3 4.3L11.3 8.8M9 11.5l-1.2 1.2a3 3 0 0 1-4.3-4.3L4.7 7.2" },
-  founder: { text: "From you", ink: "text-foreground", line: "border-double border-foreground/60", icon: "M8 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3.5 13.5a4.5 4.5 0 0 1 9 0" },
+  founder: { text: "Provided by you", ink: "text-foreground", line: "border-double border-foreground/60", icon: "M8 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3.5 13.5a4.5 4.5 0 0 1 9 0" },
   actual: { text: "Confirmed amount", ink: "text-foreground", line: "border-double border-foreground/60", icon: "M3 8.5l3.5 3.5L13 4.5" },
-  assumption: { text: "Assumption, not checked", ink: "text-brand-ink", line: "border-dashed border-brand", icon: "M5.5 6a2.5 2.5 0 1 1 3.6 2.2C8.3 8.6 8 9 8 10M8 12.6v.1" },
+  assumption: { text: "Unverified assumption", ink: "text-brand-ink", line: "border-dashed border-brand", icon: "M5.5 6a2.5 2.5 0 1 1 3.6 2.2C8.3 8.6 8 9 8 10M8 12.6v.1" },
 };
 
 type LabelProps = { basis: Basis; sourceRefs: string[]; sources: SourceLinks; founderText?: string };
@@ -42,7 +42,7 @@ export function BasisLabel({ basis, sourceRefs, sources, founderText }: LabelPro
 
 /** How many statements of each kind there are, readable while the statements themselves are folded. */
 export function countBasis(items: Claim[]) {
-  const words = { source: ["web source", "web sources"], founder: ["fact from you", "facts from you"], assumption: ["assumption", "assumptions"] } as const;
+  const words = { source: ["web source", "web sources"], founder: ["fact provided by you", "facts provided by you"], assumption: ["assumption", "assumptions"] } as const;
   return (["source", "founder", "assumption"] as const)
     .map((basis) => [items.filter((c) => c.basis === basis).length, words[basis]] as const)
     .filter(([count]) => count > 0)
@@ -52,7 +52,7 @@ export function countBasis(items: Claim[]) {
 
 /** Statements with what they are based on, so facts and guesses never look the same. After `limit` the rest is folded. */
 export function Claims({ items, sources, limit = Infinity }: { items: Claim[]; sources: SourceLinks; limit?: number }) {
-  if (items.length === 0) return <p className="mt-2 text-sm text-muted-foreground">Nothing to report here.</p>;
+  if (items.length === 0) return <p className="mt-2 text-sm text-muted-foreground">No findings for this section.</p>;
   const list = (part: Claim[]) => (
     <ul className="mt-3 space-y-5">
       {part.map((claim, i) => (

@@ -13,9 +13,9 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
         <ResetPasswordForm token={token} />
       ) : (
         <p>
-          This link has expired or was already used.{" "}
+          This link has expired or has already been used.{" "}
           <Link href="/forgot-password" className="text-primary underline">
-            Request a new one
+            Request a new link
           </Link>
         </p>
       )}

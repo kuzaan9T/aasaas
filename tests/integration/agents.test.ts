@@ -179,14 +179,14 @@ describe("when AI or search goes wrong", () => {
     ai.replyOnce("intake_questions", { refusal: "No." });
     await send(START_PLAN, {});
     await work();
-    expect(await stepOf("intake")).toMatchObject({ status: "failed", attempts: 1, error: "The AI declined to answer this request." });
+    expect(await stepOf("intake")).toMatchObject({ status: "failed", attempts: 1, error: "The AI service declined this request. Please revise your information and try again." });
   });
 
   it("explains missing credit and wrong settings", async () => {
     ai.replyOnce("intake_questions", { status: 429, body: { error: { code: "insufficient_quota", message: "x" } } });
     await send(START_PLAN, {});
     await work();
-    expect((await stepOf("intake")).error).toBe("The AI account has no credit left.");
+    expect((await stepOf("intake")).error).toBe("The AI service is temporarily unavailable. Please try again later.");
   });
 
   it("tries again when search or AI fails for a moment", async () => {
@@ -201,7 +201,7 @@ describe("when AI or search goes wrong", () => {
     await send(START_PLAN, {});
     await work();
     expect(ai.requests).toHaveLength(0);
-    expect((await stepOf("intake")).error).toContain("Today's AI budget is used up");
+    expect((await stepOf("intake")).error).toContain("AI usage limit for today");
   });
 });
 

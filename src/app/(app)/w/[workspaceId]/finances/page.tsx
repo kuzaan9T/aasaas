@@ -26,7 +26,7 @@ export default async function FinancesPage({ params }: { params: Promise<{ works
   return (
     <>
       <PageTitle title="Finances">
-        {saved ? "What your prices, sales and costs lead to." : "There are no figures yet. Approve a plan to start from the Financial Analyst's estimates, or enter your own."}
+        {saved ? "Projections based on your prices, sales and costs." : "No figures have been added. Approve a plan to use the Financial Analyst's estimates, or enter your own."}
       </PageTitle>
       <FinanceEditor
         workspaceId={workspace.id}

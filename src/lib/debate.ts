@@ -43,10 +43,10 @@ export function buildDebate(steps: DebateStep[]) {
   const searches = research && turn<{ searches: { query: string; found: number }[] }>(research);
 
   const stages: Stage[] = [
-    { name: "Choosing advisers", status: chair.status },
+    { name: "Selecting advisers", status: chair.status },
     ...(searches ? [{ name: "Web search", status: searches.status }] : []),
     { name: "Opening positions", status: together(advisers.map((a) => a.opening)) },
-    { name: "Replies and criticism", status: together(advisers.length > 0 ? [...advisers.map((a) => a.reply), critique] : []) },
+    { name: "Responses and review", status: together(advisers.length > 0 ? [...advisers.map((a) => a.reply), critique] : []) },
     { name: "Recommendation", status: conclusion.status },
   ];
   return { chair, searches, advisers, critique, conclusion, stages };
@@ -67,11 +67,11 @@ export function describeReplies(advisers: Adviser[]): string | null {
   const against = replies.flatMap((r) => r.said?.responses ?? []).filter((r) => r.stance === "disagree").length;
   const minds =
     changed.length === 0
-      ? "Nobody changed their position."
+      ? "No adviser changed position."
       : changed.length === replies.length
         ? "Every adviser changed position."
         : `The ${changed.join(" and the ")} changed position.`;
-  return `${minds} ${against === 0 ? "No reply disagrees outright." : against === 1 ? "One reply disagrees." : `${against} replies disagree.`}`;
+  return `${minds} ${against === 0 ? "No response disagrees outright." : against === 1 ? "One response disagrees." : `${against} responses disagree.`}`;
 }
 
 export const secondsSince = (date: Date, now = Date.now()) => Math.max(0, Math.round((now - date.getTime()) / 1000));

@@ -78,21 +78,24 @@ async function currentFinance(workspaceId: Types.ObjectId, run: RunDoc): Promise
   return draft?.content.finance ?? null;
 }
 
+/** Said to the agents and shown beside each amount in a report. */
+const BASIS_WORDS = { source: "web source", founder: "provided by the founder", assumption: "assumption", actual: "confirmed" } as const;
+
 /** Results as text, so that agents quote them and do not calculate. */
 export function describeFinance(inputs: FinanceInputs, money: (cents: number) => string) {
   const result = calculateFinance(inputs);
   return {
     oneSaleIs: inputs.unitName,
     price: money(inputs.priceCents),
-    costs: inputs.costs.map((c) => `${c.label}: ${money(c.amountCents)} (${COST_TYPES[c.type].toLowerCase()}, ${c.basis})`),
+    costs: inputs.costs.map((c) => `${c.label}: ${money(c.amountCents)} (${COST_TYPES[c.type].toLowerCase()}, ${BASIS_WORDS[c.basis]})`),
     startingCosts: money(result.startupCents),
     fixedCostsPerMonth: money(result.fixedCents),
     earnedPerSaleAfterVariableCosts: money(result.marginCents),
-    breakEven: result.breakEvenUnits === null ? "never, each sale loses money or earns nothing" : `${result.breakEvenUnits} sales a month`,
+    breakEven: result.breakEvenUnits === null ? "not reached, because each sale does not cover its own variable costs" : `${result.breakEvenUnits} sales per month`,
     scenarios: Object.fromEntries(
       SCENARIOS.map((name) => {
         const s = result.scenarios[name];
-        return [SCENARIO_NAMES[name], `${s.units} sales a month, monthly profit ${money(s.profitCents)}, cash needed in the first year ${money(s.cashNeededCents)}`];
+        return [SCENARIO_NAMES[name], `${s.units} sales per month, monthly profit before tax ${money(s.profitCents)}, funding required in the first year ${money(s.cashNeededCents)}`];
       }),
     ),
   };

@@ -5,14 +5,14 @@ import { ActionButton } from "./action-button";
 import { AutoRefresh } from "./auto-refresh";
 
 const NAMES: Record<string, string> = {
-  intake: "Project Manager checks what is missing",
+  intake: "Project Manager reviews missing information",
   answers: "Your answers",
-  chair: "Project Manager chooses the advisers",
-  conclusion: "Project Manager concludes",
+  chair: "Project Manager selects the advisers",
+  conclusion: "Project Manager prepares the recommendation",
   extract: "Reading the document",
 };
-const VERBS: Record<string, string> = { report: "writes a report", research: "searches the web", position: "takes a position", review: "answers the others", critique: "checks every position" };
-const STATES = { queued: "Waiting", running: "Working", completed: "Done", failed: "Failed", cancelled: "Not run" };
+const VERBS: Record<string, string> = { report: "prepares a report", research: "searches the web", position: "presents a position", review: "responds to the other advisers", critique: "examines every position" };
+const STATES = { queued: "Queued", running: "In progress", completed: "Completed", failed: "Failed", cancelled: "Cancelled" };
 
 function stepName(key: string) {
   const [verb = "", agent] = key.split(":");
@@ -49,7 +49,7 @@ export async function RunProgress({ run }: { run: RunDoc }) {
           </li>
         ))}
       </ol>
-      {working && <p className="mt-3 text-sm text-muted-foreground">You can close this page. The work continues.</p>}
+      {working && <p className="mt-3 text-sm text-muted-foreground">You can leave this page. The work will continue.</p>}
     </section>
   );
 }

@@ -24,7 +24,7 @@ export default async function TasksPage({ params }: { params: Promise<{ workspac
   return (
     <div className="max-w-4xl">
       <PageTitle title="Tasks">
-        {tasks.length === 0 ? "No tasks yet. Approve a plan or a Boardroom decision, or add your own." : `${done} of ${tasks.length} tasks completed`}
+        {tasks.length === 0 ? "No tasks yet. Tasks are created when you approve a plan or a Boardroom recommendation. You can also add your own." : `${done} of ${tasks.length} tasks completed`}
       </PageTitle>
       {tasks.length > 0 && (
         <div aria-hidden="true" className="-mt-4 mb-8 flex h-2.5 gap-1">
@@ -37,9 +37,9 @@ export default async function TasksPage({ params }: { params: Promise<{ workspac
         return (
           <section key={milestone} className="mt-12">
             <h2 className="flex flex-wrap items-baseline justify-between gap-x-4 border-b-2 border-foreground/80 pb-3 text-xl font-semibold break-words">
-              {milestone || "Without a milestone"}
+              {milestone || "No milestone"}
               <span className="text-sm font-normal text-muted-foreground">
-                {group.filter((t) => t.status === "completed").length} of {group.length} done
+                {group.filter((t) => t.status === "completed").length} of {group.length} completed
               </span>
             </h2>
             <ul className="divide-y">

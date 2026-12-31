@@ -10,7 +10,7 @@ const FIELDS = {
   name: { label: "Your name", type: "text", autoComplete: "name" },
   email: { label: "Email", type: "email", autoComplete: "email" },
   password: { label: "Password", type: "password", autoComplete: "current-password" },
-  newPassword: { label: "New password", type: "password", autoComplete: "new-password", hint: "At least 10 characters." },
+  newPassword: { label: "New password", type: "password", autoComplete: "new-password", hint: "Use at least 10 characters." },
 } as const;
 
 type FieldName = keyof typeof FIELDS;
@@ -31,7 +31,7 @@ export function AuthForm({ fields, submitLabel, onSubmit }: Props) {
     const values = Object.fromEntries(new FormData(event.currentTarget)) as Record<FieldName, string>;
     setBusy(true);
     setError(undefined);
-    setError(await onSubmit(values).catch(() => "The server could not be reached. Please try again."));
+    setError(await onSubmit(values).catch(() => "We could not connect to Aasaas. Please check your connection and try again."));
     setBusy(false);
   }
 
@@ -56,7 +56,7 @@ export function AuthForm({ fields, submitLabel, onSubmit }: Props) {
       })}
       {error && <Notice>{error}</Notice>}
       <Button type="submit" disabled={busy} className="w-full">
-        {busy ? "Please wait..." : submitLabel}
+        {busy ? "Please wait…" : submitLabel}
       </Button>
     </form>
   );

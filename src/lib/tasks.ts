@@ -5,7 +5,7 @@ import type { TaskInput } from "./task-schema";
 
 export async function requireTask(workspaceId: Types.ObjectId, taskId: string) {
   const task = isValidObjectId(taskId) ? await TaskModel.findOne({ _id: taskId, workspaceId }) : null;
-  if (!task) throw new AppError(404, "This task was not found.");
+  if (!task) throw new AppError(404, "This task could not be found.");
   return task;
 }
 
@@ -13,9 +13,9 @@ export async function saveTask(workspaceId: Types.ObjectId, input: TaskInput, ta
   const target = task ?? new TaskModel({ workspaceId });
   const tasks = await TaskModel.find({ workspaceId });
   const byId = new Map(tasks.map((t) => [t.id as string, t]));
-  if (input.dependsOn.some((id) => !byId.has(id))) throw new AppError(422, "A task to wait for was not found.");
+  if (input.dependsOn.some((id) => !byId.has(id))) throw new AppError(422, "A prerequisite task could not be found.");
   if (dependsOnItself(target.id, input.dependsOn, byId)) {
-    throw new AppError(422, "These tasks would wait for each other forever.");
+    throw new AppError(422, "These tasks cannot depend on each other.");
   }
   const open = input.dependsOn.map((id) => byId.get(id)).find((t) => t && t.status !== "completed");
   if (input.status === "completed" && open) throw new AppError(409, `Complete "${open.title}" first.`);

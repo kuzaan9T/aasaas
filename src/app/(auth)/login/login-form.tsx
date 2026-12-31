@@ -14,10 +14,10 @@ export function LoginForm() {
       onSubmit={async ({ email, password }) => {
         const { error } = await authClient.signIn.email({ email, password, callbackURL: pageAfterLogin() });
         if (error?.code === "EMAIL_NOT_VERIFIED") {
-          return "Your email is not confirmed yet. We have sent you a new link.";
+          return "Your email address is not confirmed. We have sent you a new confirmation link.";
         }
-        if (error?.status === 429) return "Too many attempts. Wait a moment and try again.";
-        if (error) return "The email or password is not correct.";
+        if (error?.status === 429) return "Too many attempts. Please wait a moment and try again.";
+        if (error) return "The email or password is incorrect.";
         router.push(pageAfterLogin());
         router.refresh();
       }}

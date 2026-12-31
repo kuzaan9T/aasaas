@@ -32,7 +32,7 @@ export default async function RisksPage({ params }: { params: Promise<{ workspac
             <Level level={risk.severity} noun="risk" />
             <h3 className="mt-1.5 text-lg leading-snug font-semibold break-words">{risk.title}</h3>
             <p className="mt-1.5 leading-relaxed break-words text-muted-foreground">{risk.description}</p>
-            <p className="mt-3 border-l-4 border-primary pl-4 leading-relaxed break-words"><span className="block text-sm font-semibold text-primary">What to do</span>{risk.mitigation}</p>
+            <p className="mt-3 border-l-4 border-primary pl-4 leading-relaxed break-words"><span className="block text-sm font-semibold text-primary">Recommended action</span>{risk.mitigation}</p>
           </div>
           <RiskStatus url={`/api/v1/workspaces/${workspace.id}/risks/${risk.id}`} title={risk.title} status={risk.status} />
         </li>
@@ -44,19 +44,19 @@ export default async function RisksPage({ params }: { params: Promise<{ workspac
     <div className="max-w-4xl space-y-14">
       <PageTitle title="Risks">
         {risks.length === 0
-          ? "No risks yet. The Critic finds them while planning, and they appear here after you approve the plan."
-          : open.length === 0 ? "No open risks. You have dealt with or accepted all of them." : `Still open: ${counts}. Choose "Dealt with" when you have done something about a risk.`}
+          ? "No risks have been recorded. Risks identified by the Critic appear here after you approve a plan."
+          : open.length === 0 ? "No open risks. All risks have been resolved or accepted." : `Open risks: ${counts}. Mark a risk as resolved once you have addressed it.`}
       </PageTitle>
       {risks.length > 0 && (
         <section aria-label="Risks">
           {open.length > 0 && <div className="border-t-2 border-foreground/80">{list(open)}</div>}
-          {settled.length > 0 && <Disclosure summary={`Dealt with or accepted (${settled.length})`} className="border-y">{list(settled)}</Disclosure>}
+          {settled.length > 0 && <Disclosure summary={`Resolved or accepted (${settled.length})`} className="border-y">{list(settled)}</Disclosure>}
         </section>
       )}
       {assumptions.length > 0 && (
         <section>
           <h2 className="text-xl font-semibold">Assumptions in your plan</h2>
-          <p className="mt-1 text-muted-foreground">Nobody has checked these yet. When you learn the truth, add it under New information.</p>
+          <p className="mt-1 text-muted-foreground">These statements have not been verified. When you confirm the facts, add them under Updates.</p>
           <div className="mt-4 divide-y border-y">
             {assumptions.map(({ agent, items }) => (
               <Disclosure key={agent} summary={<>{AGENTS[agent].report} <span className="font-normal text-muted-foreground">{items.length}</span></>} className="py-1.5">

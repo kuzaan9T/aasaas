@@ -40,7 +40,7 @@ type Answer<T> = { ok: true; value: T } | { ok: false; text: string; problems: s
 
 async function requestOnce<T extends z.ZodType>(options: AskOptions<T>, input: string): Promise<Answer<z.output<T>>> {
   const env = getEnv();
-  if (!env.OPENAI_API_KEY) throw new AppError(503, "The AI service is not set up yet.");
+  if (!env.OPENAI_API_KEY) throw new AppError(503, "The AI service is currently unavailable. Please try again later.");
   const model = options.tier === "strong" ? env.OPENAI_MODEL_STRONG : env.OPENAI_MODEL_STANDARD;
   const format = zodTextFormat(options.schema, options.schemaName);
   // A token is at least one byte, so the number of bytes is always a safe upper limit.
@@ -73,7 +73,7 @@ async function requestOnce<T extends z.ZodType>(options: AskOptions<T>, input: s
   );
 
   const refused = response.output.some((o) => o.type === "message" && o.content.some((c) => c.type === "refusal"));
-  if (refused) throw new AppError(422, "The AI declined to answer this request.");
+  if (refused) throw new AppError(422, "The AI service declined this request. Please revise your information and try again.");
   const text = response.output_text;
   if (response.status !== "completed") return { ok: false, text: "", problems: ["The answer was cut off. Be shorter."] };
 
@@ -94,11 +94,12 @@ async function requestOnce<T extends z.ZodType>(options: AskOptions<T>, input: s
 /** Temporary problems are thrown again so the step is retried. Others need a person and stop at once. */
 function explainFailure(error: unknown): never {
   if (error instanceof OpenAI.APIError && error.code === "insufficient_quota") {
-    throw new AppError(503, "The AI account has no credit left.");
+    console.error("[ai] the OpenAI account has no credit left");
+    throw new AppError(503, "The AI service is temporarily unavailable. Please try again later.");
   }
   if (error instanceof OpenAI.APIError && [400, 401, 403, 404].includes(error.status ?? 0)) {
     console.error("[ai] request refused", error.status, error.code);
-    throw new AppError(503, "The AI service refused the request. The site owner needs to check its settings.");
+    throw new AppError(503, "The AI service could not process this request. Please try again later.");
   }
   throw error;
 }

@@ -14,21 +14,21 @@ export function BreakEven({ finance, money }: Props) {
       <div>
         <h2 className="text-3xl leading-tight font-semibold sm:text-4xl">
           {profitCents < 0
-            ? `At ${units} sales a month you lose ${money(-profitCents)}`
-            : `At ${units} sales a month you earn ${money(profitCents)}`}
+            ? `At ${units} sales per month, the estimated loss is ${money(-profitCents)}`
+            : `At ${units} sales per month, the estimated profit is ${money(profitCents)}`}
         </h2>
         <p className="mt-3 text-lg text-white/85">
           {needed === null
-            ? "At the current price each sale earns nothing, so the business never breaks even."
+            ? "The current price does not cover the cost of each sale, so the business cannot break even."
             : missing > 0
-              ? `You break even at ${needed}. That is ${missing} more than you expect to sell.`
-              : `You break even at ${needed}, so your expected sales are enough.`}
+              ? `The break-even point is ${needed} sales per month, ${missing} more than you expect.`
+              : `The break-even point is ${needed} sales per month, so your expected sales would cover your costs.`}
         </p>
-        <p className="mt-3 text-sm text-white/75">An estimate from your figures, before tax.</p>
+        <p className="mt-3 text-sm text-white/75">Estimate based on the figures entered, before tax.</p>
       </div>
       <div className="self-center">
-        <p className="text-sm text-white/85">Sales a month</p>
-        <div className="mt-2 grid grid-cols-[4.5rem_minmax(0,1fr)_2.5rem] items-center gap-x-3 text-sm">
+        <p className="text-sm text-white/85">Sales per month</p>
+        <div className="mt-2 grid grid-cols-[5.75rem_minmax(0,1fr)_2.5rem] items-center gap-x-3 text-sm">
           <ul className="contents">
             {SCENARIOS.map((name, i) => {
               const sales = scenarios[name].units;

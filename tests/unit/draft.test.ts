@@ -24,11 +24,12 @@ describe("the idea from the home page", () => {
     expect(readDraft()).toBeNull();
   });
 
-  it("is forgotten after seven days", () => {
+  it("is removed after seven days", () => {
     vi.useFakeTimers();
     saveDraft("A coffee shop");
     vi.advanceTimersByTime(8 * 24 * 60 * 60 * 1000);
     expect(readDraft()).toBeNull();
+    expect(localStorage.getItem("aasaas-idea")).toBeNull();
   });
 
   it("survives a browser that blocks storage or holds damaged data", () => {

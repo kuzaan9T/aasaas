@@ -121,12 +121,12 @@ function Composer({ example }: { example: string }) {
     event.preventDefault();
     const idea = field.current?.value.trim() ?? "";
     if (idea.length < MIN) {
-      setError(idea ? "Tell us a little more, in one full sentence." : "Describe your idea first, or try an example.");
+      setError(idea ? "Please describe your idea in at least 20 characters." : "Enter your business idea, or try an example.");
       field.current?.focus();
     } else if (saveDraft(idea)) {
       router.push("/register?idea=1");
     } else {
-      setError("Your browser does not let this page keep your text. Copy it, then create an account.");
+      setError("Your browser is blocking local storage, so your idea cannot be saved. Copy the text, then create an account.");
     }
   }
 
@@ -169,7 +169,7 @@ function Composer({ example }: { example: string }) {
         {error ? (
           <p id="idea-error" role="alert" className="font-medium">{error}</p>
         ) : own ? (
-          <p className="text-sm text-white/85">Next: create an account. Your text stays with you.</p>
+          <p className="text-sm text-white/85">Next, create an account. Your idea will be saved in this browser.</p>
         ) : null}
         {!own && (
           <button

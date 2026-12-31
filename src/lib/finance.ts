@@ -3,12 +3,12 @@
 
 export const SCENARIOS = ["conservative", "base", "optimistic"] as const;
 export type Scenario = (typeof SCENARIOS)[number];
-export const SCENARIO_NAMES: Record<Scenario, string> = { conservative: "Careful", base: "Expected", optimistic: "Good" };
+export const SCENARIO_NAMES: Record<Scenario, string> = { conservative: "Conservative", base: "Expected", optimistic: "Optimistic" };
 
 export const COST_TYPES = {
-  startup: "One-time, before opening",
-  fixed: "Every month",
-  variable: "For each sale",
+  startup: "One-time startup cost",
+  fixed: "Fixed monthly cost",
+  variable: "Cost per sale",
 } as const;
 export type CostType = keyof typeof COST_TYPES;
 

@@ -10,7 +10,7 @@ export function DeleteWorkspace({ id, name }: { id: string; name: string }) {
     <ConfirmDelete
       label="Delete business"
       title={`Delete ${name}?`}
-      description="This removes the business and everything recorded for it. It cannot be undone."
+      description="This permanently deletes the business and all of its records. This action cannot be undone."
       onConfirm={async () => {
         const result = await callApi("DELETE", `/api/v1/workspaces/${id}`);
         if (!result.ok) return result.error;

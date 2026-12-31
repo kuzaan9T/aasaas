@@ -4,17 +4,17 @@ import { parseMoney } from "./money";
 
 export const INFORMATION_KINDS = {
   quotation: "Supplier quotation",
-  expense: "Money I actually spent",
+  expense: "Actual expense",
   feedback: "Customer feedback",
   competitor: "New competitor",
-  change: "Change in my plans",
+  change: "Change of plan",
 } as const;
 export type InformationKind = keyof typeof INFORMATION_KINDS;
 
 const money = z
   .string()
   .trim()
-  .refine((value) => parseMoney(value) !== null, "Enter an amount such as 120 or 120.50");
+  .refine((value) => parseMoney(value) !== null, "Enter a valid amount, such as 120 or 120.50");
 export const costType = z.enum(Object.keys(COST_TYPES) as [CostType]);
 
 export const informationSchema = z
@@ -27,12 +27,12 @@ export const informationSchema = z
   })
   .refine((v) => v.costs.length > 0 || v.details.length >= 10, {
     path: ["details"],
-    message: "Describe what you learned, or add an amount",
+    message: "Enter at least 10 characters, or add an amount",
   });
 export type InformationInput = z.infer<typeof informationSchema>;
 
 export const financeSchema = z.object({
-  unitName: z.string().trim().min(2, "Say what one sale is").max(60),
+  unitName: z.string().trim().min(2, "Describe what you sell").max(60),
   price: money,
   monthlyUnits: z.object({
     conservative: z.coerce.number<string | number>("Enter a whole number").int().min(0).max(1_000_000),

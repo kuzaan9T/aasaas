@@ -25,7 +25,7 @@ export async function searchWeb(
   signal: AbortSignal,
 ): Promise<Source[]> {
   const env = getEnv();
-  if (!env.TAVILY_API_KEY) throw new AppError(503, "Web search is not set up yet.");
+  if (!env.TAVILY_API_KEY) throw new AppError(503, "Web search is currently unavailable. Please try again later.");
   const { results } = await withBudget(spender, "web search", SEARCH_COST_MICROS, async () => {
     const response = await fetch(`${env.TAVILY_BASE_URL}/search`, {
       method: "POST",

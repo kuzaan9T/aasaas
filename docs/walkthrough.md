@@ -123,7 +123,7 @@ Written to help you explain the code. Each part says what it does, how, why, and
 
 **You may be asked**
 - *Why alone first?* If they saw each other's answers they would tend to agree.
-- *How do I see at once who disagrees?* "Where they stand" lists every reply, disagreements first, and leads to the full text. Each adviser has one colour and one sign, always beside the name (`src/components/adviser-mark.tsx`).
+- *How do I see at once who disagrees?* "Where the advisers stand" lists every reply, disagreements first, and leads to the full text. Each adviser has one colour and one sign, always beside the name (`src/components/adviser-mark.tsx`).
 - *What happens to long answers?* `splitText` shows the first sentences and folds the rest. Long evidence is folded too, but the page still says how many sources and assumptions it contains.
 - *Is the live activity real?* Yes. `buildDebate` only reads the steps the worker saved. The page asks for them again every 2.5 seconds while the agents work.
 - *Is the debate on the demo page real?* It is an example we wrote, and the page says so. It uses the same components as the app (`src/app/(public)/demo/example.ts`).

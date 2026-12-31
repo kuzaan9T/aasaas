@@ -4,7 +4,7 @@ import { Notice } from "@/components/notice";
 import { StatusSelect } from "@/components/status-select";
 import { useAction } from "@/components/use-action";
 
-const STATUSES = { open: "Open", mitigated: "Dealt with", accepted: "Accepted" };
+const STATUSES = { open: "Open", mitigated: "Resolved", accepted: "Accepted" };
 
 export function RiskStatus({ url, title, status }: { url: string; title: string; status: string }) {
   const { busy, error, run } = useAction();

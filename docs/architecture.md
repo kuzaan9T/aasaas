@@ -197,7 +197,7 @@ The number of rounds is fixed, so a debate always ends. "Research more" starts a
 
 Agents remember nothing themselves. Before each step, `buildContext` in `src/agents/context.ts` reads the memory of this one business from the database: the profile, the founder's answers, confirmed information, earlier decisions, saved sources, the latest reports and the calculated figures.
 
-**New information** maps to agents in a small table (`AFFECTED` in `src/engine/workflows.ts`). Only those agents and the Project Manager work again.
+**New information**, added on the Updates page, maps to agents in a small table (`AFFECTED` in `src/engine/workflows.ts`). Only those agents and the Project Manager work again.
 
 ## What the AI may do
 

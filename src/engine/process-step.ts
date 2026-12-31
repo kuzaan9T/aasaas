@@ -33,7 +33,7 @@ export async function processStep(
     if (lost.signal.aborted) return false;
     if (error instanceof AppError) return failStep(step, error.message, { retry: false });
     console.error("[worker]", step.key, error);
-    const message = signal.aborted ? "The step took too long." : "The step failed unexpectedly.";
+    const message = signal.aborted ? "This step exceeded its time limit." : "This step could not be completed.";
     return failStep(step, message, { retry: true });
   } finally {
     clearInterval(heartbeat);

@@ -48,7 +48,7 @@ export function ConfirmDelete({ label, title, description, children, onConfirm }
         <AlertDialogFooter>
           <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
           <Button variant="destructive" disabled={busy} onClick={confirm}>
-            {busy ? "Deleting..." : label}
+            {busy ? "Deleting…" : label}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -7,7 +7,7 @@ import { RunProgress } from "@/components/run-progress";
 import { INFORMATION_KINDS } from "@/lib/information-schema";
 import { loadWorkspace } from "@/lib/load-workspace";
 import { formatMoney } from "@/lib/money";
-import { formatDate } from "@/lib/source-links";
+import { formatDate } from "@/lib/format-date";
 import { DocumentModel } from "@/models/document";
 import { KnowledgeModel } from "@/models/knowledge";
 import { ReportModel } from "@/models/report";
@@ -15,7 +15,7 @@ import { RunModel } from "@/models/run";
 import { InformationForm } from "./information-form";
 import { UploadForm } from "./upload-form";
 
-export const metadata: Metadata = { title: "New information" };
+export const metadata: Metadata = { title: "Updates" };
 
 type Props = { params: Promise<{ workspaceId: string }>; searchParams: Promise<{ document?: string }> };
 
@@ -37,16 +37,16 @@ export default async function UpdatesPage({ params, searchParams }: Props) {
 
   return (
     <div className="max-w-3xl space-y-14">
-      <PageTitle title="New information">
+      <PageTitle title="Updates">
         {hasPlan
-          ? "Add a real price, an expense or something customers told you. Only the affected parts of your plan are written again, and you approve the result."
-          : "Add a real price, an expense or something customers told you. The team will use it when you start planning."}
+          ? "Add a confirmed price, an expense or customer feedback. Only the affected reports are revised, and you approve the result."
+          : "Add a confirmed price, an expense or customer feedback. The team will use it when you create your plan."}
       </PageTitle>
       <section>
         {waiting ? (
           <p className="mt-4 rounded-md border bg-card p-5">
-            An update of your plan is already open.{" "}
-            <Link href={`${base}/plan`} className="font-medium text-primary underline">Finish it first</Link>
+            A plan update is already in progress.{" "}
+            <Link href={`${base}/plan`} className="font-medium text-primary underline">View the update</Link>
           </p>
         ) : (
           <InformationForm
@@ -61,7 +61,7 @@ export default async function UpdatesPage({ params, searchParams }: Props) {
       <section>
         <h2 className="text-xl font-semibold">Documents</h2>
         <p className="mt-1 text-muted-foreground">
-          Upload a quotation or notes. The AI fills in the form above and you check it. Only the text is kept, not the file.
+          Upload a quotation or notes. AI extracts the details into the form above for you to review. We store the text, not the original file.
         </p>
         {isReading ? <div className="mt-4"><RunProgress run={reading} /></div> : <UploadForm workspaceId={workspace.id} />}
         {documents.length > 0 && (
@@ -72,17 +72,17 @@ export default async function UpdatesPage({ params, searchParams }: Props) {
                   <p className="font-medium break-words">{document.name}</p>
                   <p className="text-sm text-muted-foreground">
                     {formatDate(document.createdAt)},{" "}
-                    {document.confirmedAt ? "used" : document.extracted ? "ready to check" : "not read yet"}
+                    {document.confirmedAt ? "used" : document.extracted ? "ready for review" : "not processed"}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
                   {document.extracted && !document.confirmedAt && (
-                    <Link href={`${base}/updates?document=${document.id}`} className="font-medium text-primary underline">Check and use</Link>
+                    <Link href={`${base}/updates?document=${document.id}`} className="font-medium text-primary underline">Review and use</Link>
                   )}
                   <ConfirmDeleteItem
                     url={`/api/v1/workspaces/${workspace.id}/documents/${document.id}`}
                     title="Delete this document?"
-                    description="Its text is removed. Information you already confirmed from it stays in your plan."
+                    description="The stored text will be deleted. Information you have already confirmed will remain in your plan."
                   />
                 </div>
               </li>
@@ -93,7 +93,7 @@ export default async function UpdatesPage({ params, searchParams }: Props) {
 
       {knowledge.length > 0 && (
         <section>
-          <h2 className="text-xl font-semibold">What you added</h2>
+          <h2 className="text-xl font-semibold">Information added</h2>
           <ul className="mt-3 divide-y border-y">
             {knowledge.map((item) => (
               <li key={String(item._id)} className="py-3">

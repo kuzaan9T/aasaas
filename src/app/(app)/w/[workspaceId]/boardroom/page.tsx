@@ -3,7 +3,7 @@ import Link from "next/link";
 import { loadWorkspace } from "@/lib/load-workspace";
 import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
-import { formatDate } from "@/lib/source-links";
+import { formatDate } from "@/lib/format-date";
 import { CHOICES, DecisionModel } from "@/models/decision";
 import { OPEN_STATUSES, RUN_STATUSES, RunModel } from "@/models/run";
 import { QuestionForm } from "./question-form";
@@ -18,13 +18,13 @@ export default async function BoardroomPage({ params }: { params: Promise<{ work
   const open = sessions.find((s) => OPEN_STATUSES.includes(s.status));
   return (
     <div className="max-w-3xl space-y-12">
-      <PageTitle title="Boardroom">Two or three advisers take a position alone, then answer each other while the Critic checks them. You decide.</PageTitle>
+      <PageTitle title="Boardroom">Two or three advisers present independent positions and respond to each other while the Critic examines their reasoning. The final decision is yours.</PageTitle>
       {open ? (
         <section className="rounded-t-lg border-b-8 border-brand bg-primary p-6 text-primary-foreground sm:p-8">
-          <h2 className="font-medium text-white/85">{open.status === "awaiting_approval" ? "The advisers are done. Your decision is next." : "The advisers are at work"}</h2>
+          <h2 className="font-medium text-white/85">{open.status === "awaiting_approval" ? "The debate is complete and awaits your decision" : "Debate in progress"}</h2>
           <p className="mt-2 text-2xl leading-snug font-semibold text-pretty break-words">{open.input.question}</p>
           <Button asChild variant="secondary" size="lg" className="mt-6">
-            <Link href={`/w/${workspace.id}/boardroom/${open.id}`}>{open.status === "awaiting_approval" ? "Read the debate and decide" : "Watch the debate"}</Link>
+            <Link href={`/w/${workspace.id}/boardroom/${open.id}`}>{open.status === "awaiting_approval" ? "Review and decide" : "View debate"}</Link>
           </Button>
         </section>
       ) : (
@@ -32,7 +32,7 @@ export default async function BoardroomPage({ params }: { params: Promise<{ work
       )}
       {sessions.length > 0 && (
         <section>
-          <h2 className="text-xl font-semibold">All sessions</h2>
+          <h2 className="text-xl font-semibold">Previous sessions</h2>
           <ul className="mt-3 divide-y border-y">
             {sessions.map((session) => {
               const choice = decisions.get(session.id);

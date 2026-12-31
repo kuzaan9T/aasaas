@@ -37,7 +37,7 @@ function LongText({ text, className = "" }: { text: string; className?: string }
     <div className={`leading-relaxed break-words ${className}`}>
       <p className="whitespace-pre-line">{start}</p>
       {rest && (
-        <Disclosure summary="Read the rest" className="text-sm">
+        <Disclosure summary="Read more" className="text-sm">
           <p className="pb-1 text-base whitespace-pre-line">{rest}</p>
         </Disclosure>
       )}
@@ -54,7 +54,7 @@ function Standoffs({ advisers, outcome }: { advisers: Adviser[]; outcome: string
     .sort((a, b) => WEIGHT[a.stance] - WEIGHT[b.stance]);
   return (
     <section>
-      <h3 className="text-xl font-semibold">Where they stand</h3>
+      <h3 className="text-xl font-semibold">Where the advisers stand</h3>
       <p className="mt-2 text-lg font-medium">{outcome}</p>
       <ul className="mt-5 divide-y border-y">
         {lines.map(({ from, to, toName, stance }, i) => (
@@ -78,7 +78,7 @@ const columns = (count: number) => `grid gap-4 ${count > 2 ? "xl:grid-cols-3" : 
 
 /** Where the debate is now. Every state comes from the steps the worker saved. */
 export function DebateStages({ stages }: { stages: Stage[] }) {
-  const words = { queued: "waiting", running: "in progress", completed: "done", failed: "stopped", cancelled: "not run" };
+  const words = { queued: "queued", running: "in progress", completed: "completed", failed: "stopped", cancelled: "cancelled" };
   return (
     <ol className="flex flex-col gap-3 sm:flex-row sm:gap-2">
       {stages.map((stage) => (
@@ -101,31 +101,31 @@ export function DebateRounds({ debate, sources }: { debate: Pick<Debate, "advise
       {outcome && <Standoffs advisers={advisers} outcome={outcome} />}
       <section>
         <h3 className="text-xl font-semibold">Opening positions</h3>
-        <p className="mt-1 text-muted-foreground">Each adviser answered alone, without seeing the others.</p>
+        <p className="mt-1 text-muted-foreground">Each adviser prepared a position independently.</p>
         <div className={`mt-5 ${columns(advisers.length)}`}>
           {advisers.map((a) => <Opening key={a.id} adviser={a} sources={sources} />)}
         </div>
       </section>
       <section>
-        <h3 className="text-xl font-semibold">Replies</h3>
-        <p className="mt-1 text-muted-foreground">Then they read each other&apos;s positions and answer.</p>
+        <h3 className="text-xl font-semibold">Responses</h3>
+        <p className="mt-1 text-muted-foreground">The advisers then reviewed and responded to each other&apos;s positions.</p>
         <div className={`mt-5 ${columns(advisers.length)}`}>
           {advisers.map((a) => <Reply key={a.id} adviser={a} advisers={advisers} />)}
         </div>
       </section>
       {critique && (
         <section>
-          <h3 className="flex items-center gap-3 text-xl font-semibold"><AdviserMark id="critic" />The Critic&apos;s objections</h3>
-          <p className="mt-2 text-muted-foreground">The Critic takes no side and looks for weak points in every position.</p>
+          <h3 className="flex items-center gap-3 text-xl font-semibold"><AdviserMark id="critic" />The Critic&apos;s review</h3>
+          <p className="mt-2 text-muted-foreground">The Critic takes no position and examines the weaknesses in each argument.</p>
           {critique.said ? (
             <div className="mt-5 grid gap-x-10 gap-y-6 border-t-2 border-foreground pt-5 md:grid-cols-2">
-              <TextList title="Claims without support" items={critique.said.unsupportedClaims} limit={3} />
+              <TextList title="Unsupported claims" items={critique.said.unsupportedClaims} limit={3} />
               <TextList title="Contradictions" items={critique.said.contradictions} limit={3} />
-              <TextList title="Risks nobody addressed" items={critique.said.unaddressedRisks} limit={3} />
+              <TextList title="Unaddressed risks" items={critique.said.unaddressedRisks} limit={3} />
               <TextList title="Missing evidence" items={critique.said.evidenceGaps} limit={3} />
             </div>
           ) : (
-            <div className="mt-5 border-t-2 border-foreground pt-5"><Pending turn={critique} working="Checking every position" waiting="Starts after the opening positions" /></div>
+            <div className="mt-5 border-t-2 border-foreground pt-5"><Pending turn={critique} working="Examining every position" waiting="Begins after the opening positions" /></div>
           )}
         </section>
       )}
@@ -162,7 +162,7 @@ function Opening({ adviser: { id, name, opening }, sources }: { adviser: Adviser
           </div>
         </>
       ) : (
-        <Pending turn={opening} working="Writing an opening position" waiting="Has not started yet" />
+        <Pending turn={opening} working="Preparing an opening position" waiting="Not started" />
       )}
     </article>
   );
@@ -175,7 +175,7 @@ function Reply({ adviser, advisers }: { adviser: Adviser; advisers: Adviser[] })
     return (
       <article className={card}>
         <Speaker id={id} name={name} />
-        <Pending turn={reply} working="Reading the others and answering" waiting="Answers after the opening positions" />
+        <Pending turn={reply} working="Reviewing the other positions" waiting="Responds after the opening positions" />
       </article>
     );
   }
@@ -193,7 +193,7 @@ function Reply({ adviser, advisers }: { adviser: Adviser; advisers: Adviser[] })
                 <span>{STANCES[response.stance].text} the {other?.name ?? response.to}</span>
               </p>
               {other && other !== adviser && other.opening.said && (
-                <p className="mt-1 line-clamp-2 text-sm break-words text-muted-foreground">who said: “{other.opening.said.recommendation}”</p>
+                <p className="mt-1 line-clamp-2 text-sm break-words text-muted-foreground">In response to: “{other.opening.said.recommendation}”</p>
               )}
               <LongText text={response.comment} className="mt-2" />
             </li>
@@ -201,16 +201,16 @@ function Reply({ adviser, advisers }: { adviser: Adviser; advisers: Adviser[] })
         })}
       </ul>
       <div className={`-mx-5 mt-auto -mb-5 rounded-b-lg border-t px-5 py-4 sm:-mx-6 sm:-mb-6 sm:px-6 ${said.changedMind ? "border-t-4 border-t-brand" : ""}`}>
-        <p className="font-semibold">{said.changedMind ? "Changed position" : "Kept their position"}</p>
+        <p className="font-semibold">{said.changedMind ? "Position revised" : "Position maintained"}</p>
         <dl className="mt-2 space-y-2">
           {said.changedMind && opening.said && (
             <div>
-              <dt className="text-sm text-muted-foreground">Before</dt>
+              <dt className="text-sm text-muted-foreground">Initial position</dt>
               <dd className="break-words text-muted-foreground">{opening.said.recommendation}</dd>
             </div>
           )}
           <div>
-            <dt className="text-sm text-muted-foreground">{said.changedMind ? "Now" : "In the end"}</dt>
+            <dt className="text-sm text-muted-foreground">{said.changedMind ? "Revised position" : "Final position"}</dt>
             <dd className="font-medium break-words">{said.finalRecommendation}</dd>
           </div>
         </dl>
@@ -232,8 +232,8 @@ function Pending({ turn, working, waiting }: { turn: Turn<unknown>; working: str
       </p>
     );
   }
-  if (turn.status === "failed") return <p className="mt-2 text-destructive">{turn.error ?? "This step stopped."}</p>;
-  return <p className="mt-2 text-muted-foreground">{turn.status === "cancelled" ? "Did not take part, because the session stopped" : waiting}</p>;
+  if (turn.status === "failed") return <p className="mt-2 text-destructive">{turn.error ?? "This step could not be completed."}</p>;
+  return <p className="mt-2 text-muted-foreground">{turn.status === "cancelled" ? "Did not take part because the session stopped" : waiting}</p>;
 }
 
 /** The team's answer, standing on the same base stone as the logo. */
@@ -246,8 +246,8 @@ export function Recommendation({ conclusion }: { conclusion: Pick<Conclusion, "r
         <p className="mt-4 max-w-prose leading-relaxed break-words whitespace-pre-line text-white/90">{conclusion.summary}</p>
       </div>
       <div className="mt-6 grid gap-6 md:grid-cols-2">
-        <TextList title="Where the advisers still disagree" items={conclusion.disagreements} limit={3} />
-        <TextList title="Check this before you commit" items={conclusion.evidenceNeeded} limit={3} />
+        <TextList title="Unresolved disagreements" items={conclusion.disagreements} limit={3} />
+        <TextList title="Verify before committing" items={conclusion.evidenceNeeded} limit={3} />
       </div>
     </div>
   );

@@ -4,9 +4,13 @@ import "./globals.css";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
 
+const title = "Aasaas | AI-powered business planning";
+const description = "Research, evaluate and develop your business idea with seven AI specialists. You review the evidence and make every decision.";
+
 export const metadata: Metadata = {
-  title: { default: "Aasaas", template: "%s | Aasaas" },
-  description: "Turn a business idea into a plan you can check, question and act on.",
+  title: { default: title, template: "%s | Aasaas" },
+  description,
+  openGraph: { type: "website", siteName: "Aasaas", title, description },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

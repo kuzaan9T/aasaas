@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { DetailFields, IdeaFields, MoneyFields } from "@/components/workspace-form";
 import { callApi } from "@/lib/api-client";
 import { clearDraft, readDraft } from "@/lib/draft";
+import { formatMoney, parseMoney } from "@/lib/money";
 import { readIdea } from "@/lib/read-idea";
 import { STAGES, type WorkspaceInput, workspaceSchema } from "@/lib/workspace-schema";
 
@@ -19,15 +20,15 @@ const EMPTY: WorkspaceInput = {
 };
 
 const STEPS: { title: string; help: string; fields: Name[]; Fields: typeof IdeaFields }[] = [
-  { title: "Your idea", help: "Write it the way you would tell a friend.", fields: ["name", "idea", "stage"], Fields: IdeaFields },
-  { title: "Place and money", help: "Leave anything empty if you are not sure yet.", fields: ["city", "country", "budget", "currency"], Fields: MoneyFields },
-  { title: "Anything else", help: "All optional. The team asks about what it needs.", fields: ["industry", "targetCustomers", "goals", "constraints"], Fields: DetailFields },
+  { title: "Your idea", help: "Describe what you plan to offer and to whom, in your own words.", fields: ["name", "idea", "stage"], Fields: IdeaFields },
+  { title: "Location and budget", help: "Leave a field empty if you are not sure. You can add it later.", fields: ["city", "country", "budget", "currency"], Fields: MoneyFields },
+  { title: "Additional details", help: "These fields are optional. The team will ask for any important information that is missing.", fields: ["industry", "targetCustomers", "goals", "constraints"], Fields: DetailFields },
 ];
 const LAST = STEPS.length; // the step after the questions shows everything once more
 
 const LABELS: [Name, string][] = [
-  ["name", "Business name"], ["idea", "Idea"], ["stage", "Stage"], ["city", "City"], ["country", "Country"], ["budget", "Money to start"],
-  ["industry", "Industry"], ["targetCustomers", "Customers"], ["goals", "Goals"], ["constraints", "Limits"],
+  ["name", "Business name"], ["idea", "Idea"], ["stage", "Stage"], ["city", "City"], ["country", "Country"], ["budget", "Startup budget"],
+  ["industry", "Industry"], ["targetCustomers", "Target customers"], ["goals", "Goals"], ["constraints", "Constraints"],
 ];
 
 /** Adds a business in three short steps, then shows everything before it is saved. Saving starts no AI work. */
@@ -82,7 +83,7 @@ export function NewBusiness() {
 
   const current = STEPS[step];
   const values = form.getValues();
-  const shown = (name: Name) => (name === "stage" ? STAGES[values.stage] : name === "budget" && values.budget ? `${values.currency} ${values.budget}` : values[name]);
+  const shown = (name: Name) => (name === "stage" ? STAGES[values.stage] : name === "budget" && values.budget ? formatMoney(parseMoney(values.budget) ?? 0, values.currency) : values[name]);
   const empty = LABELS.filter(([name]) => !shown(name)).map(([, label]) => label.toLowerCase());
 
   return (
@@ -97,9 +98,9 @@ export function NewBusiness() {
       <div aria-hidden="true" className="mt-2 flex gap-1.5">
         {[...STEPS, null].map((_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-primary" : "bg-secondary"}`} />)}
       </div>
-      <h2 ref={heading} tabIndex={-1} className="mt-8 text-2xl font-semibold tracking-tight outline-none">{current?.title ?? "Check before you save"}</h2>
+      <h2 ref={heading} tabIndex={-1} className="mt-8 text-2xl font-semibold tracking-tight outline-none">{current?.title ?? "Review your business"}</h2>
       <p className="mt-1 mb-6 text-muted-foreground">
-        {step === 1 && found ? "We copied this from your description. Correct it if it is wrong." : (current?.help ?? "This is everything the team will know. You start the research yourself on the next page.")}
+        {step === 1 && found ? "We filled in these details from your description. Please review them." : (current?.help ?? "The team will use this information. Research begins only when you start it.")}
       </p>
       {current ? (
         <div className="space-y-5"><current.Fields form={form} /></div>
@@ -113,12 +114,12 @@ export function NewBusiness() {
               </div>
             ))}
           </dl>
-          {empty.length > 0 && <p className="mt-4 text-sm text-muted-foreground">Still empty: {empty.join(", ")}. That is fine.</p>}
+          {empty.length > 0 && <p className="mt-4 text-sm text-muted-foreground">Not provided: {empty.join(", ")}. You can add these later.</p>}
         </>
       )}
       {error && <div className="mt-6"><Notice>{error}</Notice></div>}
       <div className="mt-8 flex flex-wrap gap-3">
-        <Button type="submit" size="lg" disabled={isSubmitting}>{isSubmitting ? "Saving..." : step < LAST ? "Continue" : "Create business"}</Button>
+        <Button type="submit" size="lg" disabled={isSubmitting}>{isSubmitting ? "Saving…" : step < LAST ? "Continue" : "Create business"}</Button>
         {step > 0 && <Button type="button" size="lg" variant="outline" disabled={isSubmitting} onClick={() => open(step - 1)}>Back</Button>}
       </div>
     </form>

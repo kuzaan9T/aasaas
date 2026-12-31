@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/components/use-action";
+import { formatDate } from "@/lib/format-date";
 import { PRIORITIES, TASK_STATUSES, type TaskInput } from "@/lib/task-schema";
 
 export type TaskView = TaskInput & { id: string; origin: string };
@@ -38,7 +39,7 @@ export function TaskItem({ workspaceId, tasks, task }: Props & { task: TaskView 
       <button
         type="button"
         disabled={busy}
-        aria-label={completed ? `Open ${task.title} again` : `Complete ${task.title}`}
+        aria-label={completed ? `Reopen ${task.title}` : `Complete ${task.title}`}
         onClick={() => setStatus(completed ? "todo" : "completed")}
         className="group grid size-11 cursor-pointer place-items-center rounded-full"
       >
@@ -50,9 +51,9 @@ export function TaskItem({ workspaceId, tasks, task }: Props & { task: TaskView 
         <p className={`text-lg leading-snug font-semibold break-words ${completed ? "text-muted-foreground line-through" : ""}`}>{task.title}</p>
         <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
           {!completed && <Level level={task.priority} noun="priority" />}
-          {task.dueDate && <span>Due {task.dueDate}</span>}
+          {task.dueDate && <span>Due {formatDate(new Date(task.dueDate))}</span>}
         </p>
-        {waitingFor.length > 0 && !completed && <p className="mt-2 border-l-4 border-brand pl-3 text-sm break-words">Waits for: {waitingFor.map((t) => t.title).join(", ")}</p>}
+        {waitingFor.length > 0 && !completed && <p className="mt-2 border-l-4 border-brand pl-3 text-sm break-words">Depends on: {waitingFor.map((t) => t.title).join(", ")}</p>}
       </div>
       <div className="col-start-2 mt-3 sm:col-start-3 sm:row-start-1 sm:mt-0">
         <StatusSelect className="w-40" tone={TONES[task.status]} aria-label={`Status of ${task.title}`} value={task.status} disabled={busy} onChange={(event) => setStatus(event.target.value)}>
@@ -67,7 +68,7 @@ export function TaskItem({ workspaceId, tasks, task }: Props & { task: TaskView 
             <p className="text-sm text-muted-foreground">{task.origin}</p>
             <div className="flex gap-3">
               <Button variant="outline" onClick={() => setEditing(true)}>Edit</Button>
-              <ConfirmDeleteItem url={url} title="Delete this task?" description="Tasks that wait for it will no longer wait." />
+              <ConfirmDeleteItem url={url} title="Delete this task?" description="Tasks that depend on it will no longer be blocked by it. This action cannot be undone." />
             </div>
           </div>
         </Disclosure>
@@ -95,7 +96,7 @@ function TaskForm({ workspaceId, tasks, task, onClose }: Props & { task?: TaskVi
       <Field id={`description-${id}`} label="Description"><Textarea name="description" rows={3} maxLength={2000} defaultValue={task?.description} /></Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id={`priority-${id}`} label="Priority">
-          <Select name="priority" defaultValue={task?.priority ?? "medium"}>{PRIORITIES.map((p) => <option key={p}>{p}</option>)}</Select>
+          <Select name="priority" defaultValue={task?.priority ?? "medium"}>{PRIORITIES.map((p) => <option key={p} value={p}>{p[0]!.toUpperCase() + p.slice(1)}</option>)}</Select>
         </Field>
         <Field id={`status-${id}`} label="Status">
           <Select name="status" defaultValue={task?.status ?? "todo"}>
@@ -107,7 +108,7 @@ function TaskForm({ workspaceId, tasks, task, onClose }: Props & { task?: TaskVi
       </div>
       {others.length > 0 && (
         <fieldset>
-          <legend className="text-sm font-medium">Must wait for</legend>
+          <legend className="text-sm font-medium">Depends on</legend>
           <div className="mt-2 max-h-48 space-y-2 overflow-y-auto rounded-md border p-3">
             {others.map((t) => (
               <label key={t.id} className="flex items-start gap-2 text-sm">
@@ -120,7 +121,7 @@ function TaskForm({ workspaceId, tasks, task, onClose }: Props & { task?: TaskVi
       )}
       {error && <Notice>{error}</Notice>}
       <div className="flex gap-3">
-        <Button type="submit" disabled={busy}>{busy ? "Saving..." : "Save task"}</Button>
+        <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save task"}</Button>
         <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
       </div>
     </form>

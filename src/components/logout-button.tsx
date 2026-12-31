@@ -17,7 +17,7 @@ export function LogoutButton() {
 
   return (
     <button type="button" onClick={logOut} className="cursor-pointer">
-      {failed ? "Try logging out again" : "Log out"}
+      {failed ? "Log out failed. Try again" : "Log out"}
     </button>
   );
 }

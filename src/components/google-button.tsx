@@ -33,8 +33,8 @@ export function GoogleButton() {
         </svg>
         Continue with Google
       </Button>
-      {failed && <Notice>Google could not be reached. Please try again.</Notice>}
-      <p className="text-center text-sm text-muted-foreground">or use your email</p>
+      {failed && <Notice>We could not connect to Google. Please try again.</Notice>}
+      <p className="text-center text-sm text-muted-foreground">or continue with email</p>
     </div>
   );
 }

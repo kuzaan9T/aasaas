@@ -10,7 +10,7 @@ export function SavedIdea() {
   return (
     <section aria-label="Your idea" className="mt-8 border-l-4 border-brand pl-4 text-sm">
       <p className="line-clamp-3 break-words">“{idea}”</p>
-      <p className="mt-1 text-muted-foreground">Your idea is saved in this browser. Open the confirmation email on this device to continue with it.</p>
+      <p className="mt-1 text-muted-foreground">Your idea is saved in this browser. To continue with it, open the confirmation email on this device.</p>
     </section>
   );
 }

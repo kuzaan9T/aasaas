@@ -59,18 +59,18 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
           <BreakEven finance={result} money={money} />
 
           <div>
-            <h2 className="text-xl font-semibold">What one sale brings</h2>
+            <h2 className="text-xl font-semibold">Margin per sale</h2>
             <p className="mt-2 text-lg" role="status">
               {result.breakEvenUnits === null
-                ? "At this price you never break even: each sale earns nothing after its own costs."
-                : `You break even at ${result.breakEvenUnits} sales a month. Each sale leaves ${money(result.marginCents)} after its own costs.`}
+                ? "The business cannot break even at this price because it does not cover the cost of each sale."
+                : `Each sale contributes ${money(result.marginCents)} after its direct costs.`}
             </p>
             {result.marginCents > 0 && <SaleBar price={inputs.priceCents} costs={result.variablePerUnitCents} money={money} />}
           </div>
 
           <div>
-            <h2 className="mb-1 text-xl font-semibold">Three possible months</h2>
-            <p className="text-muted-foreground">Estimates calculated from your figures, before tax. They are not a promise.</p>
+            <h2 className="mb-1 text-xl font-semibold">Monthly scenarios</h2>
+            <p className="text-muted-foreground">Estimates based on your figures, before tax. Actual results may differ.</p>
             <div className="mt-5 grid gap-x-8 gap-y-6 md:grid-cols-3">
               {SCENARIOS.map((s) => {
                 const { units, profitCents, paybackMonths, cashNeededCents } = result.scenarios[s];
@@ -78,10 +78,10 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
                   <div key={s} className={`border-t-4 pt-4 ${s === "base" ? "border-primary" : "border-secondary"}`}>
                     <h3 className="font-semibold">{SCENARIO_NAMES[s]} <span className="font-normal text-muted-foreground">{units} sales</span></h3>
                     <p className={`mt-1 text-2xl font-semibold tracking-tight ${profitCents < 0 ? "text-destructive" : ""}`}>{money(profitCents)}</p>
-                    <p className="text-sm text-muted-foreground">{profitCents < 0 ? "loss a month" : "profit a month"}</p>
+                    <p className="text-sm text-muted-foreground">{profitCents < 0 ? "monthly loss" : "monthly profit"}</p>
                     <dl className="mt-3 space-y-1 text-sm">
-                      <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Starting costs earned back</dt><dd className="font-medium">{payback(paybackMonths)}</dd></div>
-                      <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Money needed</dt><dd className="font-medium whitespace-nowrap">{money(cashNeededCents)}</dd></div>
+                      <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Payback period</dt><dd className="font-medium">{payback(paybackMonths)}</dd></div>
+                      <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Funding required</dt><dd className="font-medium whitespace-nowrap">{money(cashNeededCents)}</dd></div>
                     </dl>
                   </div>
                 );
@@ -90,48 +90,48 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
             {budgetCents !== null && (
               <p className="mt-4 text-lg font-medium">
                 {result.scenarios.conservative.cashNeededCents <= budgetCents
-                  ? `Your ${money(budgetCents)} covers the money needed even in the careful case.`
-                  : `In the careful case you need ${money(result.scenarios.conservative.cashNeededCents - budgetCents)} more than your ${money(budgetCents)}.`}
+                  ? `Your startup budget of ${money(budgetCents)} covers the funding required in the conservative scenario.`
+                  : `The conservative scenario requires ${money(result.scenarios.conservative.cashNeededCents - budgetCents)} more than your startup budget of ${money(budgetCents)}.`}
               </p>
             )}
           </div>
 
           <div>
-            <h2 className="mb-4 text-xl font-semibold">The first year</h2>
+            <h2 className="mb-4 text-xl font-semibold">First-year projection</h2>
             <CashChart label={budgetCents === null ? "Net cash flow" : "Cash balance"} currency={currency} lines={lines} />
           </div>
 
-          <Disclosure summary="All figures in a table" className="border-y py-2">
+          <Disclosure summary="View all figures" className="border-y py-2">
             <div className="overflow-x-auto pb-3">
           <table className="w-full text-xs sm:text-sm">
             <caption className="px-2 py-3 text-left text-sm text-muted-foreground sm:px-3">All amounts in {currency}</caption>
             <thead>
               <tr className="border-b text-left">
-                <th className="px-2 py-3 sm:px-3 font-medium">Each month</th>
+                <th className="px-2 py-3 sm:px-3 font-medium">Monthly</th>
                 {SCENARIOS.map((s) => <th key={s} className="px-2 py-3 sm:px-3 text-right font-medium">{SCENARIO_NAMES[s]}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y">
               <Row label="Sales" values={SCENARIOS.map((s) => String(result.scenarios[s].units))} />
-              <Row label="Income" values={SCENARIOS.map((s) => plain(result.scenarios[s].revenueCents))} />
-              <Row label="Costs of the sales" values={SCENARIOS.map((s) => plain(result.scenarios[s].variableCents))} />
+              <Row label="Revenue" values={SCENARIOS.map((s) => plain(result.scenarios[s].revenueCents))} />
+              <Row label="Variable costs" values={SCENARIOS.map((s) => plain(result.scenarios[s].variableCents))} />
               <Row label="Fixed costs" values={SCENARIOS.map(() => plain(result.fixedCents))} />
-              <Row label="Profit" strong values={SCENARIOS.map((s) => plain(result.scenarios[s].profitCents))} />
+              <Row label="Profit before tax" strong values={SCENARIOS.map((s) => plain(result.scenarios[s].profitCents))} />
             </tbody>
             <tbody className="divide-y border-t-2 border-input">
               <tr className="text-left">
-                <th scope="rowgroup" colSpan={4} className="px-2 py-3 sm:px-3 pt-6 font-medium">In the first year</th>
+                <th scope="rowgroup" colSpan={4} className="px-2 py-3 sm:px-3 pt-6 font-medium">First year</th>
               </tr>
-              <Row label="Net cash flow after 6 months" hint="Income minus all costs, starting costs included" values={SCENARIOS.map((s) => plain(outlook[s].net[6] ?? 0))} />
+              <Row label="Net cash flow after 6 months" hint="Revenue minus all costs, including startup costs" values={SCENARIOS.map((s) => plain(outlook[s].net[6] ?? 0))} />
               <Row label="Net cash flow after 12 months" values={SCENARIOS.map((s) => plain(outlook[s].net[12] ?? 0))} />
               {budgetCents !== null && (
                 <>
-                  <Row label="Your starting money" values={SCENARIOS.map(() => plain(budgetCents))} />
-                  <Row label="Cash balance after 12 months" hint="Starting money plus net cash flow" strong values={SCENARIOS.map((s) => plain(outlook[s].balance?.[12] ?? 0))} />
+                  <Row label="Startup budget" values={SCENARIOS.map(() => plain(budgetCents))} />
+                  <Row label="Cash balance after 12 months" hint="Startup budget plus net cash flow" strong values={SCENARIOS.map((s) => plain(outlook[s].balance?.[12] ?? 0))} />
                 </>
               )}
-              <Row label="Starting costs earned back" values={SCENARIOS.map((s) => payback(result.scenarios[s].paybackMonths))} />
-              <Row label="Money needed in the first year" values={SCENARIOS.map((s) => plain(result.scenarios[s].cashNeededCents))} />
+              <Row label="Payback period" values={SCENARIOS.map((s) => payback(result.scenarios[s].paybackMonths))} />
+              <Row label="Funding required in the first year" values={SCENARIOS.map((s) => plain(result.scenarios[s].cashNeededCents))} />
             </tbody>
           </table>
             </div>
@@ -150,15 +150,15 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
       >
         <div className="border-t-2 border-foreground/80 pt-5">
           <h2 className="text-2xl font-semibold tracking-tight">Your figures</h2>
-          <p className="mt-1 text-muted-foreground">Change anything. The results above follow at once.</p>
+          <p className="mt-1 text-muted-foreground">Edit any value. The results above update automatically.</p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field id="unitName" label="What is one sale?"><Input value={form.unitName} onChange={(e) => update({ unitName: e.target.value })} required /></Field>
-          <Field id="price" label={`Price of one sale (${currency})`}><Input inputMode="decimal" value={form.price} onChange={(e) => update({ price: e.target.value })} required /></Field>
+          <Field id="unitName" label="Product or service sold"><Input value={form.unitName} onChange={(e) => update({ unitName: e.target.value })} required /></Field>
+          <Field id="price" label={`Price per sale (${currency})`}><Input inputMode="decimal" value={form.price} onChange={(e) => update({ price: e.target.value })} required /></Field>
         </div>
         <div className="grid gap-5 sm:grid-cols-3">
           {SCENARIOS.map((s) => (
-            <Field key={s} id={`units-${s}`} label={`Sales a month: ${SCENARIO_NAMES[s].toLowerCase()}`}>
+            <Field key={s} id={`units-${s}`} label={`Sales per month: ${SCENARIO_NAMES[s].toLowerCase()}`}>
               <Input inputMode="numeric" value={form.monthlyUnits[s]} onChange={(e) => update({ monthlyUnits: { ...form.monthlyUnits, [s]: e.target.value } })} required />
             </Field>
           ))}
@@ -196,19 +196,19 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
           </section>
         ))}
         {error && <Notice>{error}</Notice>}
-        {saved && <Notice tone="success">Your figures were saved.</Notice>}
+        {saved && <Notice tone="success">Your figures have been saved.</Notice>}
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" size="lg" disabled={busy}>{busy ? "Saving..." : "Save figures"}</Button>
-          {changed && !busy && <p className="text-sm text-muted-foreground">Your changes are not saved yet.</p>}
+          <Button type="submit" size="lg" disabled={busy}>{busy ? "Saving…" : "Save figures"}</Button>
+          {changed && !busy && <p className="text-sm text-muted-foreground">You have unsaved changes.</p>}
         </div>
       </form>
     </div>
   );
 }
 
-const GROUPS: Record<CostType, string> = { startup: "Before opening", fixed: "Every month", variable: "For each sale" };
+const GROUPS: Record<CostType, string> = { startup: "Startup costs", fixed: "Fixed monthly costs", variable: "Costs per sale" };
 
-const payback = (months: number | null) => (months === null ? "Never" : `${months} ${months === 1 ? "month" : "months"}`);
+const payback = (months: number | null) => (months === null ? "Not reached" : `${months} ${months === 1 ? "month" : "months"}`);
 
 /** Where the price of one sale goes. */
 function SaleBar({ price, costs, money }: { price: number; costs: number; money: (cents: number) => string }) {
@@ -219,8 +219,8 @@ function SaleBar({ price, costs, money }: { price: number; costs: number; money:
         <span className="flex-1 bg-primary" />
       </div>
       <dl className="mt-3 flex flex-wrap justify-between gap-x-8 gap-y-2 text-sm">
-        <div><dt className="flex items-center gap-2 text-muted-foreground"><span aria-hidden="true" className="size-3 rounded-sm bg-brand" />Pays for the sale itself</dt><dd className="text-base font-semibold">{money(costs)}</dd></div>
-        <div className="sm:text-right"><dt className="flex items-center gap-2 text-muted-foreground"><span aria-hidden="true" className="size-3 rounded-sm bg-primary" />Left for monthly costs and profit</dt><dd className="text-base font-semibold">{money(price - costs)}</dd></div>
+        <div><dt className="flex items-center gap-2 text-muted-foreground"><span aria-hidden="true" className="size-3 rounded-sm bg-brand" />Direct costs</dt><dd className="text-base font-semibold">{money(costs)}</dd></div>
+        <div className="sm:text-right"><dt className="flex items-center gap-2 text-muted-foreground"><span aria-hidden="true" className="size-3 rounded-sm bg-primary" />Remaining for fixed costs and profit</dt><dd className="text-base font-semibold">{money(price - costs)}</dd></div>
       </dl>
     </div>
   );

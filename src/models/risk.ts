@@ -1,7 +1,7 @@
 import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 
 export const SEVERITIES = ["high", "medium", "low"] as const;
-export const RISK_STATUSES = { open: "Open", mitigated: "Dealt with", accepted: "Accepted" } as const;
+export const RISK_STATUSES = { open: "Open", mitigated: "Resolved", accepted: "Accepted" } as const;
 
 const riskSchema = new Schema(
   {

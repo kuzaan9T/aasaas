@@ -35,9 +35,9 @@ describe("buildDebate", () => {
     expect(states([...opened, ...replies, step("critique:critic", "completed", {}), step("conclusion", "running")])).toEqual(["completed", "completed", "completed", "running"]);
   });
   it("shows a failed adviser as a stopped round and keeps the reason", () => {
-    const debate = buildDebate([...opened.slice(0, 2), { ...step("position:financial_analyst", "failed"), error: "The AI account has no credit left." }]);
+    const debate = buildDebate([...opened.slice(0, 2), { ...step("position:financial_analyst", "failed"), error: "The AI service is temporarily unavailable." }]);
     expect(debate.stages[1]?.status).toBe("failed");
-    expect(debate.advisers[1]?.opening.error).toBe("The AI account has no credit left.");
+    expect(debate.advisers[1]?.opening.error).toBe("The AI service is temporarily unavailable.");
   });
 });
 
@@ -46,9 +46,9 @@ describe("describeReplies", () => {
     describeReplies(buildDebate([...opened, step("review:operations_planner", "completed", first), step("review:financial_analyst", second ? "completed" : "running", second)]).advisers);
   it("waits until everybody has answered", () => expect(after(review("agree", true), null)).toBeNull());
   it("names who changed position and counts the disagreements", () => {
-    expect(after(review("disagree", false), review("partly", true))).toBe("The Financial Analyst changed position. One reply disagrees.");
-    expect(after(review("disagree", false), review("disagree", false))).toBe("Nobody changed their position. 2 replies disagree.");
-    expect(after(review("agree", true), review("partly", true))).toBe("Every adviser changed position. No reply disagrees outright.");
+    expect(after(review("disagree", false), review("partly", true))).toBe("The Financial Analyst changed position. One response disagrees.");
+    expect(after(review("disagree", false), review("disagree", false))).toBe("No adviser changed position. 2 responses disagree.");
+    expect(after(review("agree", true), review("partly", true))).toBe("Every adviser changed position. No response disagrees outright.");
   });
 });
 

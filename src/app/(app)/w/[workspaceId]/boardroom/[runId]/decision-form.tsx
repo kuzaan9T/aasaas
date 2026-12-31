@@ -17,17 +17,17 @@ export function DecisionForm({ workspaceId, runId }: { workspaceId: string; runI
   return (
     <section className="space-y-4 rounded-lg border-2 border-primary bg-card p-5">
       <div>
-        <h3 className="text-xl font-semibold">You decide</h3>
-        <p className="mt-1">Approving turns the next steps into tasks. Asking for more research starts a new session that first searches the web and uses your note.</p>
+        <h3 className="text-xl font-semibold">Make your decision</h3>
+        <p className="mt-1">If you approve, the next steps become tasks. If you request more research, a new session begins with a web search based on your question and note.</p>
       </div>
-      <Field id="note" label="Note, follow-up question or new information (optional)">
+      <Field id="note" label="Notes or follow-up questions (optional)">
         <Textarea rows={3} maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} />
       </Field>
       {error && <Notice>{error}</Notice>}
       <div className="flex flex-wrap gap-3">
         <Button disabled={busy} onClick={() => decide("approved")}>Approve</Button>
         <Button disabled={busy} variant="outline" onClick={() => decide("rejected")}>Reject</Button>
-        <Button disabled={busy} variant="outline" onClick={() => decide("more_research")}>Research more</Button>
+        <Button disabled={busy} variant="outline" onClick={() => decide("more_research")}>Request more research</Button>
         <Button disabled={busy} variant="outline" onClick={() => decide("deferred")}>Decide later</Button>
       </div>
     </section>

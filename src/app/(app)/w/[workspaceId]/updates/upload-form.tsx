@@ -15,11 +15,11 @@ export function UploadForm({ workspaceId }: { workspaceId: string }) {
   }
   return (
     <form onSubmit={submit} className="mt-4 space-y-4">
-      <Field id="file" label="File" hint="PDF, TXT or CSV, up to 5 MB">
+      <Field id="file" label="File" hint="PDF, TXT or CSV. Maximum size 5 MB.">
         <Input type="file" name="file" accept=".pdf,.txt,.csv" required />
       </Field>
       {error && <Notice>{error}</Notice>}
-      <Button type="submit" variant="outline" disabled={busy}>{busy ? "Uploading..." : "Upload and read"}</Button>
+      <Button type="submit" variant="outline" disabled={busy}>{busy ? "Uploading…" : "Upload document"}</Button>
     </form>
   );
 }

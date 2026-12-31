@@ -3,20 +3,20 @@ import { Button } from "@/components/ui/button";
 import { Hero } from "./hero";
 
 const STEPS = [
-  ["Describe the idea", "Your own words are enough. The team asks about what is missing."],
-  ["Read the research", "Seven reports. Every statement shows its source, or is marked as an assumption."],
-  ["Hear the arguments", "Take a hard choice to the Boardroom. The advisers disagree in front of you."],
-  ["Decide and start", "Nothing joins your plan until you approve it. Then it becomes a list of tasks."],
+  ["Describe your idea", "Start in your own words. The team asks for any important details that are missing."],
+  ["Review the research", "Receive seven reports. Each finding is labelled as a web source, your own information or an assumption."],
+  ["Test your decisions", "Bring a difficult decision to the Boardroom, where advisers debate it and challenge each other."],
+  ["Approve and act", "Nothing is added to your plan without your approval. Approved work becomes a list of tasks."],
 ];
 
 const TEAM = [
-  ["Market Researcher", "Searches for competitors and customers, and says when it finds nothing reliable."],
-  ["Business Analyst", "Works out who pays, for what, and why they would choose you."],
-  ["Operations Planner", "Lists the equipment, people and suppliers you need before opening."],
-  ["Financial Analyst", "Estimates costs and prices. The calculations are done by code, not by AI."],
-  ["Marketing Strategist", "Suggests how to reach the first customers and how to measure it."],
-  ["Critic", "Looks for weak assumptions and contradictions in everyone else's work."],
-  ["Project Manager", "Combines the results and turns what you approve into tasks."],
+  ["Market Researcher", "Researches competitors and customers, and states when reliable information is unavailable."],
+  ["Business Analyst", "Defines your customers, your offer and how the business earns revenue."],
+  ["Operations Planner", "Identifies the equipment, people and suppliers you need before opening."],
+  ["Financial Analyst", "Estimates costs, prices and sales. Results are calculated by the application, not by AI."],
+  ["Marketing Strategist", "Plans how to reach your first customers and measure the results."],
+  ["Critic", "Identifies weak assumptions and contradictions in the other reports."],
+  ["Project Manager", "Combines the findings into one plan and proposes the tasks to deliver it."],
 ];
 
 export default function LandingPage() {
@@ -25,7 +25,7 @@ export default function LandingPage() {
       <Hero />
       <div className="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-16 xl:px-20">
         <section className="py-16 sm:py-24">
-          <h2 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">From an idea to a plan you can question</h2>
+          <h2 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">From a business idea to an actionable plan</h2>
           <ol className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map(([title, text]) => (
               <li key={title} className="border-t-4 border-brand pt-4">
@@ -42,7 +42,7 @@ export default function LandingPage() {
           <div>
             <h2 className="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">Seven specialists, one plan</h2>
             <p className="mt-4 max-w-md leading-relaxed text-muted-foreground">
-              Most people starting a small business cannot pay a researcher, an analyst and an accountant. Here they share the work, and you make the decisions.
+              Market research, financial analysis and marketing each require different expertise. Aasaas brings these perspectives together, and you make the decisions.
             </p>
           </div>
           <dl className="divide-y">

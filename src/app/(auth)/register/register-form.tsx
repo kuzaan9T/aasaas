@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { Notice } from "@/components/notice";
-import { authClient } from "@/lib/auth-client";
+import { authClient, authMessage } from "@/lib/auth-client";
 import { pageAfterLogin } from "@/lib/draft";
 
 export function RegisterForm() {
@@ -13,7 +13,7 @@ export function RegisterForm() {
     // page cannot be used to find out who has an account.
     return (
       <Notice tone="success">
-        We sent a link to {sentTo}. Open it to confirm your email. If you already have an account, log in instead.
+        Check {sentTo} for a confirmation link. If you already have an account, log in instead.
       </Notice>
     );
   }
@@ -28,7 +28,7 @@ export function RegisterForm() {
           password: newPassword,
           callbackURL: pageAfterLogin(),
         });
-        if (error) return error.message ?? "The account could not be created. Please try again.";
+        if (error) return authMessage(error, "Your account could not be created. Please try again.");
         setSentTo(email);
       }}
     />

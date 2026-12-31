@@ -45,17 +45,17 @@ export function InformationForm({ workspaceId, currency, document }: Props) {
 
   return (
     <form onSubmit={submit} className="mt-5 space-y-5">
-      {document && <Notice tone="success">Filled in from “{document.name}”. Check every value before you save.</Notice>}
+      {document && <Notice tone="success">The form has been filled in from “{document.name}”. Please review every value before saving.</Notice>}
       {found?.currency && found.currency.toUpperCase() !== currency && (
-        <Notice>This document uses {found.currency}, but your business uses {currency}. Convert the amounts first.</Notice>
+        <Notice>This document uses {found.currency}, but your business uses {currency}. Please convert the amounts before saving.</Notice>
       )}
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="kind" label="What is it?">
+        <Field id="kind" label="Type of information">
           <Select name="kind" defaultValue={found?.kind ?? "quotation"}>
             {Object.entries(INFORMATION_KINDS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </Select>
         </Field>
-        <Field id="title" label="Short title">
+        <Field id="title" label="Title">
           <Input name="title" required minLength={3} maxLength={150} defaultValue={found?.title} />
         </Field>
       </div>
@@ -64,7 +64,7 @@ export function InformationForm({ workspaceId, currency, document }: Props) {
       </Field>
       <fieldset className="space-y-3">
         <legend className="text-sm font-medium">Confirmed amounts in {currency}</legend>
-        <p className="text-sm text-muted-foreground">Use the same name as a cost in your finances to replace the estimate.</p>
+        <p className="text-sm text-muted-foreground">To replace an estimate, use the same name as the cost in your finances.</p>
         {costs.map((cost, i) => (
           <div key={i} className="grid gap-3 border-t pt-3 sm:grid-cols-[1fr_14rem_8rem_auto]">
             <Input aria-label={`Amount ${i + 1} name`} value={cost.label} onChange={(e) => change(i, { label: e.target.value })} />
@@ -78,8 +78,8 @@ export function InformationForm({ workspaceId, currency, document }: Props) {
         <Button type="button" variant="outline" onClick={() => setCosts([...costs, { label: "", type: "startup", amount: "" }])}>Add an amount</Button>
       </fieldset>
       {error && <Notice>{error}</Notice>}
-      {saved && <Notice tone="success">Saved.</Notice>}
-      <Button type="submit" disabled={busy}>{busy ? "Saving..." : "Confirm and save"}</Button>
+      {saved && <Notice tone="success">Your information has been saved.</Notice>}
+      <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Confirm and save"}</Button>
     </form>
   );
 }

@@ -8,9 +8,9 @@ import { Field } from "@/components/field";
 import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { authClient } from "@/lib/auth-client";
+import { authClient, authMessage } from "@/lib/auth-client";
 
-const FAILED = "That did not work. Please try again.";
+const FAILED = "Your changes could not be saved. Please try again.";
 
 export function NameForm({ name }: { name: string }) {
   const [notice, setNotice] = useState<{ tone: "error" | "success"; text: string }>();
@@ -20,7 +20,7 @@ export function NameForm({ name }: { name: string }) {
     const value = String(new FormData(event.currentTarget).get("name")).trim();
     if (!value) return setNotice({ tone: "error", text: "Enter your name." });
     const { error } = await authClient.updateUser({ name: value });
-    setNotice(error ? { tone: "error", text: error.message ?? FAILED } : { tone: "success", text: "Your name was saved." });
+    setNotice(error ? { tone: "error", text: authMessage(error, FAILED) } : { tone: "success", text: "Your name has been saved." });
   }
 
   return (
@@ -36,7 +36,7 @@ export function NameForm({ name }: { name: string }) {
 
 export function PasswordForm() {
   const [done, setDone] = useState(false);
-  if (done) return <Notice tone="success">Your password was changed. Other devices were logged out.</Notice>;
+  if (done) return <Notice tone="success">Your password has been changed, and all other devices have been logged out.</Notice>;
   return (
     <AuthForm
       fields={["password", "newPassword"]}
@@ -47,7 +47,7 @@ export function PasswordForm() {
           newPassword,
           revokeOtherSessions: true,
         });
-        if (error) return error.message ?? FAILED;
+        if (error) return authMessage(error, FAILED);
         setDone(true);
       }}
     />
@@ -61,12 +61,12 @@ export function DeleteAccount({ withPassword }: { withPassword: boolean }) {
     <ConfirmDelete
       label="Delete account"
       title="Delete your account?"
-      description="This removes your account and all of your businesses. It cannot be undone."
+      description="This permanently deletes your account and all of your businesses. This action cannot be undone."
       onConfirm={async () => {
         if (withPassword && !password) return "Enter your password to confirm.";
         const { error } = await authClient.deleteUser(withPassword ? { password } : {});
-        if (error?.code === "SESSION_NOT_FRESH") return "For safety, log out, log in again and then delete your account.";
-        if (error) return error.message ?? FAILED;
+        if (error?.code === "SESSION_NOT_FRESH") return "For your security, please log out and log in again before deleting your account.";
+        if (error) return authMessage(error, "Your account could not be deleted. Please try again.");
         router.replace("/");
         router.refresh();
       }}

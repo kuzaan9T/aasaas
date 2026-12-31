@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 const GROUPS = [
   [["", "Overview"]],
   [["/plan", "Plan"], ["/boardroom", "Boardroom"], ["/finances", "Finances"]],
-  [["/tasks", "Tasks"], ["/risks", "Risks"], ["/updates", "New information"]],
+  [["/tasks", "Tasks"], ["/risks", "Risks"], ["/updates", "Updates"]],
   [["/history", "History"], ["/profile", "Business profile"]],
 ] as const;
 

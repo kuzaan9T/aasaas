@@ -1,39 +1,77 @@
 import type { Metadata } from "next";
 import { Prose } from "@/components/prose";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "How Aasaas collects, uses, shares, protects and deletes your information.",
+};
 
 export default function PrivacyPage() {
   return (
     <Prose
-      title="Privacy"
+      title="Privacy Policy"
       updated="31 December 2026"
       sections={[
         [
-          "What we store",
+          "Overview",
+          ["This policy explains what information Aasaas collects, how it is used, which service providers receive it and how you can delete it. It applies to aasaas.org."],
+        ],
+        [
+          "Information We Collect",
           [
-            "Your name, email address, a protected form of your password that cannot be read back, and the business information you enter. From an uploaded document we keep only the text, not the file. For security we also store the IP address and browser type of each login session.",
-            "An idea you write on the home page stays in your own browser. We receive it only when you save it as a business. Your browser forgets it then, or after seven days.",
-            "One cookie keeps you logged in. There is no advertising or visitor tracking.",
+            "Account information: your name, your email address and a securely hashed version of your password. If you use Google to log in, we also receive your profile picture address and store encrypted Google access tokens.",
+            "Business information: the ideas, answers, figures, notes, questions and decisions you enter. When you upload a document, we store its name and the extracted text, not the original file.",
+            "Generated content: the reports, debates, tasks and risks prepared for your business, the web sources found for them, and a record of activity and AI costs.",
+            "Security information: the IP address and browser type of each login session, and temporary records used to limit repeated login attempts.",
+            "Ideas entered on the home page remain in your browser until you save them as a business. The stored draft is automatically removed upon submission or after seven days.",
           ],
         ],
         [
-          "Who receives data",
+          "How We Use Information",
           [
-            "If you choose \"Continue with Google\", Google learns that you use Aasaas and gives us your name, email address and profile picture address. We do not get access to your Gmail, contacts or files.",
-            "Resend receives your email address in order to deliver confirmation and password emails.",
-            "When you start a plan, a Boardroom session or a document, OpenAI receives the business information that task needs, including your notes and the text of the document. We ask OpenAI not to store the answers. OpenAI may keep requests for a limited time to detect abuse, under its own terms.",
-            "Tavily receives web search terms. The AI writes them, so they can mention your type of business and city.",
-            "Do not enter other people's private information, such as phone numbers or identity documents.",
-            "We do not sell your data.",
+            "We use your information to provide your account, prepare the plans and advice you request, send account emails, enforce usage limits and protect the service.",
+            "We do not sell your information, show advertising or use visitor tracking.",
           ],
         ],
         [
-          "Keeping and deleting",
+          "AI Processing",
           [
-            "Your data is kept until you delete it. Deleting a business removes everything recorded for it. Deleting your account in Settings removes the account and all of its businesses.",
-            "Deleted data can remain in database backups for up to 14 days.",
+            "AI processing begins only when you start it, for example by creating a plan, opening a Boardroom session, uploading a document or adding information to an existing plan. The information relevant to that task is then sent to our AI provider. This can include your business profile, answers, figures, notes, decisions, earlier reports and document text.",
+            "Please do not enter personal information about other people, such as phone numbers or identity documents.",
           ],
+        ],
+        [
+          "Third-Party Service Providers",
+          [
+            "OpenAI processes business information to generate reports and advice. We instruct OpenAI not to store the responses for later retrieval. OpenAI may retain requests for a limited period to detect abuse, under its own terms.",
+            "Tavily processes web search queries. These are written by AI and may mention your type of business and location.",
+            "Resend processes your email address to deliver confirmation and password reset emails.",
+            "Google provides the optional \"Continue with Google\" login. Google learns that you use Aasaas and shares your name, email address and profile picture address with us. We do not request access to your Gmail, contacts or files.",
+            "Contabo provides the server on which Aasaas and its database run.",
+            "These providers may process information in countries other than your own.",
+          ],
+        ],
+        [
+          "Cookies and Browser Storage",
+          ["Aasaas uses only the cookies required to log you in and keep your session secure. Browser storage is used only to keep the home page draft described above."],
+        ],
+        [
+          "Security",
+          [
+            "Connections to Aasaas are encrypted with HTTPS. Passwords are hashed, access to each business is limited to the account that owns it, and the database is not accessible from the public internet.",
+            "No online service can guarantee complete security. Use a password that you do not use elsewhere.",
+          ],
+        ],
+        [
+          "Data Retention and Deletion",
+          [
+            "We keep your information until you delete it. You can delete a business from its profile page, or your account and all of its businesses from Settings. Deletion is permanent.",
+            "Deleted information can remain in database backups for up to 16 days. Limited technical records, such as daily usage counters and login protection records, can remain after an account is deleted. They do not contain business information.",
+          ],
+        ],
+        [
+          "Changes to This Policy",
+          ["We may update this policy as Aasaas develops. The date at the top of this page shows the latest revision."],
         ],
       ]}
     />

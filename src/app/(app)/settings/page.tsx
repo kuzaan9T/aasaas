@@ -20,7 +20,7 @@ export default async function SettingsPage() {
         {withPassword ? (
           <PasswordForm />
         ) : (
-          <p className="text-sm text-muted-foreground">You log in with Google, so there is no password here.</p>
+          <p className="text-sm text-muted-foreground">You log in with Google, so this account does not have a password.</p>
         )}
       </section>
       <section className="border-t pt-8">

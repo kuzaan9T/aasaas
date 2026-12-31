@@ -29,7 +29,7 @@ export async function register(page: Page) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("New password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByRole("status")).toContainText("We sent a link");
+  await expect(page.getByRole("status")).toContainText("confirmation link");
   return email;
 }
 
@@ -53,13 +53,13 @@ export async function addLaundry(page: Page) {
   const next = () => page.getByRole("button", { name: "Continue" }).click();
   await page.goto("/workspaces/new");
   await page.getByLabel("Business name").fill("Laundry delivery");
-  await page.getByLabel("What do you want to do?").fill("Collect laundry from homes and return it clean the next day.");
+  await page.getByLabel("Describe your business idea").fill("Collect laundry from homes and return it clean the next day.");
   await next();
   await page.getByLabel("City").fill("Mogadishu");
-  await page.getByLabel("Money available to start").fill("1000");
+  await page.getByLabel("Startup budget").fill("1000");
   await next();
   await next();
-  await expect(page.getByText("USD 1000")).toBeVisible();
+  await expect(page.getByText("USD 1,000.00")).toBeVisible();
   await page.getByRole("button", { name: "Create business" }).click();
   await expect(page.getByRole("heading", { name: "Laundry delivery" })).toBeVisible();
 }
