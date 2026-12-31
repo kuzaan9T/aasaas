@@ -14,6 +14,8 @@ import { claimStep } from "@/engine/engine";
 import { findHandler } from "@/engine/handlers";
 import { processStep } from "@/engine/process-step";
 import { approveReports } from "@/lib/approvals";
+import { saveFounder } from "@/lib/founder";
+import { NO_PREFERENCES } from "@/lib/founder-schema";
 import { deleteWorkspace } from "@/lib/workspaces";
 import { CounterModel, UsageModel } from "@/models/usage";
 import { DecisionModel } from "@/models/decision";
@@ -104,6 +106,26 @@ describe("the business plan", () => {
     // The founder's answer reached the agents, and the stronger model was used where planned.
     expect(ai.requests.find((r) => r.text.format.name === "market_researcher_report")?.input).toContain("Six hours");
     expect(ai.requests.find((r) => r.text.format.name === "critic_report")?.model).toBe("gpt-6.2-sol");
+  });
+
+  it("gives every agent the founder's preferences of the moment the plan began", async () => {
+    const save = (risk: string) => saveFounder(amina.id, { preferences: { ...NO_PREFERENCES, risk: risk as "balanced", resources: ["Motorcycle"] } });
+    await save("conservative");
+    const { data } = await send(START_PLAN, {});
+    await save("aggressive"); // too late for this plan
+    await work();
+    await act(data.id, { action: "answer", answers: [""] });
+    await work();
+    expect(ai.requests.length).toBeGreaterThan(7);
+    for (const request of ai.requests) {
+      expect(JSON.parse(request.input).founderPreferences).toEqual({ riskTolerance: "Conservative", availableResources: ["Motorcycle"] });
+      expect(request.instructions).toContain("founderPreferences describes the founder");
+    }
+  });
+
+  it("sends nothing about preferences when there are none", async () => {
+    await draftPlan();
+    for (const request of ai.requests) expect(request.input + request.instructions).not.toContain("founderPreferences");
   });
 
   it("keeps real sources and marks claims with invented sources as assumptions", async () => {

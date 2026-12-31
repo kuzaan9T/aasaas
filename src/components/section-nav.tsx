@@ -5,21 +5,27 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 // Grouped by what the founder is doing: planning, working, looking back.
-const GROUPS = [
+const BUSINESS = [
   [["", "Overview"]],
   [["/plan", "Plan"], ["/boardroom", "Boardroom"], ["/finances", "Finances"]],
   [["/tasks", "Tasks"], ["/risks", "Risks"], ["/updates", "Updates"]],
   [["/history", "History"], ["/profile", "Business profile"]],
 ] as const;
 
+const ACCOUNT = [
+  [["", "My profile"], ["/preferences", "Founder preferences"]],
+  [["/security", "Security & privacy"]],
+] as const;
+
 /** A column beside the page on a computer. On a phone, one button that stays at the top and lists every section. */
-export function WorkspaceNav({ base }: { base: string }) {
+export function SectionNav({ base, area }: { base: string; area: "business" | "account" }) {
+  const groups = area === "business" ? BUSINESS : ACCOUNT;
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const nav = useRef<HTMLElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const isCurrent = (path: string) => (path ? pathname.startsWith(base + path) : pathname === base);
-  const current = GROUPS.flat().find(([path]) => isCurrent(path))?.[1];
+  const current = groups.flat().find(([path]) => isCurrent(path))?.[1];
 
   useEffect(() => {
     if (!open) return;
@@ -38,12 +44,12 @@ export function WorkspaceNav({ base }: { base: string }) {
   }, [open]);
 
   return (
-    <nav ref={nav} aria-label="Business pages" className="sticky top-0 z-20 -mx-4 mb-8 border-y bg-background sm:-mx-6 lg:static lg:mx-0 lg:mt-5 lg:mb-0 lg:border-0">
+    <nav ref={nav} aria-label={area === "business" ? "Business pages" : "Account pages"} className="sticky top-0 z-20 -mx-4 mb-8 border-y bg-background sm:-mx-6 lg:static lg:mx-0 lg:mt-5 lg:mb-0 lg:border-0">
       <button
         ref={button}
         type="button"
         aria-expanded={open}
-        aria-controls="business-pages"
+        aria-controls="section-pages"
         onClick={() => setOpen(!open)}
         className="flex h-13 w-full cursor-pointer items-center justify-between px-4 sm:px-6 lg:hidden"
       >
@@ -56,10 +62,10 @@ export function WorkspaceNav({ base }: { base: string }) {
         </span>
       </button>
       <div
-        id="business-pages"
+        id="section-pages"
         className={`${open ? "block" : "hidden"} absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b bg-background px-4 pt-1 pb-5 shadow-lg sm:px-6 lg:static lg:block lg:max-h-none lg:space-y-5 lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none`}
       >
-        {GROUPS.map((pages, i) => (
+        {groups.map((pages, i) => (
           <ul key={i} className="grid gap-1 border-t py-2 first:border-0 lg:border-0 lg:py-0">
             {pages.map(([path, label]) => (
               <li key={path}>

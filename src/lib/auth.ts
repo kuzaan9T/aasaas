@@ -1,6 +1,7 @@
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
+import { deleteFounder } from "./founder";
 import { deleteWorkspacesOwnedBy } from "./workspaces";
 import { sendEmail } from "./email";
 import { getEnv, getGoogleKeys, isRegistrationOpen } from "./env";
@@ -45,7 +46,7 @@ function createAuth() {
         sendInBackground(
           user.email,
           "Confirm your email address for Aasaas",
-          `Welcome to Aasaas.\n\nConfirm your email address to activate your account:\n${url}\n\nThis link expires in 1 hour. If you did not create an account, you can ignore this email.\n\nAasaas`,
+          `Confirm this email address for your Aasaas account:\n${url}\n\nThis link expires in 1 hour. If you did not create an account, you can ignore this email.\n\nAasaas`,
         ),
     },
     socialProviders: google ? { google: { ...google, prompt: "select_account" } } : {},
@@ -57,9 +58,22 @@ function createAuth() {
       accountLinking: { enabled: true, requireLocalEmailVerified: true },
     },
     user: {
+      // The current address must agree first. Then the new address gets its own confirmation link.
+      changeEmail: {
+        enabled: true,
+        sendChangeEmailConfirmation: ({ user, newEmail, url }) =>
+          sendInBackground(
+            user.email,
+            "Approve your new Aasaas email address",
+            `We received a request to change the email address of your Aasaas account to ${newEmail}.\n\nApprove the change:\n${url}\n\nWe will then send a confirmation link to the new address. If you did not request this, ignore this email and change your password.\n\nAasaas`,
+          ),
+      },
       deleteUser: {
         enabled: true,
-        beforeDelete: (user) => deleteWorkspacesOwnedBy(user.id),
+        beforeDelete: async (user) => {
+          await deleteWorkspacesOwnedBy(user.id);
+          await deleteFounder(user.id);
+        },
       },
     },
     // Stored in the database so that limits survive a restart.

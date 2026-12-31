@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
-import { LogoutButton } from "@/components/logout-button";
+import { UserMenu } from "@/components/user-menu";
+import { getFounder } from "@/lib/founder";
 import { requireUserPage } from "@/lib/session";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  await requireUserPage();
+  const user = await requireUserPage();
+  const { photoUrl } = await getFounder(user.id);
   return (
     <>
       <header className="border-b">
@@ -12,9 +14,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <span className="mr-auto">
             <Logo href="/workspaces" />
           </span>
-          <Link href="/workspaces">Businesses</Link>
-          <Link href="/settings">Settings</Link>
-          <LogoutButton />
+          <Link href="/workspaces" className="hidden sm:block">Businesses</Link>
+          <UserMenu name={user.name} email={user.email} photoUrl={photoUrl} />
         </div>
       </header>
       <main className="mx-auto max-w-[84rem] px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-12">{children}</main>

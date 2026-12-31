@@ -64,6 +64,12 @@ export async function addLaundry(page: Page) {
   await expect(page.getByRole("heading", { name: "Laundry delivery" })).toBeVisible();
 }
 
+/** Chooses an item of the menu behind the user's name. */
+export async function chooseInMenu(page: Page, name: string) {
+  await page.getByRole("button", { name: /^Account menu/ }).click();
+  await page.getByRole("menuitem", { name }).click();
+}
+
 /** Opens a page of the business. On a phone the sections are behind one button. */
 export async function openSection(page: Page, name: string) {
   const nav = page.getByRole("navigation", { name: "Business pages" });

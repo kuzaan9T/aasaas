@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addLaundry, expectNoSidewaysScroll, logIn, openEmailedLink, openSection, register, visitor } from "./helpers";
+import { addLaundry, chooseInMenu, expectNoSidewaysScroll, logIn, openEmailedLink, openSection, register, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
@@ -20,7 +20,7 @@ test("register, confirm, add a business, log out and find it again", async ({ pa
 
   await expectNoSidewaysScroll(page);
 
-  await page.getByRole("button", { name: "Log out" }).click();
+  await chooseInMenu(page, "Log out");
   await expect(page).toHaveURL(/login/);
   await page.goto(url);
   await expect(page).toHaveURL(/login/);
@@ -66,7 +66,7 @@ test("a password never ends up in the address, even without JavaScript", async (
 test("reset a forgotten password, then delete the account", async ({ page }) => {
   const email = await register(page);
   await openEmailedLink(page, email, "Confirm");
-  await page.getByRole("button", { name: "Log out" }).click();
+  await chooseInMenu(page, "Log out");
   await expect(page).toHaveURL(/login/);
 
   await page.getByRole("link", { name: "Forgot your password?" }).click();
@@ -84,7 +84,7 @@ test("reset a forgotten password, then delete the account", async ({ page }) => 
   await logIn(page, email, "a-different-password");
   await expect(page.getByRole("heading", { name: "Your businesses" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Settings" }).click();
+  await chooseInMenu(page, "Security & privacy");
   await page.getByRole("button", { name: "Delete account" }).click();
   const dialog = page.getByRole("alertdialog");
   await dialog.getByLabel("Password").fill("a-different-password");

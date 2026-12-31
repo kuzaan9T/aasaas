@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addLaundry, expectNoSidewaysScroll, logIn, openSection, signUp, visitor } from "./helpers";
+import { addLaundry, chooseInMenu, expectNoSidewaysScroll, logIn, openSection, signUp, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
@@ -78,7 +78,7 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   await expectNoSidewaysScroll(page);
 
   // Everything is still there after logging in again.
-  await page.getByRole("button", { name: "Log out" }).click();
+  await chooseInMenu(page, "Log out");
   await expect(page).toHaveURL(/login/);
   await logIn(page, email);
   await page.getByRole("link", { name: /Laundry delivery/ }).click();

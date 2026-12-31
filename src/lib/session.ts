@@ -9,10 +9,10 @@ export async function getUser() {
   return session?.user ?? null;
 }
 
-/** People who only use "Continue with Google" have no password here. */
-export async function hasPassword() {
-  const accounts = await getAuth().api.listUserAccounts({ headers: await headers() });
-  return accounts.some((account) => account.providerId === "credential");
+/** Every device that is logged in. The library's own list refuses logins older than one day. */
+export async function listDevices(userId: string) {
+  const { internalAdapter } = await getAuth().$context;
+  return (await internalAdapter.listSessions(userId)).filter((session) => session.expiresAt > new Date());
 }
 
 /** For pages: sends visitors who are not logged in to the login page. */

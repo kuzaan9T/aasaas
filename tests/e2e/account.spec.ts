@@ -1,0 +1,73 @@
+import { expect, test } from "@playwright/test";
+import sharp from "sharp";
+import { chooseInMenu, expectNoSidewaysScroll, logIn, openEmailedLink, signUp, visitor } from "./helpers";
+
+test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
+
+test("fill in the profile and the preferences, and find them again", async ({ page }) => {
+  await signUp(page);
+  await chooseInMenu(page, "My profile");
+  await expect(page.getByRole("heading", { name: "My profile" })).toBeVisible();
+  const photo = await sharp({ create: { width: 600, height: 400, channels: 3, background: "#004d4d" } }).jpeg().toBuffer();
+  await page.getByLabel("Add a photo").setInputFiles({ name: "me.jpg", mimeType: "image/jpeg", buffer: photo });
+  await expect(page.getByRole("button", { name: "Remove photo" })).toBeVisible();
+  await page.getByLabel("Change photo").setInputFiles({ name: "me.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a photo") });
+  await expect(page.getByText("This photo could not be read")).toBeVisible();
+  await page.getByLabel("Profession").fill("Nurse");
+  await page.getByLabel("Preferred currency").selectOption("KES");
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByText("Your profile has been saved.")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+
+  await chooseInMenu(page, "Founder preferences");
+  await page.getByText("Beginner", { exact: true }).click();
+  await page.getByText("Motorcycle", { exact: true }).click();
+  await page.getByLabel("Other skills, separated by commas").fill("Sewing, Henna");
+  await page.getByLabel("Available capital").fill("lots");
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await expect(page.getByText("Enter a valid amount")).toBeVisible();
+  await page.getByLabel("Available capital").fill("500");
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await expect(page.getByText("Your preferences have been saved.")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "Beginner" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Motorcycle" })).toBeChecked();
+  await expect(page.getByLabel("Other skills, separated by commas")).toHaveValue("Sewing, Henna");
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await expect(page.getByLabel("Available capital")).toHaveValue("");
+
+  await page.goto("/workspaces/new");
+  await page.getByLabel("Business name").fill("Tea stall");
+  await page.getByLabel("Describe your business idea").fill("Sell tea and snacks next to the university.");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByLabel("Currency")).toHaveValue("KES");
+});
+
+test("change the email address, log out another device and download the data", async ({ page, browser }) => {
+  const email = await signUp(page);
+  const phone = await (await browser.newContext({ extraHTTPHeaders: visitor() })).newPage();
+  await logIn(phone, email);
+  await expect(phone.getByRole("heading", { name: "Your businesses" })).toBeVisible();
+
+  await chooseInMenu(page, "Security & privacy");
+  await expect(page.getByText("This device")).toBeVisible();
+  await page.getByRole("button", { name: "Log out", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Log out all other devices" })).toBeHidden();
+  await phone.goto("/workspaces");
+  await expect(phone).toHaveURL(/login/);
+
+  const file = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download my data" }).click();
+  expect((await file).suggestedFilename()).toBe("aasaas-my-data.json");
+  await expectNoSidewaysScroll(page);
+
+  const newEmail = `new-${email}`;
+  await page.getByLabel("New email address").fill(newEmail);
+  await page.getByRole("button", { name: "Change email address" }).click();
+  await expect(page.getByText("Open the link we sent to your current address")).toBeVisible();
+  await openEmailedLink(page, email, "Approve your new");
+  await openEmailedLink(page, newEmail, "Confirm");
+  await page.goto("/account/security");
+  await expect(page.getByText(newEmail).first()).toBeVisible();
+});

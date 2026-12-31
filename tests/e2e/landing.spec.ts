@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Page, expect, test } from "@playwright/test";
-import { expectNoSidewaysScroll, logIn, openEmailedLink, register, visitor } from "./helpers";
+import { chooseInMenu, expectNoSidewaysScroll, logIn, openEmailedLink, register, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
@@ -55,12 +55,12 @@ test("an idea from the home page is still there after registering, and starts no
   // Research waits for the visitor's own click.
   await expect(page.getByRole("button", { name: "Start planning" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Businesses", exact: true }).click();
+  await chooseInMenu(page, "My businesses");
   await expect(page.getByRole("link", { name: /Garowe bakery/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Continue with this idea" })).toHaveCount(0);
 
   // Existing users log in and arrive at their new idea as well.
-  await page.getByRole("button", { name: "Log out" }).click();
+  await chooseInMenu(page, "Log out");
   await expect(page).toHaveURL(/login/);
   await page.goto("/");
   await field(page).fill("Repair phones at the market in Garowe.");
@@ -85,9 +85,9 @@ test("an idea from the home page survives registering with Google", async ({ pag
   await page.getByRole("button", { name: "Continue with Google" }).click();
   await expect(page).toHaveURL(/workspaces\/new/);
   await expect(page.getByLabel("Describe your business idea")).toHaveValue(IDEA);
-  await page.getByRole("link", { name: "Settings" }).click();
-  await expect(page.getByText(`Logged in as ${email}`)).toBeVisible();
-  await expect(page.getByText("You log in with Google, so this account does not have a password.")).toBeVisible();
+  await chooseInMenu(page, "Security & privacy");
+  await expect(page.getByText(email).first()).toBeVisible();
+  await expect(page.getByText("You log in with Google, so this account has no password.")).toBeVisible();
 });
 
 test("the demo shows the product and says that it is an example", async ({ page }) => {

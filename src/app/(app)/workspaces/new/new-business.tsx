@@ -32,9 +32,9 @@ const LABELS: [Name, string][] = [
 ];
 
 /** Adds a business in three short steps, then shows everything before it is saved. Saving starts no AI work. */
-export function NewBusiness() {
+export function NewBusiness({ currency }: { currency: WorkspaceInput["currency"] }) {
   const router = useRouter();
-  const form = useForm<WorkspaceInput>({ resolver: zodResolver(workspaceSchema), defaultValues: EMPTY });
+  const form = useForm<WorkspaceInput>({ resolver: zodResolver(workspaceSchema), defaultValues: { ...EMPTY, currency } });
   const [step, setStep] = useState(0);
   const [found, setFound] = useState(false);
   const [error, setError] = useState<string>();
@@ -44,8 +44,8 @@ export function NewBusiness() {
   useEffect(() => {
     // The idea a visitor wrote on the home page before logging in.
     const idea = readDraft();
-    if (idea) form.reset({ ...EMPTY, idea });
-  }, [form]);
+    if (idea) form.reset({ ...EMPTY, currency, idea });
+  }, [form, currency]);
 
   function open(next: number) {
     setStep(next);

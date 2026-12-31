@@ -1,6 +1,7 @@
 import mongoose, { type HydratedDocument, type Model, Schema, type Types } from "mongoose";
 import type { AgentId } from "@/agents/agents";
 import type { FinanceInputs } from "@/lib/finance";
+import type { FounderContext } from "@/lib/founder-schema";
 
 export const RUN_STATUSES = {
   queued: "Queued",
@@ -24,6 +25,8 @@ export type RunKind = keyof typeof RUN_KINDS;
 
 /** What a run works on. Which fields are used depends on its kind. */
 export type RunInput = {
+  /** The founder's preferences when the job started. */
+  founder?: FounderContext;
   question?: string;
   /** Boardroom: search the web before the debate. */
   research?: boolean;

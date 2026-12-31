@@ -3,6 +3,7 @@ import {
   AGENTS,
   AGENT_IDS,
   ADVISERS,
+  FOUNDER_RULE,
   VIEWPOINTS,
   type AgentId,
   type Figures,
@@ -67,16 +68,18 @@ function ask<T extends z.ZodType>(
   job: Job,
   agent: AgentId,
   task: string,
-  input: unknown,
+  input: object,
   schemaName: string,
   schema: T,
   check?: AskOptions<T>["check"],
 ) {
+  // Copying a document must not depend on who reads it.
+  const founder = schemaName === "document_extraction" ? undefined : job.run.input.founder;
   return askAi({
     spender: { workspaceId: job.workspace._id, runId: job.run._id },
     tier: AGENTS[agent].tier,
-    instructions: instructionsFor(agent, task),
-    input,
+    instructions: instructionsFor(agent, founder ? `${task}\n\n${FOUNDER_RULE}` : task),
+    input: founder ? { ...input, founderPreferences: founder } : input,
     schema,
     schemaName,
     check,
