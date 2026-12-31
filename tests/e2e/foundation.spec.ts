@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addLaundry, chooseInMenu, expectNoSidewaysScroll, logIn, openEmailedLink, openSection, register, visitor } from "./helpers";
+import { addLaundry, chooseInMenu, confirmEmail, expectNoSidewaysScroll, logIn, openEmailedLink, openSection, register, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
@@ -8,7 +8,7 @@ test("register, confirm, add a business, log out and find it again", async ({ pa
   await logIn(page, email);
   await expect(page.getByRole("alert").filter({ hasText: "not confirmed" })).toBeVisible();
   await openEmailedLink(page, email, "Confirm");
-  await expect(page.getByRole("heading", { name: "Your businesses" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "tell the AI team about yourself" })).toBeVisible();
 
   await page.getByRole("link", { name: "Add your first business" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
@@ -31,7 +31,7 @@ test("register, confirm, add a business, log out and find it again", async ({ pa
   // Another user opens the same address.
   const other = await (await browser.newContext({ extraHTTPHeaders: visitor() })).newPage();
   const otherEmail = await register(other);
-  await openEmailedLink(other, otherEmail, "Confirm");
+  await confirmEmail(other, otherEmail);
   await other.goto(url);
   await expect(other.getByRole("heading", { name: "Page not found" })).toBeVisible();
 
@@ -65,7 +65,7 @@ test("a password never ends up in the address, even without JavaScript", async (
 
 test("reset a forgotten password, then delete the account", async ({ page }) => {
   const email = await register(page);
-  await openEmailedLink(page, email, "Confirm");
+  await confirmEmail(page, email);
   await chooseInMenu(page, "Log out");
   await expect(page).toHaveURL(/login/);
 

@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+/* The dark theme follows the choice saved under Appearance. The layout after login writes it
+   into the page, so the public pages always stay light. */
+@custom-variant dark {
+  &:is(:root:has([data-theme="dark"]), :root:has([data-theme="dark"]) *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:is(:root:has([data-theme="system"]), :root:has([data-theme="system"]) *) {
+      @slot;
+    }
+  }
+}
+
 :root {
   --background: #faf6ed;
   --foreground: #1a2423;
@@ -21,7 +34,33 @@
   --ring: #004d4d;
   --brand: #c68a24; /* the base stone of the logo */
   --brand-ink: #7a5208; /* ochre that is dark enough to read as text */
+  --panel: #004d4d; /* large areas with white text */
   --radius: 0.5rem;
+
+  @variant dark {
+    color-scheme: dark;
+    --background: #101a19;
+    --foreground: #ece7db;
+    --card: #182422;
+    --card-foreground: #ece7db;
+    --popover: #1b2826;
+    --popover-foreground: #ece7db;
+    --primary: #7cc4b8;
+    --primary-foreground: #0b1716;
+    --secondary: #2a3936;
+    --secondary-foreground: #ece7db;
+    --muted: #1c2927;
+    --muted-foreground: #a9b3ad;
+    --accent: #1f3734;
+    --accent-foreground: #a5ddd2;
+    --destructive: #f2a099;
+    --border: #2f3e3b;
+    --input: #7d8a84;
+    --ring: #7cc4b8;
+    --brand: #d39a3a;
+    --brand-ink: #e3b565;
+    --panel: #0b4644;
+  }
 }
 
 @theme inline {
@@ -46,6 +85,7 @@
   --color-ring: var(--ring);
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
+  --color-panel: var(--panel);
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 2px);

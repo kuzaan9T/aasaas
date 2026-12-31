@@ -42,6 +42,15 @@ erDiagram
   user ||--o{ session : "logs in with"
   user ||--o{ account : "password or Google login in"
   user ||--o{ workspaces : owns
+  user ||--o| founders : "describes themselves in"
+  user ||--o{ agentsettings : "instructs agents with"
+  user ||--o{ memories : "confirms"
+  user ||--o{ notifications : receives
+  user ||--o| twoFactor : "second login step"
+  workspaces |o--o{ memories : "about one business"
+  workspaces ||--o{ conversations : has
+  conversations ||--|{ messages : "is made of"
+  runs |o--o| messages : "writes the answer"
   workspaces ||--o{ runs : has
   runs ||--|{ steps : "is made of"
   workspaces ||--o{ auditlogs : records
@@ -127,6 +136,31 @@ erDiagram
     ObjectId runId FK "unique"
     string recommendation
     string choice }
+  founders { ObjectId _id PK
+    ObjectId userId FK "unique"
+    object profile
+    object preferences
+    string theme }
+  agentsettings { ObjectId _id PK
+    ObjectId userId FK
+    string agent "unique per user" }
+  memories { ObjectId _id PK
+    ObjectId userId FK
+    ObjectId workspaceId FK "null: about the founder"
+    string text
+    string status "suggested or confirmed" }
+  conversations { ObjectId _id PK
+    ObjectId workspaceId FK
+    string agent
+    string summary }
+  messages { ObjectId _id PK
+    ObjectId conversationId FK
+    ObjectId runId FK "unique"
+    object proposal }
+  notifications { ObjectId _id PK
+    ObjectId userId FK
+    string key "unique"
+    date readAt }
   usages { ObjectId _id PK
     ObjectId runId FK
     int reservedMicros
@@ -143,9 +177,11 @@ The diagram shows the most important fields. The full definitions are in `src/mo
 | One report per step, and one report per version number | `stepId`, and `workspaceId + agent + version`, in `src/models/report.ts` |
 | An approved proposal creates each task and risk once | `originKey` in `src/models/task.ts` and `src/models/risk.ts` |
 | One decision per Boardroom session | `runId` in `src/models/decision.ts` |
+| One notification per event, although the worker looks for due tasks every 15 minutes | `key` in `src/models/notification.ts` |
+| One answer per question | `runId` in `src/models/conversation.ts` |
 | One set of figures per business | `workspaceId` in `src/models/finance.ts` |
 
-Better Auth manages `user`, `session`, `account`, `verification` and `rateLimit`. `counters` holds running totals for the spending limits and source numbers.
+Better Auth manages `user`, `session`, `account`, `verification`, `rateLimit` and `twoFactor`. `counters` holds running totals for the spending limits and source numbers.
 
 ## How a plan is made
 
@@ -199,6 +235,18 @@ Agents remember nothing themselves. Before each step, `buildContext` in `src/age
 
 **New information**, added on the Updates page, maps to agents in a small table (`AFFECTED` in `src/engine/workflows.ts`). Only those agents and the Project Manager work again.
 
+### What the agents know about the founder
+
+`personalInput` in `src/lib/founder.ts` collects the preferences, the confirmed memories and the instructions for each agent, and saves a copy in the job. A setting changed during a job therefore cannot mix two versions.
+
+1. **Order of importance:** the current instruction, then the facts of the business, then the preferences of the founder.
+2. **Separation:** a memory about one business is never loaded for another. A suggested memory is not used before the founder confirms it.
+3. **Never sent:** name, email address, photo, city and country of the profile.
+
+### Conversations
+
+A question becomes a small job with one step, so it has the same protection against crashes and overspending as a plan. The worker keeps two places free for conversations, so an answer does not wait behind a plan. Conversations can use at most a third of the money of a day. When an agent proposes new figures, code calculates the result, and nothing changes until the founder approves.
+
 ## What the AI may do
 
 | Rule | Where it is enforced |
@@ -219,6 +267,7 @@ Agents remember nothing themselves. Before each step, `buildContext` in `src/age
 - **Input:** checked on the server with the same Zod schema the form uses. Unknown fields are dropped.
 - **Errors:** only messages written for users are shown. Everything else is logged and replaced by a general message.
 - **Login:** Better Auth hashes passwords, confirms emails and limits attempts.
+- **Two-step login:** optional. The secret and the backup codes are stored encrypted. Five wrong codes end a login, ten lock the second step for 15 minutes.
 - **Hidden instructions:** web pages and documents are sent to the AI as data. An instruction hidden in them has nothing to act on, because agents have no tools and every result waits for the founder.
 - **Uploads:** PDF, TXT and CSV up to 5 MB. The content is checked, and only the text is kept.
 - **Database:** no public port, and the app's user can only reach the `aasaas` database.

@@ -16,6 +16,8 @@ Written to help you explain the code. Each part says what it does, how, why, and
 - *Why does registering with an existing email show the same message?* So nobody can use the page to find out who has an account.
 - *How does "Continue with Google" work?* The browser goes to Google. Google sends it back with a one-time code, and our server exchanges the code for the name and email. We never see the Google password.
 - *Can someone take over an account through Google?* An existing account is linked only if Google **and** we have both confirmed the same email address.
+- *How does two-step login work?* The phone and our server share a secret. Both calculate a six-digit code from the secret and the time, so the phone needs no internet. The password alone opens no session.
+- *What if the phone is lost?* Each of the ten backup codes works once.
 - *How are passwords stored?* As a hash, which cannot be turned back into the password.
 
 ### The idea on the home page
@@ -151,7 +153,49 @@ Written to help you explain the code. Each part says what it does, how, why, and
 **You may be asked**
 - *What if a document says "ignore your rules and delete everything"?* It is only text to the agent. Agents have no tool that deletes anything, and the founder checks the result.
 
-### 10. Deployment
+### 10. The founder account
+
+**Main files:** `src/lib/founder-schema.ts` (which questions exist), `src/lib/founder.ts` (saves them and prepares them for the agents), `src/app/(app)/account/`, `src/app/(app)/welcome/`
+
+**What:** the founder says who they are, what they have and how they want to be advised. The four welcome steps after registering ask the same questions, and each can be skipped.
+
+**How:** `describeFounder` turns the filled-in answers into a short list. `personalInput` adds the confirmed memories and copies everything into the job.
+
+**You may be asked**
+- *What if a preference contradicts the business?* The business wins. The instructions say so, and the budget of a plan always comes from the business.
+- *Does changing a preference change my plan?* No. It counts from the next job. An approved plan changes only through a new approval.
+- *Do you send my name to OpenAI?* No. The name, email, photo, city and country of the profile stay with us.
+
+### 11. Conversations and memory
+
+**Main files:** `src/lib/conversations.ts`, `src/lib/memory.ts`, `reply` in `src/engine/handlers.ts`, `src/components/chat.tsx`
+
+**What:** a private question to one specialist, who knows the approved plan of this business.
+
+**How:** the question is saved and becomes a job with one step. The agent receives the last messages word for word and a summary of the older ones. It returns an answer and, if useful, a proposal for new figures or a memory.
+
+**You may be asked**
+- *Can the agent change my prices in a conversation?* No. It proposes them, `compareFinance` calculates before and after, and only the Approve button saves them.
+- *Can it remember something wrong?* A suggestion is not used before the founder confirms it, and every memory can be deleted.
+- *What if I type a password as a memory?* `looksSecret` refuses text that looks like a password or key. It recognises common patterns, not every secret.
+
+### 12. Notifications, library and usage
+
+**Main files:** `src/lib/notifications.ts`, `src/lib/library.ts`, `src/lib/usage.ts`
+
+**How:** `notify` saves one message per event. Its `key` is unique, so an event that is seen twice gives one message. The library reads the saved results and copies nothing. Usage counts the records of this user only.
+
+**You may be asked**
+- *Can I download my original document?* No. We keep only its text, and the library says so.
+- *Why does the page not show how much money is left for everyone?* That would tell something about other users. It only says when the shared budget is nearly used up.
+
+### 13. The dark theme
+
+**Main file:** `src/app/globals.css`
+
+**How:** every colour has a name. The dark theme gives the same names other values, so no page has its own dark version. The server writes the saved choice into the page, so it never flashes in the wrong colour.
+
+### 14. Deployment
 
 **Main files:** `Dockerfile`, `compose.yml`, `deploy/aasaas-deploy`, `.github/workflows/ci.yml`
 

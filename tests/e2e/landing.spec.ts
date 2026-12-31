@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Page, expect, test } from "@playwright/test";
-import { chooseInMenu, expectNoSidewaysScroll, logIn, openEmailedLink, register, visitor } from "./helpers";
+import { chooseInMenu, confirmEmail, expectNoSidewaysScroll, logIn, register, skipWelcome, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
@@ -39,7 +39,7 @@ test("an idea from the home page is still there after registering, and starts no
   await expect(page.getByText(IDEA)).toBeVisible();
 
   const email = await register(page);
-  await openEmailedLink(page, email, "Confirm");
+  await confirmEmail(page, email);
   await expect(page).toHaveURL(/workspaces\/new/);
   await expect(page.getByLabel("Describe your business idea")).toHaveValue(IDEA);
   await page.getByLabel("Business name").fill("Garowe bakery");
@@ -83,6 +83,7 @@ test("an idea from the home page survives registering with Google", async ({ pag
   await field(page).fill(IDEA);
   await submit(page);
   await page.getByRole("button", { name: "Continue with Google" }).click();
+  await skipWelcome(page);
   await expect(page).toHaveURL(/workspaces\/new/);
   await expect(page.getByLabel("Describe your business idea")).toHaveValue(IDEA);
   await chooseInMenu(page, "Security & privacy");

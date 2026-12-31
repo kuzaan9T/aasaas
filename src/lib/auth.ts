@@ -1,5 +1,6 @@
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
+import { twoFactor } from "better-auth/plugins/two-factor";
 import { MongoClient } from "mongodb";
 import { connectDb } from "./db";
 import { describeDevice } from "./device";
@@ -11,7 +12,12 @@ import { sendEmail } from "./email";
 import { getEnv, getGoogleKeys, isRegistrationOpen } from "./env";
 
 /** Tells the user about a login from a browser that no other open session uses. */
-async function announceLogin({ id, userId, userAgent }: { id: string; userId: string; userAgent?: string | null }) {
+async function announceLogin({ id, userId, userAgent }: { id: string; userId: string; userAgent?: string | null }, path?: string) {
+  if (path === "/sign-in/email") {
+    // With two-step login the password alone opens a session that is closed at once. The login comes with the code.
+    const user = await (await getAuth().$context).internalAdapter.findUserById(userId);
+    if (user && "twoFactorEnabled" in user && user.twoFactorEnabled) return;
+  }
   await connectDb();
   const others = (await listDevices(userId)).filter((s) => s.id !== id);
   const device = describeDevice(userAgent);
@@ -62,6 +68,8 @@ function createAuth() {
           `Confirm this email address for your Aasaas account:\n${url}\n\nThis link expires in 1 hour. If you did not create an account, you can ignore this email.\n\nAasaas`,
         ),
     },
+    // The secret and the backup codes are stored encrypted. Five wrong codes end a login, ten lock the second step for 15 minutes.
+    plugins: [twoFactor({ issuer: "Aasaas" })],
     socialProviders: google ? { google: { ...google, prompt: "select_account" } } : {},
     onAPIError: { errorURL: `${env.APP_URL}/login` }, // our own page explains a failed Google login
     account: {
@@ -86,11 +94,21 @@ function createAuth() {
         beforeDelete: async (user) => {
           await deleteWorkspacesOwnedBy(user.id);
           await deleteFounder(user.id);
+          await (await getAuth().$context).adapter.deleteMany({ model: "twoFactor", where: [{ field: "userId", value: user.id }] });
         },
       },
     },
     databaseHooks: {
-      session: { create: { after: async (session) => announceLogin(session) } },
+      session: { create: { after: async (session, context) => announceLogin(session, context?.path) } },
+      user: {
+        update: {
+          after: async (user, context) => {
+            const change = { "/two-factor/verify-totp": "on", "/two-factor/disable": "off" }[context?.path ?? ""];
+            if (!change) return;
+            await notify({ userId: user.id, key: `two-step:${user.id}:${Date.now()}`, type: "security", title: `Two-step login was switched ${change}`, body: "If this was not you, change your password now and log out all other devices.", href: "/account/security" });
+          },
+        },
+      },
       account: {
         update: {
           after: async (account) => {

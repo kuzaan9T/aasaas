@@ -63,6 +63,7 @@ export default async function WorkspacesPage({ searchParams }: { searchParams: P
           <Button asChild className="mt-4">
             <Link href="/workspaces/new">Add your first business</Link>
           </Button>
+          <p className="mt-5 text-sm text-muted-foreground">You can also <Link href="/welcome" className="text-primary underline">tell the AI team about yourself</Link> first, so that its advice fits you.</p>
         </div>
       ) : workspaces.length === 0 ? (
         <p>{show === "archived" && !q ? "You have no archived businesses." : "No businesses match."} <Link href="/workspaces" className="text-primary underline">Show all active businesses</Link></p>

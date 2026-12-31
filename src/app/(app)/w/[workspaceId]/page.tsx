@@ -102,7 +102,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
         </section>
       )}
       {!summary && open.length === 0 && (
-        <section className="rounded-lg bg-primary p-6 text-primary-foreground sm:p-8">
+        <section className="rounded-lg bg-panel p-6 text-white sm:p-8">
           <h2 className="text-3xl leading-tight font-semibold sm:text-4xl">Create your business plan</h2>
           <p className="mt-3 max-w-prose text-lg text-white/85">Seven AI specialists research your market, estimate your costs and challenge each other&apos;s work. This usually takes about two minutes.</p>
           <Button asChild variant="secondary" size="lg" className="mt-6">

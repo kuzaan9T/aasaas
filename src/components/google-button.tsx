@@ -15,7 +15,7 @@ export function GoogleButton() {
     setBusy(true);
     setFailed(false);
     const { error } = await authClient.signIn
-      .social({ provider: "google", callbackURL: pageAfterLogin(), errorCallbackURL: "/login" })
+      .social({ provider: "google", callbackURL: pageAfterLogin(), newUserCallbackURL: "/welcome", errorCallbackURL: "/login" })
       .catch(() => ({ error: true }));
     if (!error) return; // the browser is on its way to Google
     setFailed(true);

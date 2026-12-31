@@ -49,6 +49,11 @@ export const NO_PREFERENCES: Preferences = {
   arrangement: "", answerLength: "", explanation: "", instructions: "",
 };
 
+/** The colours of the pages after login. */
+export const THEMES = { light: "Light", dark: "Dark", system: "Same as my device" } as const;
+export type Theme = keyof typeof THEMES;
+export const themeSchema = z.object({ theme: z.enum(Object.keys(THEMES) as [Theme]) });
+
 /** What the agents read about the founder: only what was filled in. Never the name, email, photo or address. */
 export type FounderContext = Record<string, string | string[]>;
 

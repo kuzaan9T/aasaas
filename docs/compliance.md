@@ -9,11 +9,11 @@
 | 1 | Problem solving | Done | People with a business idea start with untested assumptions. Aasaas researches, plans, criticises and keeps the plan up to date | `README.md`, home page, `tests/e2e/journey.spec.ts` |
 | 2 | Agentic or AI-powered | Done | Seven agents work in steps, choose their own web searches, use each other's results, debate and propose tasks | `AGENTS` in `src/agents/agents.ts`, `searchFor` and `chair` in `src/engine/handlers.ts` |
 | 3 | Full-stack | Done | Next.js pages, API routes, and a separate worker | `src/app/`, `src/app/api/v1/`, `src/worker.ts` |
-| 4 | Database | Done | 14 linked application collections, unique indexes, amounts in whole cents | `src/models/`, diagram in `architecture.md` |
+| 4 | Database | Done | 20 linked application collections, unique indexes, amounts in whole cents | `src/models/`, diagram in `architecture.md` |
 | 5 | UX/UI | Done | Same pages for desktop and phone. No page is wider than a phone screen. The final click-through passed on both sizes | `src/components/`, `src/app/globals.css` |
 | 6 | Errors and validation | Done | One Zod schema checks the form and the server. Clear messages, automatic retries and a "Try again" button | `readBody` in `src/lib/api.ts`, `failStep` and `retryRun` in `src/engine/engine.ts` |
-| 7 | Security | Done | Every business is loaded by id **and** owner. Origin check, login limits, hidden keys, upload checks | `requireWorkspace` in `src/lib/workspaces.ts`, `apiRoute` in `src/lib/api.ts`, `src/lib/auth.ts` |
-| 8 | Testing | Done | 122 unit and database tests, 20 browser tests, run on every push | `tests/`, `.github/workflows/ci.yml` |
+| 7 | Security | Done | Every business is loaded by id **and** owner. Origin check, login limits, optional two-step login, hidden keys, upload checks | `requireWorkspace` in `src/lib/workspaces.ts`, `apiRoute` in `src/lib/api.ts`, `src/lib/auth.ts` |
+| 8 | Testing | Done | 159 unit and database tests, 40 browser tests, run on every push | `tests/`, `.github/workflows/ci.yml` |
 | 9 | Deployment | Done | Live at https://aasaas.org. Each push that passes its tests is released, and a faulty release is replaced by the previous version | `deploy/aasaas-deploy`, `deployment.md` |
 | 10 | Domain and hosting | Done | Paid Contabo server, own domain `aasaas.org`, valid HTTPS certificate | https://aasaas.org |
 | 11 | Mobile applications | Not applicable | This is a web application | |
@@ -28,6 +28,7 @@
 | Errors and unexpected output are handled | Done | An invalid answer gets one repair, a failed step is tried 3 times, a refusal or missing credit gets its own message | `askAi` and `explainFailure` in `src/agents/ai.ts` |
 | Limitations, hallucinations and privacy | Done | A claim without a source that was really found becomes an "Unverified assumption", and so does a "Calculated result" whose numbers the application did not calculate. The privacy page names every outside service | `verifyClaims` in `src/agents/agents.ts`, `src/app/(public)/privacy/page.tsx` |
 | AI works with the application's data and main flows | Done | Agents receive the profile, answers, decisions, figures and earlier reports. Approved results become figures, risks and tasks | `buildContext` in `src/agents/context.ts`, `src/lib/approvals.ts` |
+| Advice that fits the person | Done | Founder preferences, confirmed memories and settings for each agent go into every job. The facts of the business and the current instruction count more. Everything can be switched off | `personalInput` in `src/lib/founder.ts` |
 | Limited permissions | Done | Agents receive text and return text. They have no tool that changes or deletes anything | `src/agents/ai.ts` |
 | Logged actions | Done | Every step, request, cost and founder action is saved | `logAction`, `src/models/usage.ts`, the History page |
 | Users approve important actions | Done | Agents write drafts. Only the founder's approval changes the business, and deleting asks for confirmation | `approveReports` and `decide` in `src/lib/approvals.ts` |
@@ -52,6 +53,8 @@
 | Be functional and in production | Done: paid hosting, own domain, HTTPS |
 
 ## Final verification, 30 December 2026
+
+The founder account was added on 31 December. Its checks are in [results.md](results.md).
 
 | Check | Result |
 |---|---|

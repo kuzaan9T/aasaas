@@ -40,10 +40,22 @@ export async function logIn(page: Page, email: string, pass = password) {
   await page.getByRole("button", { name: "Log in" }).click();
 }
 
+/** Confirms the address and leaves the optional welcome steps. */
+export async function confirmEmail(page: Page, email: string) {
+  await openEmailedLink(page, email, "Confirm");
+  await skipWelcome(page);
+}
+
+export async function skipWelcome(page: Page) {
+  await page.waitForURL(/welcome/);
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("link", { name: "Skip setup" }).click();
+}
+
 /** A new user with a confirmed address, on the page that lists their businesses. */
 export async function signUp(page: Page) {
   const email = await register(page);
-  await openEmailedLink(page, email, "Confirm");
+  await confirmEmail(page, email);
   await expect(page.getByRole("heading", { name: "Your businesses" })).toBeVisible();
   return email;
 }

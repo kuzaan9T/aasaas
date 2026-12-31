@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { PUT as SAVE_THEME } from "@/app/api/v1/account/appearance/route";
 import { GET as EXPORT } from "@/app/api/v1/account/export/route";
 import { DELETE as REMOVE_PHOTO, GET as PHOTO, POST as SAVE_PHOTO } from "@/app/api/v1/account/photo/route";
 import { DELETE as CLEAR_PREFERENCES, PUT as SAVE_PREFERENCES } from "@/app/api/v1/account/preferences/route";
@@ -56,6 +57,16 @@ describe("profile and preferences", () => {
     expect((await send(SAVE_PROFILE, "PUT", { ...profile, timeZone: "Mars" })).status).toBe(422);
     getUser.mockResolvedValue(null);
     expect((await send(SAVE_PROFILE, "PUT", profile)).status).toBe(401);
+  });
+});
+
+describe("the theme", () => {
+  it("is light until the user chooses another, and refuses unknown values", async () => {
+    expect((await getFounder(amina.id)).theme).toBe("light");
+    expect((await send(SAVE_THEME, "PUT", { theme: "dark" })).status).toBe(200);
+    expect((await send(SAVE_THEME, "PUT", { theme: "pink" })).status).toBe(422);
+    expect((await getFounder(amina.id)).theme).toBe("dark");
+    expect((await getFounder(bilal.id)).theme).toBe("light");
   });
 });
 

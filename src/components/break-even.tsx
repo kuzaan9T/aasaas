@@ -10,7 +10,7 @@ export function BreakEven({ finance, money }: Props) {
   const width = (sales: number) => `${(sales / most) * 100}%`;
   const missing = needed === null ? 0 : needed - units;
   return (
-    <section className="grid gap-8 rounded-lg bg-primary p-6 text-primary-foreground sm:p-8 xl:grid-cols-2 xl:gap-12">
+    <section className="grid gap-8 rounded-lg bg-panel p-6 text-white sm:p-8 xl:grid-cols-2 xl:gap-12">
       <div>
         <h2 className="text-3xl leading-tight font-semibold sm:text-4xl">
           {profitCents < 0

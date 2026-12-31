@@ -26,6 +26,7 @@ export default function PrivacyPage() {
             "Generated content: the reports, debates, tasks and risks prepared for your business, the web sources found for them, and a record of activity and AI costs.",
             "Conversations and memory: the questions you ask an AI specialist, its answers, and short notes that you ask your AI team to remember. A note suggested by an AI specialist is used only after you confirm it.",
             "Notifications: short messages about events in your account, which are removed after 90 days, and your choice of what to receive by email.",
+            "Two-step login: if you switch it on, the encrypted secret shared with your authenticator app and your encrypted backup codes.",
             "Security information: the IP address and browser type of each login session, and temporary records used to limit repeated login attempts.",
             "Ideas entered on the home page remain in your browser until you save them as a business. The stored draft is automatically removed upon submission or after seven days.",
           ],
@@ -58,7 +59,7 @@ export default function PrivacyPage() {
         ],
         [
           "Cookies and Browser Storage",
-          ["Aasaas uses only the cookies required to log you in and keep your session secure. Browser storage is used only to keep the home page draft described above."],
+          ["Aasaas uses only the cookies required to log you in and keep your session secure. This includes a cookie that remembers a device for 30 days if you choose this during two-step login. Browser storage is used only to keep the home page draft described above."],
         ],
         [
           "Security",

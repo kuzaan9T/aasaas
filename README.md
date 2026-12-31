@@ -18,6 +18,9 @@ Many people with a business idea cannot pay a market researcher, an analyst and 
 | Business workspaces with access control | Built |
 | Background worker with crash recovery | Built |
 | Seven agents, web research with source checks, versioned reports | Built |
+| Founder account: profile, preferences, two-step login, light and dark theme | Built |
+| Private conversations with each agent, and a memory the founder controls | Built |
+| Notifications, library of results, usage overview, archive and copy of a business | Built |
 | Boardroom, founder approval, decisions, tasks, risks | Built |
 | Finances calculated by code, plan updates from new information or documents | Built |
 | Spending limits checked before every AI request | Built |

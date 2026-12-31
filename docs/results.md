@@ -7,8 +7,8 @@ Everything here was measured on 30 December 2026, except the automated tests, wh
 | Kind | Tests | What they check |
 |---|---|---|
 | Unit (`tests/unit`) | 58 | The idea from the home page, long texts, chart axis, finance calculations, net cash flow and cash balance, the debate view, money, source checks, refused placeholder figures, settings |
-| Database (`tests/integration`) | 67 | Access to every business route, worker crashes and retries, spending limits, approvals, all agent workflows |
-| Browser (`tests/e2e`) | 20 | 10 journeys, each at desktop and phone sizes, on the production build |
+| Database (`tests/integration`) | 101 | Access to every business route, preferences, conversations, memory, notifications, library, two-step login, worker crashes and retries, spending limits, approvals, all agent workflows |
+| Browser (`tests/e2e`) | 40 | 20 journeys, each at desktop and phone sizes, on the production build |
 
 They use a temporary real MongoDB and stand-ins for OpenAI, Tavily, Google and Resend (the Google login test replaces only Google's own two answers, the rest is the real login), so they cost nothing and give the same answer every time. GitHub runs all of them on every push.
 
@@ -55,6 +55,23 @@ The same laundry pickup and delivery business in Mogadishu with USD 1,000 was pl
 - **Corrected afterwards, not measured with the real AI again:** an assumed price was labelled as a calculated result (now refused in code, with a test), local payment methods appeared only as an open question, and the list of disagreements was too long to read quickly.
 - Some Somali search terms returned pages that have nothing to do with the question. The agents did not cite them.
 
+## Test of personal advice, 31 December 2026
+
+Two invented founders asked for a plan for the same idea with the real AI. The complete test, with six conversation answers, cost $0.19.
+
+| | Founder A | Founder B |
+|---|---|---|
+| Preferences | Beginner, $500, motorcycle, 21 hours a week | Experienced, car, team, 50 hours a week |
+| Plan | A small pilot by motorcycle on two or three days a week | A daily pilot led by the founder with the car and the team |
+
+- An answer in a conversation took 4 to 12 seconds and cost about half a cent. When the plan did not contain a fact, the agent said that it does not know.
+- The debate of founder A stopped before the conclusion, because the spending limit set for this test was reached. This shows that the limit works, but that debate was not completed.
+- Two plans are too few to prove that preferences always change the advice in the right way.
+
+## Colours
+
+The contrast of the visible text was measured on 27 pages in the light and the dark theme, on desktop and phone. All of it met 4.5 to 1, or 3 to 1 for large text (WCAG AA). Text that appears only after a click was mostly not measured.
+
 ## Deployment tests
 
 - A push to `main` was tested and released without help. A push with a failing browser test was not released.
@@ -72,4 +89,6 @@ The same laundry pickup and delivery business in Mogadishu with USD 1,000 was pl
 - **Faulty release.** The site can be offline for up to two minutes before the previous version is back.
 - **Email.** The domain is new, so some mail providers may put messages in spam.
 - **Documents.** Only text is read. Scans and photos must be typed in.
-- **Language.** The interface is in English only.
+- **Language.** The interface is in English only. A Somali version needs a review by a Somali speaker before it can be offered.
+- **Two-step login.** It protects the password. A login with Google relies on the protection of the Google account.
+- **Support.** There is a help page, but no published contact address yet.

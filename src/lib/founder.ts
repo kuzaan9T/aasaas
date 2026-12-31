@@ -6,7 +6,7 @@ import { MemoryModel } from "@/models/memory";
 import { NotificationModel } from "@/models/notification";
 import { connectDb } from "./db";
 import { AppError } from "./errors";
-import { type FounderContext, NO_PREFERENCES, type Preferences, type ProfileInput, describeFounder } from "./founder-schema";
+import { type FounderContext, NO_PREFERENCES, type Preferences, type ProfileInput, type Theme, describeFounder } from "./founder-schema";
 import { rememberedFor } from "./memory";
 import type { NotificationSettings } from "./notification-types";
 import { teamContext } from "./team";
@@ -17,17 +17,18 @@ export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 /** Always loaded with the user id of the session. Missing fields get their empty value. */
 export async function getFounder(userId: string) {
   await connectDb();
-  const saved = await FounderModel.findOne({ userId }).select("profile preferences updatedAt").lean();
+  const saved = await FounderModel.findOne({ userId }).select("profile preferences theme updatedAt").lean();
   const hasPhoto = Boolean(await FounderModel.exists({ userId, photo: { $ne: null } }));
   return {
     profile: { ...NO_PROFILE, ...saved?.profile },
     preferences: { ...NO_PREFERENCES, ...saved?.preferences },
+    theme: saved?.theme ?? "light",
     /** Changes with every saved photo, so the browser never shows an old one. */
     photoUrl: hasPhoto ? `/api/v1/account/photo?v=${saved?.updatedAt.getTime()}` : null,
   };
 }
 
-export async function saveFounder(userId: string, change: { profile?: ProfileInput; preferences?: Preferences; notifications?: NotificationSettings; photo?: Buffer | null }) {
+export async function saveFounder(userId: string, change: { profile?: ProfileInput; preferences?: Preferences; notifications?: NotificationSettings; theme?: Theme; photo?: Buffer | null }) {
   await connectDb();
   await FounderModel.updateOne({ userId }, { $set: change }, { upsert: true });
 }

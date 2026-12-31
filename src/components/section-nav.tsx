@@ -17,7 +17,8 @@ const ACCOUNT = [
   [["/library", "My library"]],
   [["/team", "My AI team"], ["/memory", "AI memory"]],
   [["/notifications", "Notifications"], ["/usage", "Usage"]],
-  [["/security", "Security & privacy"]],
+  [["/appearance", "Appearance"], ["/security", "Security & privacy"]],
+  [["/help", "Help & support"]],
 ] as const;
 
 /** A column beside the page on a computer. On a phone, one button that stays at the top and lists every section. */

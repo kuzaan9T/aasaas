@@ -10,6 +10,7 @@ import { formatTime } from "@/lib/format-date";
 import { getFounder } from "@/lib/founder";
 import { listDevices, requireUserPage } from "@/lib/session";
 import { DeleteAccount, EmailForm, GoogleConnection, LogOutDevice, LogOutOthers, PasswordForm } from "./security-forms";
+import { TwoStepLogin } from "./two-step";
 
 export const metadata: Metadata = { title: "Security & privacy" };
 
@@ -40,6 +41,13 @@ export default async function SecurityPage() {
           <PasswordForm />
         ) : (
           <p className="text-muted-foreground">You log in with Google, so this account has no password. To add one, log out and use <Link href="/forgot-password" className={link}>Forgot your password</Link>.</p>
+        )}
+      </Section>
+      <Section title="Two-step login">
+        {withPassword ? (
+          <TwoStepLogin enabled={Boolean(user.twoFactorEnabled)} />
+        ) : (
+          <p className="text-muted-foreground">You log in with Google. Two-step verification for this login is part of your Google account.</p>
         )}
       </Section>
       {(google || getGoogleKeys()) && (

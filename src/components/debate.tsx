@@ -273,7 +273,7 @@ function Pending({ turn, working, waiting }: { turn: Turn<unknown>; working: str
 export function Recommendation({ conclusion }: { conclusion: Pick<Conclusion, "recommendation" | "summary" | "justification" | "disagreements" | "evidenceNeeded"> }) {
   return (
     <div>
-      <div className="rounded-t-lg border-b-8 border-brand bg-primary p-6 text-primary-foreground sm:p-8">
+      <div className="rounded-t-lg border-b-8 border-brand bg-panel p-6 text-white sm:p-8">
         <h3 className="font-medium text-white/85">The team recommends</h3>
         <p className={`mt-2 leading-snug font-semibold text-pretty break-words ${conclusion.recommendation.length > 140 ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl sm:leading-tight"}`}>{conclusion.recommendation}</p>
         <p className="mt-4 max-w-prose leading-relaxed break-words whitespace-pre-line text-white/90">{conclusion.summary}</p>

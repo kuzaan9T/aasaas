@@ -22,7 +22,7 @@ export default async function BoardroomPage({ params, searchParams }: { params: 
     <div className="max-w-3xl space-y-12">
       <PageTitle title="Boardroom">Two or three advisers present independent positions and respond to each other while the Critic examines their reasoning. The final decision is yours.</PageTitle>
       {open ? (
-        <section className="rounded-t-lg border-b-8 border-brand bg-primary p-6 text-primary-foreground sm:p-8">
+        <section className="rounded-t-lg border-b-8 border-brand bg-panel p-6 text-white sm:p-8">
           <h2 className="font-medium text-white/85">{open.status === "awaiting_approval" ? "The debate is complete and awaits your decision" : "Debate in progress"}</h2>
           <p className="mt-2 text-2xl leading-snug font-semibold text-pretty break-words">{open.input.question}</p>
           <Button asChild variant="secondary" size="lg" className="mt-6">

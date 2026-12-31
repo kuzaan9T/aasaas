@@ -36,7 +36,7 @@ export function AskMore({ workspaceId, about, topic, className = "" }: { workspa
         <Icon name="chat" className="size-4" />Ask more
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-foreground/30" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-foreground/30 dark:bg-black/60" />
         <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-50 flex flex-col bg-background shadow-2xl sm:left-auto sm:w-[30rem] sm:border-l">
           <header className="flex items-start gap-3 border-b px-5 py-4 sm:px-6">
             {opened && <AdviserMark id={opened.agent} />}
