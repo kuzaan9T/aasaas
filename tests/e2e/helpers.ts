@@ -90,6 +90,12 @@ export async function openSection(page: Page, name: string) {
   await nav.getByRole("link", { name, exact: true }).click();
 }
 
+/** Opens a panel that is closed on a phone. On a larger screen it is always open. */
+export async function unfold(page: Page, title: string) {
+  const button = page.getByRole("button", { name: title });
+  if (await button.isVisible()) await button.click();
+}
+
 export async function expectNoSidewaysScroll(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 }

@@ -150,6 +150,18 @@ describe("the business plan", () => {
     expect((await act(id, { action: "approve" })).status).toBe(409);
   });
 
+  it("saves every risk with its own description and advice, in the order of the Critic", async () => {
+    const id = await draftPlan();
+    const risks = [
+      { title: "Clothes get lost", description: "Customers stop trusting you.", severity: "high", mitigation: "Tag every bag." },
+      { title: "Partner raises the price", description: "The margin disappears.", severity: "high", mitigation: "Agree a fixed price in writing." },
+      { title: "Rain delays delivery", description: "Clothes arrive late.", severity: "low", mitigation: "Keep one spare day." },
+    ];
+    await ReportModel.updateOne({ runId: id, agent: "critic" }, { $set: { "content.risks": risks } });
+    expect((await act(id, { action: "approve" })).status).toBe(200);
+    expect(await RiskModel.find().sort({ originKey: 1 }).lean()).toMatchObject(risks);
+  });
+
   it("leaves nothing behind when the founder rejects it", async () => {
     const id = await draftPlan();
     await act(id, { action: "reject" });

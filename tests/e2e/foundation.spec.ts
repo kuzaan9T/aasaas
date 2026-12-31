@@ -15,7 +15,8 @@ test("register, confirm, add a business, log out and find it again", async ({ pa
   await expect(page.getByText("Enter a business name")).toBeVisible();
   await addLaundry(page);
   await openSection(page, "Overview");
-  await expect(page.getByText("USD 1,000.00")).toBeVisible();
+  // The city and the budget were saved, so only the customers are missing.
+  await expect(page.getByText("Still missing: target customers.")).toBeVisible();
   const url = page.url();
 
   await expectNoSidewaysScroll(page);
@@ -26,7 +27,7 @@ test("register, confirm, add a business, log out and find it again", async ({ pa
   await expect(page).toHaveURL(/login/);
   await logIn(page, email);
   await page.getByRole("link", { name: /Laundry delivery/ }).click();
-  await expect(page.getByText("USD 1,000.00")).toBeVisible();
+  await expect(page.getByText("Still missing: target customers.")).toBeVisible();
 
   // Another user opens the same address.
   const other = await (await browser.newContext({ extraHTTPHeaders: visitor() })).newPage();

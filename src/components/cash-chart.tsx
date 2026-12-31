@@ -26,14 +26,14 @@ export function CashChart({ label, currency, lines, range: filled }: Props) {
   return (
     <div>
       <p className="font-medium">{label} {shown === 0 ? "at opening" : `after ${shown} ${shown === 1 ? "month" : "months"}`}</p>
-      <dl className="mt-3 grid grid-cols-3 items-end gap-3">
+      <dl className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-2">
         {lines.map(({ name, look, cents }) => (
           <div key={name}>
             <dt className="flex items-center gap-2 text-sm text-muted-foreground">
               <span aria-hidden="true" className={`w-4 border-t-2 ${STYLE[look].key}`} />
               {name}
             </dt>
-            <dd className={`mt-0.5 font-semibold ${look === "strong" ? "text-lg sm:text-2xl" : "text-sm sm:text-lg"} ${(cents[shown] ?? 0) < 0 ? "text-destructive" : ""}`}>{money(cents[shown] ?? 0)}</dd>
+            <dd className={`mt-0.5 font-semibold ${look === "strong" ? "text-lg sm:text-xl" : "text-sm sm:text-lg"} ${(cents[shown] ?? 0) < 0 ? "text-destructive" : ""}`}>{money(cents[shown] ?? 0)}</dd>
           </div>
         ))}
       </dl>

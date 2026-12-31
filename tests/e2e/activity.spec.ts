@@ -5,6 +5,7 @@ import { addLaundry, chooseInMenu, expectNoSidewaysScroll, openSection, signUp, 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
 test("follow a notification, find the plan in the library and see the usage", async ({ page }) => {
+  test.setTimeout(90_000); // a complete plan and three more pages
   await signUp(page);
   await addLaundry(page);
   await openSection(page, "Plan");

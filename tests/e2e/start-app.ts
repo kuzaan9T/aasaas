@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { text } from "node:stream/consumers";
 import { MongoMemoryServer } from "mongodb-memory-server-core";
@@ -12,7 +12,10 @@ await rm("test-results/mail", { recursive: true, force: true });
 await mkdir("test-results/mail", { recursive: true });
 let count = 0;
 createServer(async (request, response) => {
-  await writeFile(`test-results/mail/${String(++count).padStart(4, "0")}.json`, await text(request));
+  const file = String(++count).padStart(4, "0");
+  // Written outside the folder first, so a test never reads half an email.
+  await writeFile(`test-results/${file}.tmp`, await text(request));
+  await rename(`test-results/${file}.tmp`, `test-results/mail/${file}.json`);
   response.setHeader("Content-Type", "application/json").end(JSON.stringify({ id: String(count) }));
 }).listen(MAIL_PORT, "127.0.0.1");
 

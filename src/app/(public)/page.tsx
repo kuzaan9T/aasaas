@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdviserMark } from "@/components/adviser-mark";
 import { Button } from "@/components/ui/button";
 import { Hero } from "./hero";
 
@@ -10,14 +11,14 @@ const STEPS = [
 ];
 
 const TEAM = [
-  ["Market Researcher", "Researches competitors and customers, and states when reliable information is unavailable."],
-  ["Business Analyst", "Defines your customers, your offer and how the business earns revenue."],
-  ["Operations Planner", "Identifies the equipment, people and suppliers you need before opening."],
-  ["Financial Analyst", "Estimates costs, prices and sales. Results are calculated by the application, not by AI."],
-  ["Marketing Strategist", "Plans how to reach your first customers and measure the results."],
-  ["Critic", "Identifies weak assumptions and contradictions in the other reports."],
-  ["Project Manager", "Combines the findings into one plan and proposes the tasks to deliver it."],
-];
+  ["market_researcher", "Market Researcher", "Researches competitors and customers, and states when reliable information is unavailable."],
+  ["business_analyst", "Business Analyst", "Defines your customers, your offer and how the business earns revenue."],
+  ["operations_planner", "Operations Planner", "Identifies the equipment, people and suppliers you need before opening."],
+  ["financial_analyst", "Financial Analyst", "Estimates costs, prices and sales. Results are calculated by the application, not by AI."],
+  ["marketing_strategist", "Marketing Strategist", "Plans how to reach your first customers and measure the results."],
+  ["critic", "Critic", "Identifies weak assumptions and contradictions in the other reports."],
+  ["project_manager", "Project Manager", "Combines the findings into one plan and proposes the tasks to deliver it."],
+] as const;
 
 export default function LandingPage() {
   return (
@@ -46,9 +47,9 @@ export default function LandingPage() {
             </p>
           </div>
           <dl className="divide-y">
-            {TEAM.map(([role, work]) => (
-              <div key={role} className="grid gap-1 py-4 first:pt-0 sm:grid-cols-[14rem_1fr]">
-                <dt className="font-semibold">{role}</dt>
+            {TEAM.map(([id, role, work]) => (
+              <div key={id} className="grid gap-x-4 gap-y-2 py-4 first:pt-0 sm:grid-cols-[14rem_1fr] sm:items-center">
+                <dt className="flex items-center gap-3 font-semibold"><AdviserMark id={id} small />{role}</dt>
                 <dd className="text-muted-foreground">{work}</dd>
               </div>
             ))}

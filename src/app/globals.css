@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* The dark theme follows the choice saved under Appearance. The layout after login writes it
-   into the page, so the public pages always stay light. */
+   into the page. The public pages do not know the account, so they are light. */
 @custom-variant dark {
   &:is(:root:has([data-theme="dark"]), :root:has([data-theme="dark"]) *) {
     @slot;
@@ -13,36 +13,10 @@
   }
 }
 
-:root {
-  --background: #faf6ed;
-  --foreground: #1a2423;
-  --card: #fffdf8;
-  --card-foreground: #1a2423;
-  --popover: #fffdf8;
-  --popover-foreground: #1a2423;
-  --primary: #004d4d;
-  --primary-foreground: #ffffff;
-  --secondary: #eee6d6;
-  --secondary-foreground: #1a2423;
-  --muted: #f3ecdf;
-  --muted-foreground: #565f5b;
-  --accent: #e3ebe4;
-  --accent-foreground: #004d4d;
-  --destructive: #b3261e;
-  --border: #e0d7c5;
-  --input: #8a8675;
-  --ring: #004d4d;
-  --brand: #c68a24; /* the base stone of the logo */
-  --brand-ink: #7a5208; /* ochre that is dark enough to read as text */
-  --panel: #004d4d; /* large areas with white text */
-  --button: #004d4d;
-  --button-foreground: #ffffff;
-  --radius: 0.5rem;
-}
-
-/* The workspace after login: a black frame, a white page and one orange accent.
+/* The design system. Every page of Aasaas uses these names, before and after login: a black
+   frame, white pages and one orange accent. Change a colour here and it changes everywhere.
    Orange is too light for text on white, so text uses the darker "primary". */
-:root:has([data-theme]) {
+:root {
   --background: #ffffff;
   --foreground: #151515;
   --card: #ffffff;
@@ -61,13 +35,16 @@
   --border: #e8e8e6;
   --input: #8a8a86;
   --ring: #b8401a;
-  --brand: #f56b42;
+  --brand: #f56b42; /* the base stone of the logo, never for text on white */
   --brand-ink: #b8401a;
-  --panel: #151515;
+  --frame: #101110; /* around every page, and the shade on the photographs */
+  --panel: #151515; /* large areas with white text */
   --button: #f56b42;
   --button-foreground: #151515;
   --radius: 0.625rem;
+}
 
+:root:has([data-theme]) {
   @variant dark {
     color-scheme: dark;
     --background: #1b1c1b;
@@ -115,6 +92,7 @@
   --color-ring: var(--ring);
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
+  --color-frame: var(--frame);
   --color-panel: var(--panel);
   --color-button: var(--button);
   --color-button-foreground: var(--button-foreground);

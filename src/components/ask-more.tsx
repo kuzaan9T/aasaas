@@ -1,15 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
 import type { AgentId } from "@/agents/agents";
 import { callApi } from "@/lib/api-client";
 import type { ChatView, Topic } from "@/lib/chat-schema";
-import { AdviserMark } from "./adviser-mark";
 import { Chat } from "./chat";
 import { Icon } from "./icon";
 import { Notice } from "./notice";
+import { SidePanel } from "./side-panel";
 
 type Opened = { conversation: ChatView | null; agent: AgentId; agentName: string; label: string };
 
@@ -35,23 +34,11 @@ export function AskMore({ workspaceId, about, topic, className = "" }: { workspa
       <Dialog.Trigger aria-label={`Ask more about ${about}`} className={`inline-flex cursor-pointer items-center gap-2 py-1 text-sm font-medium text-primary underline-offset-4 hover:underline ${className}`}>
         <Icon name="chat" className="size-4" />Ask more
       </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-foreground/30 dark:bg-black/60" />
-        <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-50 flex flex-col bg-background shadow-2xl sm:left-auto sm:w-[30rem] sm:border-l">
-          <header className="flex items-start gap-3 border-b px-5 py-4 sm:px-6">
-            {opened && <AdviserMark id={opened.agent} />}
-            <div className="min-w-0 flex-1">
-              <Dialog.Title className="font-semibold">{opened?.agentName ?? "Ask more"}</Dialog.Title>
-              <p className="line-clamp-2 text-sm break-words text-muted-foreground">{opened?.label ?? about}</p>
-              {id && <Link href={`/w/${workspaceId}/conversations/${id}`} className="text-sm text-primary underline">Open full conversation</Link>}
-            </div>
-            <Dialog.Close aria-label="Close" className="-mt-1 -mr-2 grid size-10 cursor-pointer place-items-center rounded-md hover:bg-accent"><Icon name="close" /></Dialog.Close>
-          </header>
-          {error && <div className="p-5"><Notice>{error}</Notice></div>}
-          {!opened && !error && <p role="status" className="p-5 text-muted-foreground">Opening…</p>}
-          {opened && <Chat workspaceId={workspaceId} topic={topic} agent={opened.agent} agentName={opened.agentName} initial={opened.conversation} onStart={setStarted} />}
-        </Dialog.Content>
-      </Dialog.Portal>
+      <SidePanel agent={opened?.agent} title={opened?.agentName ?? "Ask more"} about={opened?.label ?? about} href={id && `/w/${workspaceId}/conversations/${id}`}>
+        {error && <div className="p-5"><Notice>{error}</Notice></div>}
+        {!opened && !error && <p role="status" className="p-5 text-muted-foreground">Opening…</p>}
+        {opened && <Chat workspaceId={workspaceId} topic={topic} agent={opened.agent} agentName={opened.agentName} initial={opened.conversation} onStart={setStarted} />}
+      </SidePanel>
     </Dialog.Root>
   );
 }

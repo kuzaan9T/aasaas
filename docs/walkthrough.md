@@ -195,16 +195,19 @@ Written to help you explain the code. Each part says what it does, how, why, and
 - *Can I download my original document?* No. We keep only its text, and the library says so.
 - *Why does the page not show how much money is left for everyone?* That would tell something about other users. It only says when the shared budget is nearly used up.
 
-### The look of the workspace
+### The design system
 
-**Main files:** `src/app/globals.css`, `src/components/frame.tsx`, `src/app/(app)/layout.tsx`, `src/app/(app)/w/[workspaceId]/page.tsx`
+**Main files:** `src/app/globals.css`, `src/components/frame.tsx`, `src/components/logo.tsx`, `src/components/ui/`, `src/app/(app)/w/[workspaceId]/page.tsx`
 
-**How:** pages use names of colours, such as `primary`. The block `:root:has([data-theme])` in `globals.css` gives these names other values after login, so the public pages keep teal and ivory. `Frame` draws the white page inside the black frame. On a phone the sections move into one menu.
+**How:** every page, before and after login, uses names of colours, such as `primary`. Their values stand once in `:root` in `globals.css`. `Shell` draws the black frame with the logo, and `Frame` draws the white page inside it. On a phone the sections move into one menu. Before the first approved plan, the Overview shows first steps (`first-steps.tsx`). Afterwards it shows decisions, tasks and money.
 
 **You may be asked**
 - *Why is some orange darker?* White text on the bright orange has a contrast of only 2.97, and 4.5 is needed. Buttons therefore have dark text on orange (6.14), and orange text on white uses a darker tone (5.55).
 - *Are the cards on the Overview real?* Yes. Each one comes from a saved task, session, risk or figure, and opens it. Without any, the page says that nothing is waiting.
-- *Does the question box start the AI?* No. It opens a conversation with the question filled in. The founder sends it there.
+- *How does a new page get the same look?* It uses the colour names, `Shell`, `Frame` and the shared button and input. `tests/unit/design.test.ts` fails when a page brings its own colours, and `tests/e2e/design.spec.ts` compares the pages before and after login.
+- *Why are the public pages always light?* They are built once for all visitors and do not know who is logged in. The dark theme is saved with the account.
+- *Does the assistant on the Overview start the AI by itself?* No. Opening the page sends nothing. A click on a suggested question, or on "Send question", sends one question to the Project Manager, and the normal limits apply.
+- *How does the page know which first steps are completed?* Each step checks saved records: the profile, the founder preferences, an approved plan, a change of the figures in the history, and a Boardroom session.
 
 ### 13. The dark theme
 

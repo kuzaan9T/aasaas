@@ -1,3 +1,21 @@
+import { Logo } from "./logo";
+
+/** The black area around every page, with the same bar and logo before and after login. */
+export function Shell({ home, bar, theme, children }: { home: string; bar?: React.ReactNode; theme?: string; children: React.ReactNode }) {
+  return (
+    <div data-theme={theme} className="flex min-h-dvh flex-col bg-frame">
+      <header className="flex h-16 shrink-0 items-center gap-1 px-4 text-sm font-medium text-white sm:gap-2 sm:px-6 lg:h-18">
+        <span className="mr-auto"><Logo href={home} /></span>
+        {bar}
+      </header>
+      {children}
+    </div>
+  );
+}
+
+/** For links in the black bar. */
+export const BAR_LINK = "rounded-md px-2 py-2 whitespace-nowrap hover:bg-white/10 sm:px-3";
+
 /** The white page inside the black frame. The sections stand on the frame, or on a phone at the top of the page. */
 export function Frame({ nav, children }: { nav?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -12,3 +30,18 @@ export function Frame({ nav, children }: { nav?: React.ReactNode; children: Reac
 
 /** "contents" lets the phone menu stay visible along the whole page, not only beside the name. */
 export const FRAME_NAV = "contents lg:sticky lg:top-3 lg:flex lg:max-h-[calc(100dvh-1.5rem)] lg:flex-col lg:self-start lg:overflow-y-auto lg:pr-1 lg:text-white";
+
+/** A page with one short message, used when nothing else can be shown. */
+export function MessagePage({ title, text, children }: { title: string; text: string; children: React.ReactNode }) {
+  return (
+    <Shell home="/">
+      <Frame>
+        <div className="mx-auto max-w-md py-16">
+          <h1 className="text-2xl font-semibold">{title}</h1>
+          <p className="mt-2 mb-6 text-muted-foreground">{text}</p>
+          {children}
+        </div>
+      </Frame>
+    </Shell>
+  );
+}

@@ -23,7 +23,7 @@ export function Hero() {
   }
 
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-4rem)] lg:min-h-[calc(100svh-5rem)] flex-col overflow-hidden bg-[#071413] text-white">
+    <section className="relative isolate flex min-h-[calc(100svh-4rem)] lg:min-h-[calc(100svh-5.25rem)] flex-col overflow-hidden bg-frame text-white">
       <div className="absolute inset-0 -z-10">
         {opened.map((index) => (
           <Photograph
@@ -39,7 +39,7 @@ export function Hero() {
           />
         ))}
         {/* Darkens the photograph only where the text stands. */}
-        <div className="absolute inset-0 bg-linear-to-t from-[#071413] from-45% via-[#071413]/70 via-60% to-transparent to-80% md:bg-linear-to-r md:from-[#071413]/90 md:from-10% md:via-[#071413]/60 md:via-45% md:to-75%" />
+        <div className="absolute inset-0 bg-linear-to-t from-frame from-45% via-frame/70 via-60% to-transparent to-80% md:bg-linear-to-r md:from-frame/90 md:from-10% md:via-frame/60 md:via-45% md:to-75%" />
       </div>
 
       <div className="mx-auto flex w-full max-w-[90rem] flex-1 flex-col px-4 pt-[34svh] pb-6 sm:px-6 lg:px-16 lg:pb-10 xl:px-20 md:pt-12">
@@ -49,7 +49,7 @@ export function Hero() {
           <Composer example={scene.idea} />
         </div>
         <div className="mt-6 flex items-center justify-between gap-4 md:justify-end">
-          <p aria-live="polite" className="rounded-full bg-[#071413]/80 py-1.5 text-sm font-medium md:px-4">
+          <p aria-live="polite" className="rounded-full bg-frame/80 py-1.5 text-sm font-medium md:px-4">
             <span className="sr-only">Photograph {visible + 1} of {SCENES.length}: </span>
             {scene.title}
           </p>
@@ -91,7 +91,7 @@ function Arrow({ label, path, onClick }: { label: string; path: string; onClick:
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="grid size-11 cursor-pointer place-items-center rounded-full border border-white/70 bg-[#071413]/50 hover:bg-white hover:text-primary focus-visible:outline-white"
+      className="grid size-11 cursor-pointer place-items-center rounded-full border border-white/70 bg-frame/50 hover:bg-white hover:text-primary focus-visible:outline-white"
     >
       <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round">
         <path d={path} />
@@ -158,7 +158,7 @@ function Composer({ example }: { example: string }) {
           type="submit"
           disabled={!ready}
           aria-label="Continue with this idea"
-          className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground hover:bg-primary/85"
+          className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-xl bg-button text-button-foreground hover:bg-button/90"
         >
           <svg viewBox="0 0 16 16" aria-hidden="true" className="size-5 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" />

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addLaundry, chooseInMenu, expectNoSidewaysScroll, logIn, openSection, signUp, visitor } from "./helpers";
+import { addLaundry, chooseInMenu, expectNoSidewaysScroll, logIn, openSection, signUp, unfold, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
@@ -87,6 +87,7 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   // The dashboard shows the same results as the Finances page.
   await expect(page.getByRole("heading", { name: /^At 100 sales per month, the estimated profit is USD/ })).toBeVisible();
   await expect(page.getByText("Break-even: 23 sales")).toBeVisible();
+  await unfold(page, "Cash balance in the first year");
   const chart = page.getByRole("slider", { name: "Month" });
   await chart.press("ArrowLeft");
   await expect(page.getByText("Cash balance after 11 months")).toBeVisible();

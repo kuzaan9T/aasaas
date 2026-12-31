@@ -41,7 +41,7 @@ test("a new user answers the welcome questions, and finds the answers in the acc
 });
 
 const background = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-const PUBLIC = "rgb(250, 246, 237)";
+const PUBLIC = "rgb(255, 255, 255)";
 const LIGHT = "rgb(255, 255, 255)";
 const DARK = "rgb(27, 28, 27)";
 

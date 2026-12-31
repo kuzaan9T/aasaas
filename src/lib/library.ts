@@ -161,7 +161,7 @@ export function toHtml(document: LibraryDocument) {
   const parts = filledParts(document).map((p) => `<h2>${escape(p.heading)}</h2>\n${p.lines.map((l) => `<p>${escape(l).replaceAll("\n", "<br>")}</p>`).join("\n")}`);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(document.title)}</title>
-<style>body{max-width:44rem;margin:2rem auto;padding:0 1rem;font:1rem/1.6 system-ui,sans-serif;color:#1a2423}h1{color:#004d4d;line-height:1.2}h2{margin-top:2rem;font-size:1.15rem;break-after:avoid}.about{color:#565f5b}</style></head>
+<style>body{max-width:44rem;margin:2rem auto;padding:0 1rem;font:1rem/1.6 system-ui,sans-serif;color:#151515}h1{color:#b8401a;line-height:1.2}h2{margin-top:2rem;font-size:1.15rem;break-after:avoid}.about{color:#686868}</style></head>
 <body><h1>${escape(document.title)}</h1><p class="about">${escape(document.about.join(". "))}.</p>
 ${parts.join("\n")}
 <p class="about">Prepared with Aasaas. AI-generated advice can contain mistakes. Check important information.</p></body></html>`;
