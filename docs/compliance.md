@@ -13,7 +13,7 @@
 | 5 | UX/UI | Done | Same pages for desktop and phone. No page is wider than a phone screen. The final click-through passed on both sizes | `src/components/`, `src/app/globals.css` |
 | 6 | Errors and validation | Done | One Zod schema checks the form and the server. Clear messages, automatic retries and a "Try again" button | `readBody` in `src/lib/api.ts`, `failStep` and `retryRun` in `src/engine/engine.ts` |
 | 7 | Security | Done | Every business is loaded by id **and** owner. Origin check, login limits, hidden keys, upload checks | `requireWorkspace` in `src/lib/workspaces.ts`, `apiRoute` in `src/lib/api.ts`, `src/lib/auth.ts` |
-| 8 | Testing | Done | 97 unit and database tests, 10 browser tests, run on every push | `tests/`, `.github/workflows/ci.yml` |
+| 8 | Testing | Done | 111 unit and database tests, 12 browser tests, run on every push | `tests/`, `.github/workflows/ci.yml` |
 | 9 | Deployment | Done | Live at https://aasaas.org. Each push that passes its tests is released, and a faulty release is replaced by the previous version | `deploy/aasaas-deploy`, `deployment.md` |
 | 10 | Domain and hosting | Done | Paid Contabo server, own domain `aasaas.org`, valid HTTPS certificate | https://aasaas.org |
 | 11 | Mobile applications | Not applicable | This is a web application | |
@@ -37,7 +37,7 @@
 | Rule | How it is met |
 |---|---|
 | No broken buttons, links, forms or pages | Browser tests cover the main journey. On the live site, 31 checks covered the menus, links, forms, loading states and error messages, at desktop and phone sizes |
-| No fake data presented as real | The app shows only what the user entered or the agents produced. Test data exists only in temporary test databases |
+| No fake data presented as real | The app shows only what the user entered or the agents produced. The example on the home page is clearly labelled as written by us. Test data exists only in temporary test databases |
 | No generic design or text | Own name, logo and wording. No stock images, invented reviews or statistics |
 | No unused, duplicated or broken code | Unused files, exports and packages were searched for and removed. Lint and type checks run on every push |
 | No AI feature without a purpose | Each agent writes a part of the plan, checks it or helps decide |

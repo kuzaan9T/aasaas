@@ -1,14 +1,14 @@
 # Results
 
-Everything here was measured on 30 December 2026.
+Everything here was measured on 30 December 2026, except the automated tests, which were counted again on 31 December.
 
 ## Automated tests
 
 | Kind | Tests | What they check |
 |---|---|---|
-| Unit (`tests/unit`) | 31 | Finance calculations, money, source checks, refused placeholder figures, settings |
+| Unit (`tests/unit`) | 45 | Finance calculations, net cash flow and cash balance, the debate view, money, source checks, refused placeholder figures, settings |
 | Database (`tests/integration`) | 66 | Access to every business route, worker crashes and retries, spending limits, approvals, all agent workflows |
-| Browser (`tests/e2e`) | 10 | 5 journeys, each at desktop and phone sizes, on the production build |
+| Browser (`tests/e2e`) | 12 | 6 journeys, each at desktop and phone sizes, on the production build |
 
 They use a temporary real MongoDB and stand-ins for OpenAI, Tavily, Google and Resend, so they cost nothing and give the same answer every time. GitHub runs all of them on every push.
 

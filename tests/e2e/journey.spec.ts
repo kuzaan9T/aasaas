@@ -37,6 +37,11 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   await page.getByRole("button", { name: "Start the debate" }).click();
   await expect(page.getByRole("heading", { name: "You decide" })).toBeVisible(working);
   await expect(page.getByText("The advisers disagree about quality control.")).toBeVisible();
+  // Both advisers, their replies and the kind of evidence are readable without opening anything.
+  await expect(page.getByRole("heading", { name: "Operations Planner" })).toHaveCount(2);
+  await expect(page.getByText("Disagrees with the Financial Analyst").first()).toBeVisible();
+  await expect(page.getByText("Kept their position")).toHaveCount(2);
+  await expect(page.getByText("Web source").first()).toBeVisible();
   await expectNoSidewaysScroll(page);
   await page.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByRole("heading", { name: "Your decision: approved" })).toBeVisible();
@@ -84,6 +89,14 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   await expect(page.getByText("Break-even: 23 sales")).toBeVisible();
   const chart = page.getByRole("slider", { name: "Month" });
   await chart.press("ArrowLeft");
-  await expect(page.getByText("After 11 months")).toBeVisible();
+  await expect(page.getByText("Cash balance after 11 months")).toBeVisible();
+  await chart.press("ArrowRight");
+  // Both pages must name the same amounts in the same way.
+  const overviewBalance = await page.locator("dt", { hasText: "Expected" }).locator("xpath=../dd").innerText();
+  await open("Finances");
+  const cells = (name: string) => page.getByRole("row", { name }).getByRole("cell");
+  await expect(cells("Cash balance after 12 months").nth(1)).toHaveText(overviewBalance);
+  const amount = async (name: string) => Number((await cells(name).nth(1).innerText()).replace(/[^\d.-]/g, ""));
+  expect(await amount("Cash balance after 12 months")).toBeCloseTo((await amount("Your starting money")) + (await amount("Net cash flow after 12 months")), 2);
   await expectNoSidewaysScroll(page);
 });
