@@ -15,9 +15,9 @@ export function DecisionForm({ workspaceId, runId }: { workspaceId: string; runI
       data?.id && data.id !== runId ? `/w/${workspaceId}/boardroom/${data.id}` : null,
     );
   return (
-    <section className="space-y-4 rounded-md border-2 border-primary bg-card p-5">
+    <section className="space-y-4 rounded-lg border-2 border-primary bg-card p-5">
       <div>
-        <h3 className="text-lg font-semibold">You decide</h3>
+        <h3 className="text-xl font-semibold">You decide</h3>
         <p className="mt-1">Approving turns the next steps into tasks. Asking for more research starts a new session that first searches the web and uses your note.</p>
       </div>
       <Field id="note" label="Note, follow-up question or new information (optional)">
