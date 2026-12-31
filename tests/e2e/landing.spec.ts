@@ -113,3 +113,30 @@ test("the footer shows the current year and leads to the legal pages", async ({ 
     await expectNoSidewaysScroll(page);
   }
 });
+
+test("the home page leads to every part, and a password can be shown", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("The Aasaas overview with sample data.")).toBeVisible();
+  await expect(page.getByRole("img", { name: /^The overview of a laundry business/ })).toBeVisible();
+  await page.getByText("Can the AI be wrong?").click();
+  await expect(page.getByText(/^Yes\. AI can make mistakes/)).toBeVisible();
+  await page.getByRole("link", { name: "Describe your idea" }).click();
+  await expect(field(page)).toBeInViewport();
+
+  const footer = page.getByRole("contentinfo");
+  for (const [name, heading] of [["How it works", /actionable plan/], ["Specialists", /^Seven specialists/], ["Questions", /^Questions before/]] as const) {
+    await footer.getByRole("link", { name }).click();
+    await expect(page.getByRole("heading", { name: heading })).toBeInViewport();
+  }
+  await page.getByRole("banner").getByRole("link", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/register/);
+
+  const password = page.getByLabel("New password");
+  await password.fill("correct-horse-battery");
+  await expect(password).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(password).toHaveValue("correct-horse-battery");
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Privacy Policy" })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+});

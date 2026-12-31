@@ -9,7 +9,8 @@ export function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);
   return (
     <>
-      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Reset your password</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Reset your password</h1>
+      <p className="mt-2 mb-7 text-muted-foreground">Enter your email address and we will send you a link.</p>
       {sent ? (
         <Notice tone="success">If an account exists for this email address, we have sent a password reset link to it.</Notice>
       ) : (

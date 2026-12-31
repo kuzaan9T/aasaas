@@ -13,7 +13,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await getUser()) redirect("/workspaces");
   return (
     <>
-      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Log in</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Log in</h1>
+      <p className="mt-2 mb-7 text-muted-foreground">Welcome back. Continue building your business.</p>
       {(await searchParams).error && (
         <div className="mb-6">
           <Notice>
@@ -24,11 +25,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       {getGoogleKeys() && <GoogleButton />}
       <LoginForm />
       <p className="mt-6 text-sm">
-        <Link href="/forgot-password" className="text-primary underline">
-          Forgot your password?
-        </Link>
-      </p>
-      <p className="mt-2 text-sm">
         New to Aasaas?{" "}
         <Link href="/register" className="text-primary underline">
           Create an account

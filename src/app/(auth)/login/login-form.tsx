@@ -19,6 +19,7 @@ export function LoginForm() {
     <AuthForm
       fields={["email", "password"]}
       submitLabel="Log in"
+      canReset
       onSubmit={async ({ email, password }) => {
         const { data, error } = await authClient.signIn.email({ email, password, callbackURL: pageAfterLogin() });
         if (error?.code === "EMAIL_NOT_VERIFIED") {

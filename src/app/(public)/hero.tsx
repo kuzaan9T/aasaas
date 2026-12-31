@@ -23,7 +23,7 @@ export function Hero() {
   }
 
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-4rem)] lg:min-h-[calc(100svh-5.25rem)] flex-col overflow-hidden bg-frame text-white">
+    <section id="idea" className="relative isolate flex min-h-[calc(100svh-4rem)] lg:min-h-[calc(100svh-5.25rem)] flex-col overflow-hidden bg-frame text-white">
       <div className="absolute inset-0 -z-10">
         {opened.map((index) => (
           <Photograph

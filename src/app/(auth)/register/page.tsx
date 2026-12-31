@@ -14,7 +14,8 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   if (await getUser()) redirect((await searchParams).idea ? "/workspaces/new" : "/workspaces");
   return (
     <>
-      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Create an account</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Create an account</h1>
+      <p className="mt-2 mb-7 text-muted-foreground">Start with one idea. You can add the details later.</p>
       {getGoogleKeys() && <GoogleButton />}
       {isRegistrationOpen() ? <RegisterForm /> : <Notice>Registration is currently closed. Please try again later.</Notice>}
       <p className="mt-6 text-sm text-muted-foreground">
