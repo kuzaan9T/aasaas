@@ -2,12 +2,10 @@ import { Types } from "mongoose";
 import { AGENTS, AGENT_IDS, type AgentId } from "@/agents/agents";
 import { AgentSettingModel } from "@/models/agent-setting";
 import { StepModel } from "@/models/step";
-import type { AgentSettingInput } from "./chat-schema";
+import { type AgentSettingInput, NO_SETTING } from "./chat-schema";
 import { connectDb } from "./db";
 import { ANSWER_LENGTH, type FounderContext } from "./founder-schema";
 import { listWorkspaces } from "./workspaces";
-
-export const NO_SETTING: AgentSettingInput = { displayName: "", answerLength: "", instructions: "" };
 
 export async function getTeam(userId: string): Promise<Record<AgentId, AgentSettingInput>> {
   await connectDb();

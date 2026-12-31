@@ -51,6 +51,7 @@ export const agentSettingSchema = z.object({
   instructions: z.string().trim().max(500, "Use at most 500 characters"),
 });
 export type AgentSettingInput = z.infer<typeof agentSettingSchema>;
+export const NO_SETTING: AgentSettingInput = { displayName: "", answerLength: "", instructions: "" };
 
 /** A conversation as the browser receives it. */
 export type ChatMessage = {

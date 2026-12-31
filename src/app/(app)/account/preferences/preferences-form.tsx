@@ -9,14 +9,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/components/use-action";
-import { ANSWER_LENGTH, ARRANGEMENT, EXPERIENCE, EXPLANATION, GOALS, type Preferences, RESOURCES, RISK, SKILLS } from "@/lib/founder-schema";
+import { ANSWER_LENGTH, ARRANGEMENT, EXPERIENCE, EXPLANATION, GOALS, NO_PREFERENCES, type Preferences, RESOURCES, RISK, SKILLS } from "@/lib/founder-schema";
 import { CURRENCIES } from "@/lib/workspace-schema";
 
 const URL = "/api/v1/account/preferences";
 
-export function PreferencesForm({ initial, currency }: { initial: Preferences; currency: string }) {
+export function PreferencesForm({ saved: preferences, currency }: { saved: Preferences; currency: string }) {
   const { busy, error, run } = useAction();
   const [saved, setSaved] = useState(false);
+  // The form keeps what the user typed after saving. Only "Clear all" draws it again, empty.
+  const [{ initial, round }, setForm] = useState({ initial: preferences, round: 0 });
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,8 +35,13 @@ export function PreferencesForm({ initial, currency }: { initial: Preferences; c
     );
   }
 
+  async function clear() {
+    setSaved(false);
+    if (await run("DELETE", URL)) setForm({ initial: NO_PREFERENCES, round: round + 1 });
+  }
+
   return (
-    <form onSubmit={save} onChange={() => setSaved(false)} className="space-y-12">
+    <form key={round} onSubmit={save} onChange={() => setSaved(false)} className="space-y-12">
       <label className="flex items-start gap-3 rounded-lg border bg-card p-4">
         <input type="checkbox" name="enabled" defaultChecked={initial.enabled} className="mt-1 size-4 accent-primary" />
         <span>
@@ -79,7 +86,7 @@ export function PreferencesForm({ initial, currency }: { initial: Preferences; c
         {saved && <Notice tone="success">Your preferences have been saved. They will be used for your next plan or Boardroom session.</Notice>}
         <div className="flex flex-wrap gap-3">
           <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save preferences"}</Button>
-          <Button type="button" variant="ghost" disabled={busy} onClick={() => run("DELETE", URL)}>Clear all</Button>
+          <Button type="button" variant="ghost" disabled={busy} onClick={clear}>Clear all</Button>
         </div>
       </div>
     </form>

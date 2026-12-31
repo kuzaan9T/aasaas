@@ -43,7 +43,7 @@ export default async function TeamPage() {
               </dl>
               <div className="mt-4 space-y-2">
                 <StartConversation agent={id} name={nameOf(id, team[id])} businesses={businesses} />
-                <AgentForm key={JSON.stringify(team[id])} agent={id} role={AGENTS[id].name} initial={team[id]} />
+                <AgentForm agent={id} role={AGENTS[id].name} setting={team[id]} />
               </div>
             </li>
           );

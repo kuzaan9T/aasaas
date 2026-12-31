@@ -1,8 +1,15 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import sharp from "sharp";
 import { chooseInMenu, expectNoSidewaysScroll, logIn, openEmailedLink, signUp, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
+
+/** The page refreshes after saving. The message must still be there afterwards. */
+async function staysVisible(message: Locator) {
+  await expect(message).toBeVisible();
+  await message.page().waitForTimeout(1000);
+  await expect(message).toBeVisible({ timeout: 1 });
+}
 
 test("fill in the profile and the preferences, and find them again", async ({ page }) => {
   await signUp(page);
@@ -28,7 +35,7 @@ test("fill in the profile and the preferences, and find them again", async ({ pa
   await expect(page.getByText("Enter a valid amount")).toBeVisible();
   await page.getByLabel("Available capital").fill("500");
   await page.getByRole("button", { name: "Save preferences" }).click();
-  await expect(page.getByText("Your preferences have been saved.")).toBeVisible();
+  await staysVisible(page.getByText("Your preferences have been saved."));
   await expectNoSidewaysScroll(page);
   await page.reload();
   await expect(page.getByRole("radio", { name: "Beginner" })).toBeChecked();
@@ -36,6 +43,16 @@ test("fill in the profile and the preferences, and find them again", async ({ pa
   await expect(page.getByLabel("Other skills, separated by commas")).toHaveValue("Sewing, Henna");
   await page.getByRole("button", { name: "Clear all" }).click();
   await expect(page.getByLabel("Available capital")).toHaveValue("");
+  await expect(page.getByRole("radio", { name: "Beginner" })).not.toBeChecked();
+
+  await page.goto("/account/team");
+  const critic = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Critic" }) });
+  await critic.getByText("Adjust the Critic").click();
+  await critic.getByLabel("Instructions").fill("Be direct.");
+  await critic.getByRole("button", { name: "Save" }).click();
+  await staysVisible(critic.getByText("Saved. The next work of this specialist"));
+  await critic.getByRole("button", { name: "Restore defaults" }).click();
+  await expect(critic.getByLabel("Instructions")).toHaveValue("");
 
   await page.goto("/workspaces/new");
   await page.getByLabel("Business name").fill("Tea stall");

@@ -11,22 +11,28 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/components/use-action";
-import type { AgentSettingInput } from "@/lib/chat-schema";
+import { type AgentSettingInput, NO_SETTING } from "@/lib/chat-schema";
 import { ANSWER_LENGTH } from "@/lib/founder-schema";
 
-export function AgentForm({ agent, role, initial }: { agent: AgentId; role: string; initial: AgentSettingInput }) {
+export function AgentForm({ agent, role, setting }: { agent: AgentId; role: string; setting: AgentSettingInput }) {
   const { busy, error, run } = useAction();
   const [saved, setSaved] = useState(false);
+  // The form keeps what the user typed after saving. Only "Restore defaults" draws it again, empty.
+  const [{ initial, round }, setForm] = useState({ initial: setting, round: 0 });
   const url = `/api/v1/account/team/${agent}`;
-  const changed = Object.values(initial).some(Boolean);
+  const changed = Object.values(setting).some(Boolean);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaved(await run("PUT", url, Object.fromEntries(new FormData(event.currentTarget))));
   }
+  async function restore() {
+    setSaved(false);
+    if (await run("DELETE", url)) setForm({ initial: NO_SETTING, round: round + 1 });
+  }
   return (
     <Disclosure open={changed} summary={changed ? "Your settings" : `Adjust the ${role}`}>
-      <form onSubmit={save} onChange={() => setSaved(false)} className="space-y-5 pt-2">
+      <form key={round} onSubmit={save} onChange={() => setSaved(false)} className="space-y-5 pt-2">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field id={`name-${agent}`} label="Display name" hint="Shown in conversations. Reports and debates keep the professional title.">
             <Input name="displayName" maxLength={40} defaultValue={initial.displayName} placeholder={role} />
@@ -45,7 +51,7 @@ export function AgentForm({ agent, role, initial }: { agent: AgentId; role: stri
         {saved && <Notice tone="success">Saved. The next work of this specialist follows these settings.</Notice>}
         <div className="flex flex-wrap gap-3">
           <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</Button>
-          {changed && <Button type="button" variant="ghost" disabled={busy} onClick={() => run("DELETE", url)}>Restore defaults</Button>}
+          {changed && <Button type="button" variant="ghost" disabled={busy} onClick={restore}>Restore defaults</Button>}
         </div>
       </form>
     </Disclosure>

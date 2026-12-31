@@ -14,7 +14,7 @@ export default async function PreferencesPage() {
       <PageTitle title="Founder preferences">
         Your AI team fits its advice to you. Everything is optional. Information about a business always counts more than these preferences.
       </PageTitle>
-      <PreferencesForm key={JSON.stringify(preferences)} initial={preferences} currency={profile.currency || "USD"} />
+      <PreferencesForm saved={preferences} currency={profile.currency || "USD"} />
     </div>
   );
 }
