@@ -18,14 +18,17 @@ const ANSWERS: Record<string, unknown> = {
   search_plan: { queries: ["laundry service Mogadishu"] },
   boardroom_chair: { advisers: ["operations_planner", "financial_analyst"], reason: "This is about equipment and money." },
   boardroom_position: {
+    options: [{ option: "Buy machines", strength: "Full control.", weakness: "Needs water and power." }],
     recommendation: "Work with existing laundries first.",
     reasoning: "Machines cost more than the founder has.",
     evidence: [{ text: "A laundry already works in the city.", basis: "source", sourceRefs: ["S1"] }],
+    tradeOff: "You control less of the quality.",
+    wouldChangePosition: ["A cheap room with reliable water."],
     risks: ["Partners may be late."],
     missingInformation: ["Partner prices"],
   },
   boardroom_review: {
-    responses: [{ to: "Financial Analyst", stance: "disagree", comment: "Quality matters more than the lowest cost." }],
+    responses: [{ to: "Financial Analyst", weakestPoint: "Nobody asked for a price.", stance: "disagree", comment: "Quality matters more than the lowest cost." }],
     changedMind: false,
     finalRecommendation: "Start with two partners.",
   },
@@ -33,6 +36,7 @@ const ANSWERS: Record<string, unknown> = {
   boardroom_conclusion: {
     recommendation: "Work with two existing laundries for three months.",
     summary: "This tests demand without buying machines.",
+    justification: "Buying first would use money before demand is known.",
     alternatives: [{ option: "Buy machines", advantages: ["More control"], disadvantages: ["Needs more money"] }],
     financialImplications: ["No machines to pay for now."],
     operationalImplications: ["You depend on partners."],

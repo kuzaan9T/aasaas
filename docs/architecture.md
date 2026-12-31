@@ -191,7 +191,7 @@ flowchart LR
   D -->|research more| H
 ```
 
-The number of rounds is fixed, so a debate always ends. "Research more" starts a new session.
+Each adviser judges by a different measure (`VIEWPOINTS` in `src/agents/agents.ts`), compares the options, names the trade-off and says what would change the position. From the plan, an adviser receives only their own report. The number of rounds is fixed, so a debate always ends. "Research more" starts a new session.
 
 ### Business memory
 
@@ -204,7 +204,8 @@ Agents remember nothing themselves. Before each step, `buildContext` in `src/age
 | Rule | Where it is enforced |
 |---|---|
 | Agents cannot read or change the database. They receive text and return an answer in a fixed shape | `src/agents/ai.ts` |
-| A statement counts as sourced only if a search really returned that source. Otherwise it becomes an assumption | `verifyClaims` |
+| Every statement is one of five kinds: web source, provided by the founder, calculated result, recommendation or assumption | `claim` in `src/agents/agents.ts` |
+| A statement counts as sourced only if a search really returned that source, and as calculated only if its numbers come from the calculation. Otherwise it becomes an assumption | `verifyClaims` |
 | AI proposes amounts, code calculates every result | `src/lib/finance.ts` |
 | Only the founder's approval changes the business | `src/lib/approvals.ts` |
 | Money is reserved before each request | `src/lib/budget.ts` |

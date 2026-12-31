@@ -92,7 +92,7 @@ Written to help you explain the code. Each part says what it does, how, why, and
 **Why is this agentic?** The Market Researcher chooses its own searches and may search again after reading the results. The Project Manager decides which questions to ask and who joins a debate. The Critic checks the others, and later agents use what earlier ones found.
 
 **You may be asked**
-- *How do you stop invented facts?* Every statement says what it is based on. If it names a source that no search returned, the code changes it to "assumption". The code cannot prove that a real source supports the sentence, so the page links to it and the founder can check.
+- *How do you stop invented facts?* Every statement says what it is based on. If it names a source that no search returned, the code changes it to "assumption". The same happens when it is called a calculated result but its numbers are not in the calculation. Advice has its own label, because advice cannot be true or false. The code cannot prove that a real source supports the sentence, so the page links to it and the founder can check.
 - *What if OpenAI is down?* The step waits and tries again, at most 3 times. Finished reports are kept, and "Try again" continues from the failed step.
 - *Why two models?* The Critic and the Project Manager need the best judgement. The others use a cheaper model.
 
@@ -119,10 +119,11 @@ Written to help you explain the code. Each part says what it does, how, why, and
 
 **Main files:** `chair`, `position`, `review`, `critique` and `conclusion` in `src/engine/handlers.ts`. The page: `src/lib/debate.ts` turns the saved steps into a debate, `src/components/debate.tsx` shows it
 
-**How:** the Project Manager picks 2 or 3 advisers. In round 1 each answers alone. In round 2 they read and answer each other while the Critic checks everyone. Round 3 is one recommendation that must list what they still disagree about.
+**How:** the Project Manager picks 2 or 3 advisers. In round 1 each answers alone, judged by the measure of their profession (`VIEWPOINTS`): proof of demand, a lasting business, reliable delivery, cash, or winning customers. In round 2 they read and answer each other while the Critic checks everyone. Round 3 is one recommendation that must be justified against the strongest other option and list what they still disagree about.
 
 **You may be asked**
-- *Why alone first?* If they saw each other's answers they would tend to agree.
+- *Why alone first?* If they saw each other's answers they would tend to agree. For the same reason they receive only their own report from the plan, not the Project Manager's summary.
+- *Are they told to disagree?* No. They are told to judge by different measures and to name the weakest point of each position. If the facts favour one option, they may all choose it.
 - *How do I see at once who disagrees?* "Where the advisers stand" lists every reply, disagreements first, and leads to the full text. Each adviser has one colour and one sign, always beside the name (`src/components/adviser-mark.tsx`).
 - *What happens to long answers?* `splitText` shows the first sentences and folds the rest. Long evidence is folded too, but the page still says how many sources and assumptions it contains.
 - *Is the live activity real?* Yes. `buildDebate` only reads the steps the worker saved. The page asks for them again every 2.5 seconds while the agents work.

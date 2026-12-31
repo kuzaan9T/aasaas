@@ -4,7 +4,7 @@ import { Hero } from "./hero";
 
 const STEPS = [
   ["Describe your idea", "Start in your own words. The team asks for any important details that are missing."],
-  ["Review the research", "Receive seven reports. Each finding is labelled as a web source, your own information or an assumption."],
+  ["Review the research", "Receive seven reports. Each statement is labelled as a web source, your own information, a calculated result, a recommendation or an assumption."],
   ["Test your decisions", "Bring a difficult decision to the Boardroom, where advisers debate it and challenge each other."],
   ["Approve and act", "Nothing is added to your plan without your approval. Approved work becomes a list of tasks."],
 ];

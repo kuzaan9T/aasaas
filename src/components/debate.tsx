@@ -146,6 +146,20 @@ function Opening({ adviser: { id, name, opening }, sources }: { adviser: Adviser
           <p className={`mt-4 leading-snug font-semibold text-pretty break-words ${said.recommendation.length > 140 ? "text-lg" : "text-xl"}`}>{said.recommendation}</p>
           <LongText text={said.reasoning} className="mt-3" />
           <div className="mt-5 divide-y border-y">
+            {(said.options?.length ?? 0) > 0 && (
+              <Disclosure summary={`Options and trade-offs (${said.options?.length})`} className="py-1.5">
+                <div className="space-y-4 pt-2 pb-4 leading-relaxed break-words">
+                  {said.options?.map((o, i) => (
+                    <section key={i}>
+                      <h5 className="font-semibold">{o.option}</h5>
+                      <p className="mt-1"><span className="text-muted-foreground">Strength:</span> {o.strength}</p>
+                      <p className="mt-1"><span className="text-muted-foreground">Weakness:</span> {o.weakness}</p>
+                    </section>
+                  ))}
+                  {said.tradeOff && <section><h5 className="font-semibold">Trade-off of this position</h5><p className="mt-1">{said.tradeOff}</p></section>}
+                </div>
+              </Disclosure>
+            )}
             {said.evidence.length > 0 && (
               <Disclosure open={!long} summary={<>Based on {countBasis(said.evidence)}</>} className="py-1.5">
                 <div className="pb-4"><Claims items={said.evidence} sources={sources} /></div>
@@ -157,6 +171,13 @@ function Opening({ adviser: { id, name, opening }, sources }: { adviser: Adviser
                   <TextList title="Risks" items={said.risks} />
                   <TextList title="Missing information" items={said.missingInformation} />
                 </div>
+              </Disclosure>
+            )}
+            {(said.wouldChangePosition?.length ?? 0) > 0 && (
+              <Disclosure summary="What would change this position" className="py-1.5">
+                <ul className="list-disc space-y-1.5 pt-1 pb-4 pl-5 leading-relaxed">
+                  {said.wouldChangePosition?.map((text, i) => <li key={i} className="break-words">{text}</li>)}
+                </ul>
               </Disclosure>
             )}
           </div>
@@ -196,6 +217,7 @@ function Reply({ adviser, advisers }: { adviser: Adviser; advisers: Adviser[] })
                 <p className="mt-1 line-clamp-2 text-sm break-words text-muted-foreground">In response to: “{other.opening.said.recommendation}”</p>
               )}
               <LongText text={response.comment} className="mt-2" />
+              {response.weakestPoint && <p className="mt-2 leading-relaxed break-words"><span className="font-semibold">Weakest point:</span> {response.weakestPoint}</p>}
             </li>
           );
         })}
@@ -237,7 +259,7 @@ function Pending({ turn, working, waiting }: { turn: Turn<unknown>; working: str
 }
 
 /** The team's answer, standing on the same base stone as the logo. */
-export function Recommendation({ conclusion }: { conclusion: Pick<Conclusion, "recommendation" | "summary" | "disagreements" | "evidenceNeeded"> }) {
+export function Recommendation({ conclusion }: { conclusion: Pick<Conclusion, "recommendation" | "summary" | "justification" | "disagreements" | "evidenceNeeded"> }) {
   return (
     <div>
       <div className="rounded-t-lg border-b-8 border-brand bg-primary p-6 text-primary-foreground sm:p-8">
@@ -245,6 +267,12 @@ export function Recommendation({ conclusion }: { conclusion: Pick<Conclusion, "r
         <p className={`mt-2 leading-snug font-semibold text-pretty break-words ${conclusion.recommendation.length > 140 ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl sm:leading-tight"}`}>{conclusion.recommendation}</p>
         <p className="mt-4 max-w-prose leading-relaxed break-words whitespace-pre-line text-white/90">{conclusion.summary}</p>
       </div>
+      {conclusion.justification && (
+        <section className="mt-6 max-w-prose">
+          <h3 className="font-semibold">Why this recommendation</h3>
+          <p className="mt-2 leading-relaxed break-words whitespace-pre-line">{conclusion.justification}</p>
+        </section>
+      )}
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <TextList title="Unresolved disagreements" items={conclusion.disagreements} limit={3} />
         <TextList title="Verify before committing" items={conclusion.evidenceNeeded} limit={3} />

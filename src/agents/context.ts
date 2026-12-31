@@ -10,7 +10,7 @@ import type { RunDoc } from "@/models/run";
 import { SourceModel } from "@/models/source";
 import { StepModel } from "@/models/step";
 import type { WorkspaceDoc } from "@/models/workspace";
-import { AGENTS, type AgentId } from "./agents";
+import { AGENTS, type AgentId, type Figures, numbersIn } from "./agents";
 
 /**
  * Collects what an agent may know about this business. Every query is limited to
@@ -27,10 +27,11 @@ export async function buildContext(workspace: WorkspaceDoc, run: RunDoc) {
     currentFinance(workspaceId, run),
   ]);
   const money = (cents: number) => formatMoney(cents, workspace.currency);
+  const calculated = finance && describeFinance(finance, money);
 
   return {
     knownRefs: new Set(sources.map((s) => s.ref)),
-    finance,
+    figures: finance && calculated && figuresOf(finance, calculated),
     data: {
       today: new Date().toISOString().slice(0, 10),
       business: {
@@ -58,7 +59,7 @@ export async function buildContext(workspace: WorkspaceDoc, run: RunDoc) {
       reports: Object.fromEntries(
         reports.map((r) => [AGENTS[r.agent].name, { summary: r.content.summary, sections: r.content.sections, missing: r.content.missingInformation }]),
       ),
-      calculatedFinances: finance && describeFinance(finance, money),
+      calculatedFinances: calculated,
     },
   };
 }
@@ -79,7 +80,7 @@ async function currentFinance(workspaceId: Types.ObjectId, run: RunDoc): Promise
 }
 
 /** Said to the agents and shown beside each amount in a report. */
-const BASIS_WORDS = { source: "web source", founder: "provided by the founder", assumption: "assumption", actual: "confirmed" } as const;
+const BASIS_WORDS = { source: "web source", founder: "provided by you", assumption: "assumption", actual: "confirmed" } as const;
 
 /** Results as text, so that agents quote them and do not calculate. */
 export function describeFinance(inputs: FinanceInputs, money: (cents: number) => string) {
@@ -99,4 +100,9 @@ export function describeFinance(inputs: FinanceInputs, money: (cents: number) =>
       }),
     ),
   };
+}
+
+export function figuresOf(inputs: FinanceInputs, { oneSaleIs, price, costs, ...results }: ReturnType<typeof describeFinance>): Figures {
+  const given = numbersIn([oneSaleIs, price, costs, Object.values(inputs.monthlyUnits)]);
+  return { inputs: new Set(given), all: new Set([...given, ...numbersIn(results)]) };
 }

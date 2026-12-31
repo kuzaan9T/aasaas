@@ -224,8 +224,18 @@ describe("the Boardroom", () => {
     expect(names.slice(3, 6).sort()).toEqual(["boardroom_critique", "boardroom_review", "boardroom_review"]);
     // Round 1 is independent: nobody sees another position. Round 2 sees them.
     expect(ai.requests[1]?.input).not.toContain("Machines cost more");
+    expect(ai.requests[1]?.instructions).not.toBe(ai.requests[2]?.instructions);
     expect(ai.requests[3]?.input).toContain("Machines cost more");
     expect(ai.searches).toHaveLength(0);
+  });
+
+  it("gives each adviser only their own report from the plan, so they do not repeat its summary", async () => {
+    await approvedPlan();
+    ai.reset();
+    await debate();
+    const input = JSON.parse(ai.requests.find((r) => r.text.format.name === "boardroom_position")?.input ?? "{}");
+    expect(Object.keys(input.reports)).toHaveLength(1);
+    expect(["Operations Planner", "Financial Analyst"]).toContain(Object.keys(input.reports)[0]);
   });
 
   it("turns an approved decision into tasks once", async () => {

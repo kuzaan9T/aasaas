@@ -26,7 +26,7 @@
 | AI solves a specific problem | Done | Without the agents there is no research, plan, criticism or debate | `PLAN_STEPS` in `src/engine/workflows.ts` |
 | The student understands the AI service | Depends on the student | Models, prices, request settings and limits are in two short files | `src/agents/ai.ts`, `src/lib/budget.ts` |
 | Errors and unexpected output are handled | Done | An invalid answer gets one repair, a failed step is tried 3 times, a refusal or missing credit gets its own message | `askAi` and `explainFailure` in `src/agents/ai.ts` |
-| Limitations, hallucinations and privacy | Done | A claim without a source that was really found becomes an "Assumption". The privacy page names every outside service | `verifyClaims` in `src/agents/agents.ts`, `src/app/(public)/privacy/page.tsx` |
+| Limitations, hallucinations and privacy | Done | A claim without a source that was really found becomes an "Unverified assumption", and so does a "Calculated result" whose numbers the application did not calculate. The privacy page names every outside service | `verifyClaims` in `src/agents/agents.ts`, `src/app/(public)/privacy/page.tsx` |
 | AI works with the application's data and main flows | Done | Agents receive the profile, answers, decisions, figures and earlier reports. Approved results become figures, risks and tasks | `buildContext` in `src/agents/context.ts`, `src/lib/approvals.ts` |
 | Limited permissions | Done | Agents receive text and return text. They have no tool that changes or deletes anything | `src/agents/ai.ts` |
 | Logged actions | Done | Every step, request, cost and founder action is saved | `logAction`, `src/models/usage.ts`, the History page |

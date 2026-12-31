@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { type RawReport, checkReport, checkTasks, removeLabels, toFinance, verifyClaims } from "@/agents/agents";
+import { describeFinance, figuresOf } from "@/agents/context";
+import type { FinanceInputs } from "@/lib/finance";
+import { formatMoney } from "@/lib/money";
 
 const known = new Set(["S1"]);
 
@@ -17,6 +20,24 @@ describe("verifyClaims", () => {
       { basis: "assumption", sourceRefs: [] },
       { basis: "founder", sourceRefs: [] },
     ]);
+  });
+  it("lets advice stay advice, with the sources that led to it", () => {
+    const advice = { text: "Visit five laundries.", basis: "recommendation", sourceRefs: ["S1", "S9"] };
+    expect(verifyClaims([advice], known)).toEqual([{ ...advice, sourceRefs: ["S1"] }]);
+  });
+  it("accepts a calculated result only when the application calculated it", () => {
+    const finance: FinanceInputs = {
+      unitName: "order of up to 5 kg", priceCents: 1250, monthlyUnits: { conservative: 25, base: 50, optimistic: 80 },
+      costs: [["fixed", 4500], ["variable", 1170]].map(([type, amountCents]) => ({ label: "Cost", type, amountCents, basis: "assumption", sourceRefs: [] }) as FinanceInputs["costs"][number]),
+    };
+    const figures = figuresOf(finance, describeFinance(finance, (cents) => formatMoney(cents, "USD")));
+    const basisOf = (text: string, given: typeof figures | null = figures) => verifyClaims([{ text, basis: "calculated", sourceRefs: [] }], known, given)[0]?.basis;
+    expect(basisOf("Each order leaves $0.80, so you break even at 57 orders a month.")).toBe("calculated");
+    expect(basisOf("At 80 orders the profit is $19.")).toBe("calculated");
+    expect(basisOf("You break even at 65 orders a month.")).toBe("assumption"); // not the calculated number
+    expect(basisOf("An order of up to 5 kg costs $12.50.")).toBe("assumption"); // an input, not a result
+    expect(basisOf("You will make a good profit.")).toBe("assumption");
+    expect(basisOf("You break even at 57 orders.", null)).toBe("assumption");
   });
 });
 

@@ -10,6 +10,8 @@ const BASIS: Record<Basis, { text: string; ink: string; line: string; icon: stri
   source: { text: "Web source", ink: "text-primary", line: "border-solid border-primary", icon: "M6.5 9.5l3-3M7 4.5l1.2-1.2a3 3 0 0 1 4.3 4.3L11.3 8.8M9 11.5l-1.2 1.2a3 3 0 0 1-4.3-4.3L4.7 7.2" },
   founder: { text: "Provided by you", ink: "text-foreground", line: "border-double border-foreground/60", icon: "M8 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3.5 13.5a4.5 4.5 0 0 1 9 0" },
   actual: { text: "Confirmed amount", ink: "text-foreground", line: "border-double border-foreground/60", icon: "M3 8.5l3.5 3.5L13 4.5" },
+  calculated: { text: "Calculated result", ink: "text-foreground", line: "border-double border-primary", icon: "M4 2.5h8v11H4zM6 5h4M6 8h.1M8 8h.1M10 8h.1M6 11h.1M8 11h.1M10 11h.1" },
+  recommendation: { text: "Recommendation", ink: "text-primary", line: "border-dotted border-primary", icon: "M3 8h9.5M9 4.5L12.5 8 9 11.5" },
   assumption: { text: "Unverified assumption", ink: "text-brand-ink", line: "border-dashed border-brand", icon: "M5.5 6a2.5 2.5 0 1 1 3.6 2.2C8.3 8.6 8 9 8 10M8 12.6v.1" },
 };
 
@@ -30,7 +32,7 @@ export function BasisLabel({ basis, sourceRefs, sources, founderText }: LabelPro
         const source = sources[ref];
         return (
           source && (
-            <a key={ref} href={source.url} target="_blank" rel="noopener noreferrer nofollow" className="py-0.5 break-words text-primary underline">
+            <a key={ref} href={source.url} target="_blank" rel="noopener noreferrer nofollow" className="min-w-0 py-0.5 wrap-anywhere text-primary underline">
               {source.title || ref}
             </a>
           )
@@ -42,8 +44,8 @@ export function BasisLabel({ basis, sourceRefs, sources, founderText }: LabelPro
 
 /** How many statements of each kind there are, readable while the statements themselves are folded. */
 export function countBasis(items: Claim[]) {
-  const words = { source: ["web source", "web sources"], founder: ["fact provided by you", "facts provided by you"], assumption: ["assumption", "assumptions"] } as const;
-  return (["source", "founder", "assumption"] as const)
+  const words = { source: ["web source", "web sources"], founder: ["fact provided by you", "facts provided by you"], calculated: ["calculated result", "calculated results"], recommendation: ["recommendation", "recommendations"], assumption: ["assumption", "assumptions"] } as const;
+  return (["source", "founder", "calculated", "recommendation", "assumption"] as const)
     .map((basis) => [items.filter((c) => c.basis === basis).length, words[basis]] as const)
     .filter(([count]) => count > 0)
     .map(([count, [one, many]]) => `${count} ${count === 1 ? one : many}`)

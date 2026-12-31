@@ -3,7 +3,9 @@ import {
   AGENTS,
   AGENT_IDS,
   ADVISERS,
+  VIEWPOINTS,
   type AgentId,
+  type Figures,
   type Position,
   type RawReport,
   type ReportContent,
@@ -137,7 +139,7 @@ async function report(job: Job, agent: AgentId) {
     agent === "market_researcher"
       ? await searchFor(job, isUpdate ? "Check the newly confirmed information." : "Find competitors, prices and customers for this business.")
       : [];
-  const { data, knownRefs } = await buildContext(job.workspace, job.run);
+  const { data, knownRefs, figures } = await buildContext(job.workspace, job.run);
   const newInformation = job.run.input.knowledgeId ? await KnowledgeModel.findById(job.run.input.knowledgeId).lean() : null;
   // After the first approval the figures belong to the founder, and agents only explain them.
   const proposeFinance = !isUpdate && !(await FinanceModel.exists({ workspaceId: job.workspace._id }));
@@ -152,13 +154,13 @@ async function report(job: Job, agent: AgentId) {
     reportSchema(agent, { proposeFinance }),
     checkReport,
   );
-  return { reportId: await saveReport(job, agent, toContent(raw, knownRefs)) };
+  return { reportId: await saveReport(job, agent, toContent(raw, knownRefs, figures)) };
 }
 
-function toContent({ finance, sections, ...rest }: RawReport, known: Set<string>): ReportContent {
+function toContent({ finance, sections, ...rest }: RawReport, known: Set<string>, figures: Figures | null): ReportContent {
   return {
     ...rest,
-    sections: Object.fromEntries(Object.entries(sections).map(([key, items]) => [key, verifyClaims(items, known)])),
+    sections: Object.fromEntries(Object.entries(sections).map(([key, items]) => [key, verifyClaims(items, known, figures)])),
     ...(finance && { finance: toFinance(finance, known) }),
   };
 }
@@ -192,7 +194,7 @@ async function chair(job: Job) {
   const choice = await ask(
     job,
     "project_manager",
-    `Choose the 2 or 3 advisers whose knowledge matters most for the founder's question. Available: ${ADVISERS.join(", ")}.`,
+    `Choose the 2 or 3 advisers whose knowledge matters most for the founder's question. Prefer advisers who judge it by different measures, so that the real trade-offs are heard. In reason, say what each one adds. Available: ${ADVISERS.join(", ")}.`,
     { question, business: data.business },
     "boardroom_chair",
     chairSchema,
@@ -216,18 +218,23 @@ async function research(job: Job) {
   return { searches: await searchFor(job, `Find evidence for this decision: ${question} ${note ?? ""}`.trim()) };
 }
 
-/** Round 1. Each adviser answers alone, without seeing the others. */
+/**
+ * Round 1. Each adviser answers alone, without seeing the others. From the plan an adviser
+ * receives only their own report. With the finished summary in front of them, all would repeat it.
+ */
 async function position(job: Job, agent: AgentId) {
-  const { data, knownRefs } = await buildContext(job.workspace, job.run);
+  const { data, knownRefs, figures } = await buildContext(job.workspace, job.run);
+  const { name } = AGENTS[agent];
+  const own = data.reports[name];
   const answer = await ask(
     job,
     agent,
-    "Take a clear position on the founder's question from your own field. In reasoning, give the reasons in 2 to 4 sentences.",
-    { question: job.run.input.question, founderNote: job.run.input.note, ...data },
+    `Take your own position on the founder's question. Judge it by this measure: ${VIEWPOINTS[agent]} First compare the options by that measure, then choose the one that serves it best, even if other fields may see it differently. Another adviser speaks for them. The options can be combined or put in order, but say clearly which comes first. In reasoning, give 2 to 4 sentences with the reasons only your field can give. Question the assumptions in the plan and in the question itself. Do not exaggerate to seem different.`,
+    { question: job.run.input.question, founderNote: job.run.input.note, ...data, reports: own && { [name]: own } },
     "boardroom_position",
     positionSchema,
   );
-  return { ...answer, evidence: verifyClaims(answer.evidence, knownRefs) };
+  return { ...answer, evidence: verifyClaims(answer.evidence, knownRefs, figures) };
 }
 
 /** Earlier contributions of this session, by agent name. */
@@ -242,7 +249,7 @@ async function review(job: Job, agent: AgentId) {
   return ask(
     job,
     agent,
-    `Respond to each of the other positions. You are the ${AGENTS[agent].name}; do not respond to yourself. Disagree when you have a reason, and change your mind when the others are right.`,
+    `Respond to each of the other positions. You are the ${AGENTS[agent].name}; do not respond to yourself. Keep judging by your own measure: ${VIEWPOINTS[agent]} First find the weakest point of that position. In comment, say what follows from it and answer their reasons, without repeating the weakest point or what you share. Answer "agree" only when you would change nothing, "partly" when you would change a figure, condition or order, and "disagree" when you would decide differently. Use facts from the input, not opinion alone. Never invent a disagreement. Change your mind when their evidence is better, and only then.`,
     { question: job.run.input.question, positions: await contributions(job, "position"), business: data.business, calculatedFinances: data.calculatedFinances },
     "boardroom_review",
     reviewSchema,
@@ -253,7 +260,7 @@ async function critique(job: Job) {
   return ask(
     job,
     "critic",
-    "Check every position in this debate.",
+    "Check every position in this debate. Look first for an assumption that all advisers share and nobody questioned, and for an option nobody compared.",
     { question: job.run.input.question, positions: await contributions(job, "position"), business: data.business, calculatedFinances: data.calculatedFinances, sources: data.sources },
     "boardroom_critique",
     critiqueSchema,
@@ -266,7 +273,7 @@ async function conclusion(job: Job) {
   return ask(
     job,
     "project_manager",
-    "Conclude the debate for the founder. Do not hide disagreement: list every point the advisers still see differently. Give 2 to 5 next steps.",
+    "Conclude the debate for the founder. In summary, say where the advisers agreed and differed. Decide by the strength of the evidence, not by the number of votes, and justify the decision. Do not hide disagreement: list every point the advisers still see differently. If they all agree, leave the list empty and say in summary what nobody has proved. In evidenceNeeded, name the finding that would change the decision. Give 2 to 5 next steps, in order of urgency.",
     {
       question: job.run.input.question,
       positions: await contributions(job, "position"),

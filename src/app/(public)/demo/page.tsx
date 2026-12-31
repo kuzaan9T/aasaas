@@ -12,6 +12,8 @@ export const metadata: Metadata = { title: "Demo" };
 const EVIDENCE = [
   ["source", "Links to a page found by web search. We recommend reviewing the source directly."],
   ["founder", "Information you entered about your business."],
+  ["calculated", "Calculated by the application from your prices and costs, never by an AI agent."],
+  ["recommendation", "Professional advice from an agent. It is a proposal for you to judge, not a fact."],
   ["assumption", "An AI estimate that has not been verified. Confirm it before committing money."],
 ] as const;
 

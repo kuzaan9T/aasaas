@@ -6,8 +6,8 @@ Everything here was measured on 30 December 2026, except the automated tests, wh
 
 | Kind | Tests | What they check |
 |---|---|---|
-| Unit (`tests/unit`) | 56 | The idea from the home page, long texts, chart axis, finance calculations, net cash flow and cash balance, the debate view, money, source checks, refused placeholder figures, settings |
-| Database (`tests/integration`) | 66 | Access to every business route, worker crashes and retries, spending limits, approvals, all agent workflows |
+| Unit (`tests/unit`) | 58 | The idea from the home page, long texts, chart axis, finance calculations, net cash flow and cash balance, the debate view, money, source checks, refused placeholder figures, settings |
+| Database (`tests/integration`) | 67 | Access to every business route, worker crashes and retries, spending limits, approvals, all agent workflows |
 | Browser (`tests/e2e`) | 20 | 10 journeys, each at desktop and phone sizes, on the production build |
 
 They use a temporary real MongoDB and stand-ins for OpenAI, Tavily, Google and Resend (the Google login test replaces only Google's own two answers, the rest is the real login), so they cost nothing and give the same answer every time. GitHub runs all of them on every push.
@@ -34,6 +34,26 @@ The complete journey was run twice on https://aasaas.org, each time with a new a
 - All nine business pages fit a phone screen and loaded in 1.2 to 1.5 seconds.
 - A final click-through of every page passed 31 of 31 checks on desktop and on a phone: menus, links, forms, loading states, and messages for wrong input, a wrong file and a lost connection.
 - "Continue with Google" opens Google's login page for aasaas.org.
+
+## Quality check of the agents, 31 December 2026
+
+The same laundry pickup and delivery business in Mogadishu with USD 1,000 was planned twice with the real AI, before and after the instructions of the agents were improved. Each time was one plan and one Boardroom session, so small differences can be chance. The Boardroom questions were different.
+
+| | Before | After |
+|---|---|---|
+| Plan by seven agents (after the questions) | 96 s, $0.163 | 98 s, $0.161 |
+| Boardroom with three advisers and web search | 68 s, $0.192 | 72 s, $0.177 |
+| Statements by kind: source, founder, calculated, recommendation, assumption | 18, 12, no such kind, no such kind, 83 | 10, 5, 2, 62, 16 |
+| Pairs of similar statements in different reports (half of the words are the same) | 134 | 23 |
+| Tasks with high priority | 8 of 8 | 3 of 7 |
+| Replies in the debate | 6 agree | 6 partly agree |
+
+- No step failed or was repeated. An independent calculation gave the same figures as the application both times.
+- The agents named real local businesses with links. The quoted prices were compared with the text the search returned, and matched.
+- In the second debate each reply named the weakest point of the other position. The advisers disagreed about when a test may end and what must be proved before expanding. The Critic proposed an option nobody had compared: charge only for delivery and let the laundry charge for washing.
+- **Still weak:** all three advisers again chose the same main option, and nobody changed position. The evidence did favour that option, so this may be right, but a sharper conflict has not been seen with the real AI.
+- **Corrected afterwards, not measured with the real AI again:** an assumed price was labelled as a calculated result (now refused in code, with a test), local payment methods appeared only as an open question, and the list of disagreements was too long to read quickly.
+- Some Somali search terms returned pages that have nothing to do with the question. The agents did not cite them.
 
 ## Deployment tests
 
