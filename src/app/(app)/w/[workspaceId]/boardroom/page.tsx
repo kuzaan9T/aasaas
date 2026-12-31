@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ADVISERS, AGENTS } from "@/agents/agents";
 import { loadWorkspace } from "@/lib/load-workspace";
 import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
@@ -10,8 +11,9 @@ import { QuestionForm } from "./question-form";
 
 export const metadata: Metadata = { title: "Boardroom" };
 
-export default async function BoardroomPage({ params }: { params: Promise<{ workspaceId: string }> }) {
+export default async function BoardroomPage({ params, searchParams }: { params: Promise<{ workspaceId: string }>; searchParams: Promise<{ question?: string }> }) {
   const workspace = await loadWorkspace((await params).workspaceId);
+  const { question = "" } = await searchParams;
   const filter = { workspaceId: workspace._id };
   const sessions = await RunModel.find({ ...filter, kind: "boardroom" }).sort({ createdAt: -1 }).limit(50);
   const decisions = new Map((await DecisionModel.find(filter)).map((d) => [String(d.runId), d.choice]));
@@ -28,7 +30,7 @@ export default async function BoardroomPage({ params }: { params: Promise<{ work
           </Button>
         </section>
       ) : (
-        <QuestionForm workspaceId={workspace.id} />
+        <QuestionForm key={question} workspaceId={workspace.id} initial={question.slice(0, 500)} advisers={ADVISERS.map((id) => [id, AGENTS[id].name])} />
       )}
       {sessions.length > 0 && (
         <section>

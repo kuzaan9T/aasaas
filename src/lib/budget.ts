@@ -42,10 +42,11 @@ async function addWithinLimit(id: string, amount: number, limit: number) {
 
 const periods = (now: Date) => {
   const day = now.toISOString().slice(0, 10);
-  return { day: `ai-day:${day}`, month: `ai-month:${day.slice(0, 7)}` };
+  return { chat: `ai-chat:${day}`, day: `ai-day:${day}`, month: `ai-month:${day.slice(0, 7)}` };
 };
 
-type Spender = { workspaceId: Types.ObjectId; runId: Types.ObjectId };
+/** A conversation can use at most a third of the day's money, so that plans and debates stay possible. */
+export type Spender = { workspaceId: Types.ObjectId; runId: Types.ObjectId; isConversation?: boolean };
 
 /**
  * Reserves the highest possible cost before a paid request, and replaces it by
@@ -53,25 +54,31 @@ type Spender = { workspaceId: Types.ObjectId; runId: Types.ObjectId };
  * stays spent, so a crash can never lead to spending too much.
  */
 export async function withBudget<T>(
-  { workspaceId, runId }: Spender,
+  { workspaceId, runId, isConversation }: Spender,
   service: string,
   maxCostMicros: number,
   request: () => Promise<{ result: T; costMicros: number; inputTokens?: number; outputTokens?: number }>,
 ): Promise<T> {
   const env = getEnv();
-  const { day, month } = periods(new Date());
+  const { chat, day, month } = periods(new Date());
+  const giveBack = (ids: string[], value: number) => CounterModel.updateMany({ _id: { $in: ids } }, { $inc: { value } });
+  if (isConversation && !(await addWithinLimit(chat, maxCostMicros, (env.AI_DAILY_LIMIT_USD * MICROS) / 3))) {
+    throw new AppError(429, "Aasaas has reached its limit for conversations today. Plans and debates are still available. Please try again tomorrow.");
+  }
+  const reserved = isConversation ? [chat] : [];
   if (!(await addWithinLimit(day, maxCostMicros, env.AI_DAILY_LIMIT_USD * MICROS))) {
+    await giveBack(reserved, -maxCostMicros);
     throw new AppError(429, "Aasaas has reached its AI usage limit for today. Please try again tomorrow.");
   }
   if (!(await addWithinLimit(month, maxCostMicros, env.AI_MONTHLY_LIMIT_USD * MICROS))) {
-    await CounterModel.updateOne({ _id: day }, { $inc: { value: -maxCostMicros } });
+    await giveBack([...reserved, day], -maxCostMicros);
     throw new AppError(429, "Aasaas has reached its AI usage limit for this month. Please try again next month.");
   }
   const usage = await UsageModel.create({ workspaceId, runId, service, reservedMicros: maxCostMicros });
 
   // When the request fails we cannot know what was charged, so the reservation stays.
   const { result, costMicros, inputTokens = 0, outputTokens = 0 } = await request();
-  await CounterModel.updateMany({ _id: { $in: [day, month] } }, { $inc: { value: costMicros - maxCostMicros } });
+  await giveBack([...reserved, day, month], costMicros - maxCostMicros);
   await UsageModel.updateOne({ _id: usage._id }, { $set: { costMicros, inputTokens, outputTokens } });
   return result;
 }
@@ -82,5 +89,13 @@ export async function countRunStart(userId: string) {
   const day = new Date().toISOString().slice(0, 10);
   if (!(await addWithinLimit(`runs:${userId}:${day}`, 1, limit))) {
     throw new AppError(429, `You have reached the limit of ${limit} AI requests per day. Please try again tomorrow.`);
+  }
+}
+
+export const MESSAGES_PER_DAY = 40;
+export async function countMessage(userId: string) {
+  const day = new Date().toISOString().slice(0, 10);
+  if (!(await addWithinLimit(`messages:${userId}:${day}`, 1, MESSAGES_PER_DAY))) {
+    throw new AppError(429, `You have reached the limit of ${MESSAGES_PER_DAY} questions per day. Please try again tomorrow.`);
   }
 }

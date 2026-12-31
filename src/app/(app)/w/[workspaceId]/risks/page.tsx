@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AGENTS } from "@/agents/agents";
+import { AskMore } from "@/components/ask-more";
 import { Claims } from "@/components/claims";
 import { Disclosure } from "@/components/disclosure";
 import { Level } from "@/components/level";
@@ -33,6 +34,7 @@ export default async function RisksPage({ params }: { params: Promise<{ workspac
             <h3 className="mt-1.5 text-lg leading-snug font-semibold break-words">{risk.title}</h3>
             <p className="mt-1.5 leading-relaxed break-words text-muted-foreground">{risk.description}</p>
             <p className="mt-3 border-l-4 border-primary pl-4 leading-relaxed break-words"><span className="block text-sm font-semibold text-primary">Recommended action</span>{risk.mitigation}</p>
+            <AskMore workspaceId={workspace.id} about={risk.title} topic={{ kind: "risk", id: risk.id, part: "" }} className="mt-3" />
           </div>
           <RiskStatus url={`/api/v1/workspaces/${workspace.id}/risks/${risk.id}`} title={risk.title} status={risk.status} />
         </li>

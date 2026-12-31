@@ -18,12 +18,14 @@ type Props = {
   label: string;
   title: string;
   description: string;
+  /** A calm button for pages on which deleting is not the main thing. */
+  quiet?: boolean;
   children?: ReactNode;
   /** Returns an error message, or nothing when it worked. */
   onConfirm: () => Promise<string | undefined>;
 };
 
-export function ConfirmDelete({ label, title, description, children, onConfirm }: Props) {
+export function ConfirmDelete({ label, title, description, quiet, children, onConfirm }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -36,7 +38,7 @@ export function ConfirmDelete({ label, title, description, children, onConfirm }
   return (
     <AlertDialog onOpenChange={() => setError(undefined)}>
       <AlertDialogTrigger asChild>
-        <Button variant="destructive">{label}</Button>
+        <Button variant={quiet ? "ghost" : "destructive"} className={quiet ? "text-destructive hover:text-destructive" : ""}>{label}</Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

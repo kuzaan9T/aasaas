@@ -8,6 +8,7 @@ import {
   type AgentId,
   type Figures,
   type Position,
+  type RawFinanceChange,
   type RawReport,
   type ReportContent,
   chairSchema,
@@ -19,6 +20,7 @@ import {
   instructionsFor,
   positionSchema,
   questionsSchema,
+  replySchema,
   reportSchema,
   reviewSchema,
   searchPlanSchema,
@@ -28,10 +30,15 @@ import {
 import { type AskOptions, askAi } from "@/agents/ai";
 import { buildContext } from "@/agents/context";
 import { searchWeb } from "@/agents/search";
+import { memoryText } from "@/lib/chat-schema";
 import { AppError } from "@/lib/errors";
+import { type CostItem, type FinanceChange, applyChange, compareFinance } from "@/lib/finance";
+import { loadTopic } from "@/lib/topics";
+import { ConversationModel, MessageModel } from "@/models/conversation";
 import { DocumentModel } from "@/models/document";
-import { FinanceModel } from "@/models/finance";
+import { FinanceModel, toFinanceInputs } from "@/models/finance";
 import { KnowledgeModel } from "@/models/knowledge";
+import { MemoryModel } from "@/models/memory";
 import { ReportModel } from "@/models/report";
 import { type RunDoc, RunModel } from "@/models/run";
 import { type StepDoc, StepModel } from "@/models/step";
@@ -43,12 +50,15 @@ const MAX_QUESTIONS = 5;
 const MAX_SEARCHES = 6;
 const SEARCH_ROUNDS = 2;
 const MAX_ADVISERS = 3;
+const MAX_REPLY_TOKENS = 4_000;
+/** Earlier messages an agent receives word for word. Older ones are only in the summary. */
+const RECENT_MESSAGES = 6;
 
 type Job = { step: StepDoc; run: RunDoc; workspace: WorkspaceDoc; signal: AbortSignal };
 /** A step key is "name" or "name:agent", for example "report:critic". */
 type Work = (job: Job, agent: AgentId) => Promise<unknown>;
 
-const WORK: Record<string, Work> = { intake, report, chair, research, position, review, critique, conclusion, extract };
+const WORK: Record<string, Work> = { intake, report, chair, research, position, review, critique, conclusion, extract, reply };
 
 export function findHandler(key: string): StepHandler | undefined {
   const [name = "", agent = "project_manager"] = key.split(":");
@@ -73,10 +83,13 @@ function ask<T extends z.ZodType>(
   schema: T,
   check?: AskOptions<T>["check"],
 ) {
+  const personal = { ...job.run.input.founder, ...job.run.input.team?.[agent] };
   // Copying a document must not depend on who reads it.
-  const founder = schemaName === "document_extraction" ? undefined : job.run.input.founder;
+  const founder = schemaName === "document_extraction" || Object.keys(personal).length === 0 ? undefined : personal;
+  const isConversation = job.run.kind === "conversation";
   return askAi({
-    spender: { workspaceId: job.workspace._id, runId: job.run._id },
+    spender: { workspaceId: job.workspace._id, runId: job.run._id, isConversation },
+    ...(isConversation && { maxOutputTokens: MAX_REPLY_TOKENS }),
     tier: AGENTS[agent].tier,
     instructions: instructionsFor(agent, founder ? `${task}\n\n${FOUNDER_RULE}` : task),
     input: founder ? { ...input, founderPreferences: founder } : input,
@@ -192,9 +205,9 @@ async function saveReport({ step, run, workspace }: Job, agent: AgentId, content
 
 /** Chooses who takes part, then adds the rounds. The number of rounds is fixed, so a debate always ends. */
 async function chair(job: Job) {
-  const { question, research: withResearch } = job.run.input;
+  const { question, research: withResearch, advisers: chosen } = job.run.input;
   const { data } = await buildContext(job.workspace, job.run);
-  const choice = await ask(
+  const choice = chosen ? { advisers: chosen, reason: "" } : await ask(
     job,
     "project_manager",
     `Choose the 2 or 3 advisers whose knowledge matters most for the founder's question. Prefer advisers who judge it by different measures, so that the real trade-offs are heard. In reason, say what each one adds. Available: ${ADVISERS.join(", ")}.`,
@@ -289,6 +302,102 @@ async function conclusion(job: Job) {
     conclusionSchema,
     ({ nextSteps }) => checkTasks(nextSteps),
   );
+}
+
+// ---------------------------------------------------------------- Conversations
+
+/** Answers one private question. The agent receives what belongs to the question, not the whole business. */
+async function reply(job: Job, agent: AgentId) {
+  const { workspace, run, step } = job;
+  const workspaceId = workspace._id;
+  const saved = await MessageModel.findOne({ runId: run._id });
+  if (saved) return { messageId: saved.id }; // an earlier attempt saved it before stopping
+  const conversation = await ConversationModel.findOne({ _id: run.input.conversationId, workspaceId });
+  if (!conversation) throw new AppError(404, "This conversation was deleted.");
+
+  const recent = (await MessageModel.find({ conversationId: conversation._id }).sort({ createdAt: -1, _id: -1 }).limit(RECENT_MESSAGES + 1).lean()).reverse();
+  const question = recent.pop();
+  if (question?.role !== "founder") throw new AppError(404, "This question was deleted.");
+  const [{ data, knownRefs, figures }, topic, finance] = await Promise.all([
+    buildContext(workspace, run),
+    conversation.topic && loadTopic(workspaceId, conversation.topic),
+    FinanceModel.findOne({ workspaceId }),
+  ]);
+  const canChangeFinance = agent === "financial_analyst" && finance !== null;
+  const own = data.reports[AGENTS[agent].name];
+  const summary = data.reports[AGENTS.project_manager.name]?.summary;
+  const cited = JSON.stringify([topic?.content, own]);
+
+  const answer = await ask(
+    job,
+    agent,
+    `The founder asks you something in a private conversation. Answer the question itself, in at most 150 words unless founderPreferences asks for detailed answers. When there is a topic, the question is about that text. Use earlierMessages only to understand the question. If another specialist knows this better, answer what you can and say whom to ask. If a fact is missing, say which one and how the founder can find it. You cannot search the web, start work or change anything here. When needed, tell the founder where to do it: new facts and documents in Updates, a hard choice between options in the Boardroom, prices and costs in Finances, work to do in Tasks. In memory, never write anything about other people, contact details, passwords or account numbers.${
+      canChangeFinance
+        ? " When the founder asks what happens if a price, sales or a cost changes, fill in financeChange with only the values that change. The application then calculates the results and shows them below your answer, so do not state new results and say what the change depends on instead. An amount marked confirmed was really paid or quoted: do not change it. Leave financeChange null for every other question."
+        : ""
+    }`,
+    {
+      topic: topic && { name: topic.label, text: topic.content },
+      earlierConversation: conversation.summary,
+      earlierMessages: recent.map((m) => ({ from: m.role === "founder" ? "founder" : "you", text: m.text })),
+      today: data.today,
+      business: data.business,
+      confirmedInformation: data.confirmedInformation.slice(0, 10),
+      founderDecisions: data.founderDecisions.slice(0, 5),
+      calculatedFinances: data.calculatedFinances,
+      planSummary: summary,
+      yourReport: own,
+      sources: data.sources.filter((s) => new RegExp(`"${s.ref}"`).test(cited)),
+      question: question.text,
+    },
+    "conversation_reply",
+    replySchema({ canChangeFinance }),
+    (value) => checkReply(value.answer, value.financeChange, finance),
+  );
+
+  const before = finance && toFinanceInputs(finance);
+  const after = before && answer.financeChange && applyChange(before, toChange(answer.financeChange));
+  const changes = before && after && compareFinance(before, after, String).length > 0;
+  const remember = answer.memory && memoryText.safeParse(answer.memory.text).success ? { scope: answer.memory.scope, text: answer.memory.text.trim() } : null;
+  const userId = workspace.ownerId;
+  const isKnown = remember && (await MemoryModel.exists({ userId, text: remember.text }));
+  // Also proves that the conversation was not deleted while the agent was thinking.
+  const kept = await ConversationModel.updateOne({ _id: conversation._id }, { $set: { summary: answer.summary.slice(0, 1500), updatedAt: new Date() } });
+  if (kept.matchedCount === 0) throw new AppError(404, "This conversation was deleted.");
+  if (remember && !isKnown) {
+    // The step's own id, so that a repeated step does not suggest it twice.
+    await MemoryModel.updateOne(
+      { _id: step._id },
+      { $setOnInsert: { ...remember, userId, workspaceId: remember.scope === "personal" ? null : workspaceId, conversationId: conversation._id, source: agent, status: "suggested" } },
+      { upsert: true },
+    );
+  }
+  const message = await MessageModel.create({
+    workspaceId, conversationId: conversation._id, runId: run._id, role: "agent",
+    text: answer.answer,
+    basedOn: verifyClaims(answer.basedOn.slice(0, 4), knownRefs, figures),
+    proposal: changes ? { reason: question.text, before, after, basedOn: finance.updatedAt, status: "open" } : null,
+    ...(remember && !isKnown && { memoryId: step._id }),
+  });
+  return { messageId: message.id };
+}
+
+const cents = (amount: number) => Math.round(amount * 100);
+const toChange = ({ price, monthlyUnits, costs }: RawFinanceChange): FinanceChange => ({
+  priceCents: price === null ? null : cents(price),
+  monthlyUnits: monthlyUnits && { conservative: Math.round(monthlyUnits.conservative), base: Math.round(monthlyUnits.base), optimistic: Math.round(monthlyUnits.optimistic) },
+  costs: costs.map(({ label, type, amount }) => ({ label, type, amountCents: amount === null ? null : cents(amount) })),
+});
+
+function checkReply(answer: string, change: RawFinanceChange | null | undefined, finance: { costs: CostItem[] } | null) {
+  const problems = answer.trim() ? [] : ["answer must not be empty."];
+  if (!change) return problems;
+  const { price, monthlyUnits, costs } = change;
+  const numbers = [price ?? 0, ...Object.values(monthlyUnits ?? {}), ...costs.map((c) => c.amount ?? 0)];
+  if (numbers.some((n) => !Number.isFinite(n) || n < 0 || n > 1e9)) problems.push("financeChange must not contain negative or impossible numbers.");
+  const confirmed = (finance?.costs ?? []).filter((c) => c.basis === "actual").map((c) => c.label.trim().toLowerCase());
+  if (costs.some((c) => confirmed.includes(c.label.trim().toLowerCase()))) problems.push("financeChange must not change an amount marked confirmed. Explain it in the answer instead.");
+  return problems;
 }
 
 // ---------------------------------------------------------------- Documents

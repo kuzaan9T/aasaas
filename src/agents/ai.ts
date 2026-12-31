@@ -1,8 +1,7 @@
 import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
-import type { Types } from "mongoose";
 import type { z } from "zod";
-import { tokenCostMicros, withBudget } from "@/lib/budget";
+import { type Spender, tokenCostMicros, withBudget } from "@/lib/budget";
 import { getEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors";
 import { removeLabels } from "./agents";
@@ -10,7 +9,7 @@ import { removeLabels } from "./agents";
 const MAX_OUTPUT_TOKENS = 12_000;
 
 export type AskOptions<T extends z.ZodType> = {
-  spender: { workspaceId: Types.ObjectId; runId: Types.ObjectId };
+  spender: Spender;
   tier: "standard" | "strong";
   instructions: string;
   /** Business data, search results and earlier work. Sent as data, separate from the instructions. */
@@ -20,6 +19,7 @@ export type AskOptions<T extends z.ZodType> = {
   /** Extra rules a schema cannot express. Returns the problems found. */
   check?: (value: z.output<T>) => string[];
   signal: AbortSignal;
+  maxOutputTokens?: number;
 };
 
 /** Asks the model for an answer in a fixed shape. An invalid answer gets one chance to be repaired. */
@@ -40,6 +40,7 @@ type Answer<T> = { ok: true; value: T } | { ok: false; text: string; problems: s
 
 async function requestOnce<T extends z.ZodType>(options: AskOptions<T>, input: string): Promise<Answer<z.output<T>>> {
   const env = getEnv();
+  const maxOutputTokens = options.maxOutputTokens ?? MAX_OUTPUT_TOKENS;
   if (!env.OPENAI_API_KEY) throw new AppError(503, "The AI service is currently unavailable. Please try again later.");
   const model = options.tier === "strong" ? env.OPENAI_MODEL_STRONG : env.OPENAI_MODEL_STANDARD;
   const format = zodTextFormat(options.schema, options.schemaName);
@@ -49,7 +50,7 @@ async function requestOnce<T extends z.ZodType>(options: AskOptions<T>, input: s
   const response = await withBudget(
     options.spender,
     model,
-    tokenCostMicros(model, maxInputTokens, MAX_OUTPUT_TOKENS),
+    tokenCostMicros(model, maxInputTokens, maxOutputTokens),
     async () => {
       // No automatic retries here: every request must pass the budget check first.
       const client = new OpenAI({ apiKey: env.OPENAI_API_KEY, maxRetries: 0, timeout: 170_000 });
@@ -60,14 +61,14 @@ async function requestOnce<T extends z.ZodType>(options: AskOptions<T>, input: s
             instructions: options.instructions,
             input,
             text: { format },
-            max_output_tokens: MAX_OUTPUT_TOKENS,
+            max_output_tokens: maxOutputTokens,
             store: false, // do not keep the founder's data at OpenAI for later viewing
           },
           { signal: options.signal },
         )
         .catch(explainFailure);
       const inputTokens = result.usage?.input_tokens ?? maxInputTokens;
-      const outputTokens = result.usage?.output_tokens ?? MAX_OUTPUT_TOKENS;
+      const outputTokens = result.usage?.output_tokens ?? maxOutputTokens;
       return { result, inputTokens, outputTokens, costMicros: tokenCostMicros(model, inputTokens, outputTokens) };
     },
   );

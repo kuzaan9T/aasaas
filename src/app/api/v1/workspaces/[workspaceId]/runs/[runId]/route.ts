@@ -2,7 +2,7 @@ import { z } from "zod";
 import { cancelRun, completeFounderStep, retryRun } from "@/engine/engine";
 import { readBody, requireId, workspaceRoute } from "@/lib/api";
 import { approveReports, decide, rejectReports } from "@/lib/approvals";
-import { countRunStart } from "@/lib/budget";
+import { countMessage, countRunStart } from "@/lib/budget";
 import { AppError } from "@/lib/errors";
 import { logAction } from "@/lib/workspaces";
 import { RunModel } from "@/models/run";
@@ -37,7 +37,7 @@ export const POST = workspaceRoute<{ workspaceId: string; runId: string }>(async
       break;
     }
     case "retry":
-      await countRunStart(user.id);
+      await (run.kind === "conversation" ? countMessage(user.id) : countRunStart(user.id));
       await retryRun(run);
       break;
     case "cancel":

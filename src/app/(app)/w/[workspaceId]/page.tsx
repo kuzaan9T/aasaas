@@ -15,7 +15,7 @@ import { recentActions } from "@/lib/workspaces";
 import { FinanceModel, toFinanceInputs } from "@/models/finance";
 import { ReportModel } from "@/models/report";
 import { RiskModel } from "@/models/risk";
-import { OPEN_STATUSES, RUN_KINDS, RUN_STATUSES, RunModel } from "@/models/run";
+import { OPEN_STATUSES, RUN_KINDS, RUN_STATUSES, RunModel, WORK_KINDS } from "@/models/run";
 import { TaskModel } from "@/models/task";
 
 export const metadata: Metadata = { title: "Overview" };
@@ -28,7 +28,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
   const base = `/w/${workspace.id}`;
   const [actions, runs, summary, savedFinance, tasks, risks] = await Promise.all([
     recentActions(workspace._id, 6),
-    RunModel.find({ ...filter, status: { $in: [...OPEN_STATUSES, "failed"] } }).sort({ createdAt: -1 }).limit(20),
+    RunModel.find({ ...filter, kind: { $in: WORK_KINDS }, status: { $in: [...OPEN_STATUSES, "failed"] } }).sort({ createdAt: -1 }).limit(20),
     ReportModel.findOne({ ...filter, agent: "project_manager", status: "approved" }),
     FinanceModel.findOne(filter),
     TaskModel.find(filter).sort({ _id: 1 }),

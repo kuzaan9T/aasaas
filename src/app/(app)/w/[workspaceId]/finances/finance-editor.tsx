@@ -25,6 +25,13 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
   const [saved, setSaved] = useState(false);
   const [changed, setChanged] = useState(false);
   const { busy, error, run } = useAction();
+  // Figures approved in a conversation or an update appear here at once, unless the founder is editing.
+  const version = JSON.stringify(initial);
+  const [shown, setShown] = useState(version);
+  if (version !== shown) {
+    setShown(version);
+    if (!changed) setForm(initial);
+  }
   const update = (change: Partial<FinanceForm>) => {
     setSaved(false);
     setChanged(true);

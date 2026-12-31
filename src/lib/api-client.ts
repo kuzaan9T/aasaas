@@ -2,7 +2,7 @@ type ApiFailure = { error: string; fields?: Record<string, string[]> };
 export type ApiResult<T> = { ok: true; data: T } | ({ ok: false } & ApiFailure);
 
 /** Calls our own API from the browser and always returns a result that can be shown. */
-export async function callApi<T>(method: "POST" | "PUT" | "DELETE", url: string, body?: unknown): Promise<ApiResult<T>> {
+export async function callApi<T>(method: "GET" | "POST" | "PUT" | "DELETE", url: string, body?: unknown): Promise<ApiResult<T>> {
   try {
     const response = await fetch(url, {
       method,

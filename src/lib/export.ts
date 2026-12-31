@@ -1,9 +1,11 @@
 import type { Model, Types } from "mongoose";
 import { AuditLogModel } from "@/models/audit-log";
+import { ConversationModel, MessageModel } from "@/models/conversation";
 import { DecisionModel } from "@/models/decision";
 import { DocumentModel } from "@/models/document";
 import { FinanceModel } from "@/models/finance";
 import { KnowledgeModel } from "@/models/knowledge";
+import { MemoryModel } from "@/models/memory";
 import { ReportModel } from "@/models/report";
 import { RiskModel } from "@/models/risk";
 import { SourceModel } from "@/models/source";
@@ -15,6 +17,7 @@ import type { WorkspaceDoc } from "@/models/workspace";
 const EXPORTED = {
   reports: ReportModel, finances: FinanceModel, tasks: TaskModel, risks: RiskModel, decisions: DecisionModel,
   confirmedInformation: KnowledgeModel, documents: DocumentModel, sources: SourceModel, history: AuditLogModel,
+  conversations: ConversationModel, messages: MessageModel, memories: MemoryModel,
 } as unknown as Record<string, Model<{ workspaceId: Types.ObjectId }>>;
 
 export async function exportWorkspace(workspace: WorkspaceDoc) {

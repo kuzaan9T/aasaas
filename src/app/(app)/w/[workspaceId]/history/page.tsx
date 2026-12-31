@@ -6,7 +6,7 @@ import { loadWorkspace } from "@/lib/load-workspace";
 import { formatDate } from "@/lib/format-date";
 import { recentActions } from "@/lib/workspaces";
 import { CHOICES, DecisionModel } from "@/models/decision";
-import { RUN_KINDS, RunModel } from "@/models/run";
+import { RUN_KINDS, RunModel, WORK_KINDS } from "@/models/run";
 import { UsageModel } from "@/models/usage";
 
 export const metadata: Metadata = { title: "History" };
@@ -16,7 +16,7 @@ export default async function HistoryPage({ params }: { params: Promise<{ worksp
   const filter = { workspaceId: workspace._id };
   const [decisions, runs, actions, usage] = await Promise.all([
     DecisionModel.find(filter).sort({ createdAt: -1 }).limit(50),
-    RunModel.find(filter).sort({ createdAt: -1 }).limit(20),
+    RunModel.find({ ...filter, kind: { $in: WORK_KINDS } }).sort({ createdAt: -1 }).limit(20),
     recentActions(workspace._id, 50),
     UsageModel.aggregate<{ _id: string; requests: number; micros: number; unknown: number }>([
       { $match: filter },

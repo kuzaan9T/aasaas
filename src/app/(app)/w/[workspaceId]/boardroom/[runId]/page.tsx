@@ -3,6 +3,7 @@ import { isValidObjectId } from "mongoose";
 import { notFound } from "next/navigation";
 import { AGENTS } from "@/agents/agents";
 import { ActionButton } from "@/components/action-button";
+import { AskMore } from "@/components/ask-more";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { TextList } from "@/components/claims";
 import { DebateRounds, DebateStages, Recommendation } from "@/components/debate";
@@ -48,6 +49,7 @@ export default async function SessionPage({ params }: { params: Promise<{ worksp
         <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="space-y-6">
             <Recommendation conclusion={conclusion} />
+            <AskMore workspaceId={workspace.id} about="this recommendation" topic={{ kind: "statement", id: run.id, part: "conclusion" }} />
             <TextList title={decision ? "Proposed next steps" : "Proposed next steps (added to your tasks if you approve)"} items={conclusion.nextSteps.map((s) => `${s.title}. ${s.description}`)} limit={4} />
           </div>
           <div className="xl:sticky xl:top-8 xl:self-start">
@@ -67,14 +69,14 @@ export default async function SessionPage({ params }: { params: Promise<{ worksp
         <section>
           <div className="mb-10 max-w-3xl">
             <h2 className="text-2xl font-semibold">The debate</h2>
-            {debate.chair.said && <p className="mt-2 leading-relaxed break-words">The Project Manager selected {list(debate.advisers.map((a) => `the ${a.name}`))}. {debate.chair.said.reason}</p>}
+            {debate.chair.said && <p className="mt-2 leading-relaxed break-words">{run.input.advisers ? "You" : "The Project Manager"} selected {list(debate.advisers.map((a) => `the ${a.name}`))}. {debate.chair.said.reason}</p>}
             {debate.searches?.said && debate.searches.said.searches.length > 0 && (
               <div className="mt-4">
                 <TextList title={`The ${AGENTS.market_researcher.name} searched the web before the debate`} items={debate.searches.said.searches.map((s) => `“${s.query}”, ${s.found} ${s.found === 1 ? "result" : "results"}`)} />
               </div>
             )}
           </div>
-          <DebateRounds debate={debate} sources={sources} />
+          <DebateRounds debate={debate} sources={sources} ask={{ workspaceId: workspace.id, runId: run.id }} />
         </section>
       )}
 

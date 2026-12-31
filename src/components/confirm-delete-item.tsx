@@ -9,6 +9,7 @@ export function ConfirmDeleteItem({ url, title, description }: { url: string; ti
   const router = useRouter();
   return (
     <ConfirmDelete
+      quiet
       label="Delete"
       title={title}
       description={description}

@@ -1,0 +1,69 @@
+"use client";
+
+import Link from "next/link";
+import { type FormEvent, useState } from "react";
+import type { AgentId } from "@/agents/agents";
+import { Disclosure } from "@/components/disclosure";
+import { Field } from "@/components/field";
+import { Notice } from "@/components/notice";
+import { Select } from "@/components/select";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useAction } from "@/components/use-action";
+import type { AgentSettingInput } from "@/lib/chat-schema";
+import { ANSWER_LENGTH } from "@/lib/founder-schema";
+
+export function AgentForm({ agent, role, initial }: { agent: AgentId; role: string; initial: AgentSettingInput }) {
+  const { busy, error, run } = useAction();
+  const [saved, setSaved] = useState(false);
+  const url = `/api/v1/account/team/${agent}`;
+  const changed = Object.values(initial).some(Boolean);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaved(await run("PUT", url, Object.fromEntries(new FormData(event.currentTarget))));
+  }
+  return (
+    <Disclosure open={changed} summary={changed ? "Your settings" : `Adjust the ${role}`}>
+      <form onSubmit={save} onChange={() => setSaved(false)} className="space-y-5 pt-2">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field id={`name-${agent}`} label="Display name" hint="Shown in conversations. Reports and debates keep the professional title.">
+            <Input name="displayName" maxLength={40} defaultValue={initial.displayName} placeholder={role} />
+          </Field>
+          <Field id={`length-${agent}`} label="Answers">
+            <Select name="answerLength" defaultValue={initial.answerLength}>
+              <option value="">As in my preferences</option>
+              {Object.entries(ANSWER_LENGTH).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </Select>
+          </Field>
+        </div>
+        <Field id={`instructions-${agent}`} label="Instructions" hint="For example: compare every price per kilogram. Rules about evidence and calculations cannot be changed.">
+          <Textarea name="instructions" rows={3} maxLength={500} defaultValue={initial.instructions} />
+        </Field>
+        {error && <Notice>{error}</Notice>}
+        {saved && <Notice tone="success">Saved. The next work of this specialist follows these settings.</Notice>}
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</Button>
+          {changed && <Button type="button" variant="ghost" disabled={busy} onClick={() => run("DELETE", url)}>Restore defaults</Button>}
+        </div>
+      </form>
+    </Disclosure>
+  );
+}
+
+/** A conversation is always about one business. */
+export function StartConversation({ agent, name, businesses }: { agent: AgentId; name: string; businesses: { id: string; name: string }[] }) {
+  const [business, setBusiness] = useState(businesses[0]?.id);
+  if (!business) return <p className="text-sm text-muted-foreground">Add a business to start a conversation.</p>;
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button asChild variant="outline"><Link href={`/w/${business}/conversations/new?agent=${agent}`} aria-label={`Start a conversation with ${name}`}>Start a conversation</Link></Button>
+      {businesses.length > 1 && (
+        <Select aria-label={`Business for the conversation with ${name}`} className="w-auto max-w-full" value={business} onChange={(event) => setBusiness(event.target.value)}>
+          {businesses.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+        </Select>
+      )}
+    </div>
+  );
+}

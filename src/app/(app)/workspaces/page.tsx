@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { requireUserPage } from "@/lib/session";
 import { STAGES } from "@/lib/workspace-schema";
 import { listWorkspaces } from "@/lib/workspaces";
-import { OPEN_STATUSES, RUN_KINDS, RUN_STATUSES, RunModel } from "@/models/run";
+import { OPEN_STATUSES, RUN_KINDS, RUN_STATUSES, RunModel, WORK_KINDS } from "@/models/run";
 import { TaskModel } from "@/models/task";
 
 export const metadata: Metadata = { title: "Your businesses" };
@@ -15,7 +15,7 @@ export default async function WorkspacesPage() {
   const workspaces = await listWorkspaces(user.id);
   const mine = { workspaceId: { $in: workspaces.map((w) => w._id) } };
   const [runs, tasks] = await Promise.all([
-    RunModel.find({ ...mine, status: { $in: OPEN_STATUSES } }).select("workspaceId kind status").lean(),
+    RunModel.find({ ...mine, kind: { $in: WORK_KINDS }, status: { $in: OPEN_STATUSES } }).select("workspaceId kind status").lean(),
     TaskModel.find(mine).select("workspaceId status").lean(),
   ]);
   return (

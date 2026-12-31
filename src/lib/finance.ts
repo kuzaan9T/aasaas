@@ -105,4 +105,40 @@ export function applyConfirmedCosts(inputs: FinanceInputs, confirmed: CostItem[]
   const kept = inputs.costs.filter((old) => !confirmed.some((item) => same(old, item)));
   return { ...inputs, costs: [...kept, ...confirmed] };
 }
+
+/** Only the values that a "what if" question changes. A cost without an amount is removed. */
+export type FinanceChange = {
+  priceCents: number | null;
+  monthlyUnits: Record<Scenario, number> | null;
+  costs: { label: string; type: CostType; amountCents: number | null }[];
+};
+
+/** The figures after a change. The change comes from an agent, so new amounts are assumptions. */
+export function applyChange(inputs: FinanceInputs, change: FinanceChange): FinanceInputs {
+  const isSame = (a: { type: CostType; label: string }, b: { type: CostType; label: string }) => a.type === b.type && normal(a.label) === normal(b.label);
+  const kept = inputs.costs.filter((old) => !change.costs.some((c) => isSame(old, c)));
+  const added = change.costs.flatMap(({ label, type, amountCents }) => (amountCents === null ? [] : [{ label, type, amountCents, basis: "assumption" as const, sourceRefs: [] }]));
+  return { ...inputs, priceCents: change.priceCents ?? inputs.priceCents, monthlyUnits: change.monthlyUnits ?? inputs.monthlyUnits, costs: [...kept, ...added] };
+}
+
+/** Before and after, calculated by the same functions as the Finances page. Only lines that differ. */
+export function compareFinance(before: FinanceInputs, after: FinanceInputs, money: (cents: number) => string) {
+  const lines = (inputs: FinanceInputs) => {
+    const result = calculateFinance(inputs);
+    return new Map<string, string>([
+      ["Price per sale", money(inputs.priceCents)],
+      ...SCENARIOS.map((s) => [`Sales per month (${SCENARIO_NAMES[s].toLowerCase()})`, String(inputs.monthlyUnits[s])] as const),
+      ...inputs.costs.map((c) => [`${c.label} (${COST_TYPES[c.type].toLowerCase()})`, money(c.amountCents)] as const),
+      ["Break-even", result.breakEvenUnits === null ? "Not reached" : `${result.breakEvenUnits} sales per month`],
+      ...SCENARIOS.map((s) => [`Monthly profit (${SCENARIO_NAMES[s].toLowerCase()})`, money(result.scenarios[s].profitCents)] as const),
+      ["Funding required (conservative)", money(result.scenarios.conservative.cashNeededCents)],
+    ]);
+  };
+  const [old, now] = [lines(before), lines(after)];
+  // Inputs first and results last, also when a cost was added.
+  const labels = [...new Set([...[...old.keys()].slice(0, 4 + before.costs.length), ...now.keys()])];
+  return labels
+    .map((label) => ({ label, before: old.get(label) ?? "None", after: now.get(label) ?? "Removed" }))
+    .filter((row) => row.before !== row.after);
+}
 const normal = (label: string) => label.trim().toLowerCase();

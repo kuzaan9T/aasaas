@@ -20,13 +20,19 @@ export const RUN_KINDS = {
   boardroom: "Boardroom session",
   update: "Plan update",
   document: "Document review",
+  conversation: "Conversation",
 } as const;
 export type RunKind = keyof typeof RUN_KINDS;
+/** Jobs with a page of their own. Conversations show their own progress. */
+export const WORK_KINDS: RunKind[] = ["plan", "boardroom", "update", "document"];
 
 /** What a run works on. Which fields are used depends on its kind. */
 export type RunInput = {
   /** The founder's preferences when the job started. */
   founder?: FounderContext;
+  /** What the founder asked of one agent, at the same moment. */
+  team?: Partial<Record<AgentId, FounderContext>>;
+  conversationId?: string;
   question?: string;
   /** Boardroom: search the web before the debate. */
   research?: boolean;
@@ -34,7 +40,10 @@ export type RunInput = {
   note?: string;
   knowledgeId?: string;
   documentId?: string;
+  /** Update: the agents that work again. */
   agents?: AgentId[];
+  /** Boardroom: the advisers the founder chose. Otherwise the Project Manager chooses. */
+  advisers?: AgentId[];
   /** Update: the figures with the confirmed amounts filled in, used only after approval. */
   finance?: FinanceInputs | null;
 };

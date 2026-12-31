@@ -44,6 +44,12 @@ const ANSWERS: Record<string, unknown> = {
     evidenceNeeded: ["Written partner prices"],
     nextSteps: [task("Visit five laundries"), task("Sign two partners", [0])],
   },
+  conversation_reply: {
+    answer: "A lower price needs more customers to earn the same.",
+    basedOn: [{ text: "A laundry already works in the city.", basis: "source", sourceRefs: ["S1"] }],
+    summary: "The founder asked about the price.",
+    memory: null,
+  },
   document_extraction: {
     kind: "quotation",
     title: "Washing machine quotation",
@@ -86,6 +92,16 @@ function reportAnswer(agent: AgentId, input: string) {
   };
 }
 
+/** Proposes a new price or a memory only when the question asks for it. */
+function replyAnswer(input: string) {
+  const { question } = JSON.parse(input) as { question?: string };
+  return {
+    ...(ANSWERS.conversation_reply as object),
+    ...(question?.startsWith("Remember") && { memory: { text: "Works alone on weekdays.", scope: "personal" } }),
+    financeChange: question?.startsWith("What if") ? { price: 4, monthlyUnits: null, costs: [{ label: "Delivery bike", type: "startup", amount: 300 }] } : null,
+  };
+}
+
 export async function startFakeAi(port = 0) {
   const requests: AiRequest[] = [];
   const searches: string[] = [];
@@ -111,7 +127,7 @@ export async function startFakeAi(port = 0) {
     const name = body.text.format.name;
     const reply = queued.get(name)?.shift() ?? {};
     if (reply.status) return send(reply.status, reply.body ?? { error: { message: "failed" } });
-    const answer = name.endsWith("_report") ? reportAnswer(name.replace("_report", "") as AgentId, body.input) : ANSWERS[name];
+    const answer = name.endsWith("_report") ? reportAnswer(name.replace("_report", "") as AgentId, body.input) : name === "conversation_reply" ? replyAnswer(body.input) : ANSWERS[name];
     const content = reply.refusal
       ? { type: "refusal", refusal: reply.refusal }
       : { type: "output_text", annotations: [], text: reply.text ?? JSON.stringify(answer) };

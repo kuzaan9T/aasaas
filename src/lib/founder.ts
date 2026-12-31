@@ -1,8 +1,13 @@
+import type { Types } from "mongoose";
 import sharp from "sharp";
+import { AgentSettingModel } from "@/models/agent-setting";
 import { FounderModel } from "@/models/founder";
+import { MemoryModel } from "@/models/memory";
 import { connectDb } from "./db";
 import { AppError } from "./errors";
 import { type FounderContext, NO_PREFERENCES, type Preferences, type ProfileInput, describeFounder } from "./founder-schema";
+import { rememberedFor } from "./memory";
+import { teamContext } from "./team";
 
 const NO_PROFILE: ProfileInput = { country: "", city: "", profession: "", bio: "", timeZone: "", currency: "" };
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -28,13 +33,22 @@ export async function saveFounder(userId: string, change: { profile?: ProfileInp
 /** Removes everything a user told about themselves. Businesses are deleted separately. */
 export async function deleteFounder(userId: string) {
   await connectDb();
-  await FounderModel.deleteOne({ userId });
+  await Promise.all([FounderModel.deleteOne({ userId }), AgentSettingModel.deleteMany({ userId }), MemoryModel.deleteMany({ userId })]);
 }
 
-/** A copy for one job, so that changing preferences during a job cannot mix two versions. */
-export async function founderContext(userId: string): Promise<FounderContext | undefined> {
+/** What the agents know about the founder: preferences and confirmed memories. Nothing when the founder switched it off. */
+export async function founderContext(userId: string, workspaceId: Types.ObjectId, conversationId?: Types.ObjectId): Promise<FounderContext | undefined> {
   const { profile, preferences } = await getFounder(userId);
-  return describeFounder(preferences, profile) ?? undefined;
+  if (!preferences.enabled) return undefined;
+  const remembered = await rememberedFor(userId, workspaceId, conversationId);
+  const known = { ...describeFounder(preferences, profile), ...(remembered.length > 0 && { remembered }) };
+  return Object.keys(known).length > 0 ? known : undefined;
+}
+
+/** A copy for one job, so that changing a setting during a job cannot mix two versions. */
+export async function personalInput(userId: string, workspaceId: Types.ObjectId, conversationId?: Types.ObjectId) {
+  const [founder, team] = await Promise.all([founderContext(userId, workspaceId, conversationId), teamContext(userId)]);
+  return { founder, team };
 }
 
 /** Draws the picture again as a small WebP. This refuses other files and drops hidden data such as the location. */

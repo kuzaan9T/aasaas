@@ -96,12 +96,14 @@ export async function cancelRun(run: RunDoc) {
  * Takes the next step that is ready. findOneAndUpdate finds and marks the step
  * in one operation, so two workers can never take the same one. A running step
  * whose lease has expired belonged to a crashed worker and can be taken again.
+ * Conversations have a lane of their own: a question never waits for a plan, and a plan never for questions.
  */
-export async function claimStep(now = new Date()): Promise<StepDoc | null> {
+export async function claimStep(now = new Date(), lane?: "conversations" | "work"): Promise<StepDoc | null> {
   const step = await StepModel.findOneAndUpdate(
     {
       waitingOn: { $size: 0 },
       attempts: { $lt: MAX_ATTEMPTS },
+      ...(lane && { key: lane === "conversations" ? /^reply:/ : { $not: /^reply:/ } }),
       $or: [
         { status: "queued", availableAt: { $lte: now } },
         { status: "running", leaseUntil: { $lt: now } },

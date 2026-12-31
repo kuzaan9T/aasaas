@@ -1,9 +1,11 @@
 import { type Model, type Types, isValidObjectId } from "mongoose";
 import { AuditLogModel } from "@/models/audit-log";
+import { ConversationModel, MessageModel } from "@/models/conversation";
 import { DecisionModel } from "@/models/decision";
 import { DocumentModel } from "@/models/document";
 import { FinanceModel } from "@/models/finance";
 import { KnowledgeModel } from "@/models/knowledge";
+import { MemoryModel } from "@/models/memory";
 import { ReportModel } from "@/models/report";
 import { RiskModel } from "@/models/risk";
 import { RunModel } from "@/models/run";
@@ -66,7 +68,7 @@ export async function updateWorkspace(workspace: WorkspaceDoc, userId: string, i
 /** Every collection that holds data of one business. */
 const CONTENTS = [
   StepModel, RunModel, ReportModel, SourceModel, FinanceModel, KnowledgeModel, DocumentModel,
-  DecisionModel, RiskModel, TaskModel, UsageModel, AuditLogModel,
+  DecisionModel, RiskModel, TaskModel, UsageModel, AuditLogModel, MessageModel, ConversationModel, MemoryModel,
 ] as unknown as Model<{ workspaceId: Types.ObjectId }>[];
 
 /** Deletes the contents first. If it stops halfway, the workspace is still listed and can be deleted again. */

@@ -1,9 +1,10 @@
+import type { Types } from "mongoose";
 import type { AgentId } from "@/agents/agents";
-import { countRunStart } from "@/lib/budget";
+import { countMessage, countRunStart } from "@/lib/budget";
 import { getEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors";
 import { applyConfirmedCosts } from "@/lib/finance";
-import { founderContext } from "@/lib/founder";
+import { personalInput } from "@/lib/founder";
 import type { InformationInput, InformationKind } from "@/lib/information-schema";
 import { parseMoney } from "@/lib/money";
 import { DocumentModel } from "@/models/document";
@@ -39,12 +40,16 @@ const AFFECTED: Record<InformationKind, AgentId[]> = {
   change: ["business_analyst", "operations_planner", "financial_analyst", "marketing_strategist"],
 };
 
-/** Refuses early when a job cannot start, before it counts against the user's daily limit. */
-async function prepare(workspace: WorkspaceDoc, userId: string, kind: RunKind) {
+function requireAi() {
   const env = getEnv();
   if (!env.OPENAI_API_KEY || !env.TAVILY_API_KEY) {
     throw new AppError(503, "The AI service is currently unavailable. Please try again later.");
   }
+}
+
+/** Refuses early when a job cannot start, before it counts against the user's daily limit. */
+async function prepare(workspace: WorkspaceDoc, userId: string, kind: RunKind) {
+  requireAi();
   if (await RunModel.exists({ workspaceId: workspace._id, kind, status: { $in: OPEN_STATUSES } })) {
     throw new AppError(409, "This type of work is already in progress. Complete or cancel it before starting again.");
   }
@@ -53,22 +58,37 @@ async function prepare(workspace: WorkspaceDoc, userId: string, kind: RunKind) {
 
 export async function startPlan(workspace: WorkspaceDoc, userId: string) {
   await prepare(workspace, userId, "plan");
-  return createRun(workspace._id, "plan", PLAN_STEPS, { input: { founder: await founderContext(userId) }, needsApproval: true });
+  return createRun(workspace._id, "plan", PLAN_STEPS, { input: await personalInput(userId, workspace._id), needsApproval: true });
 }
 
 export async function startBoardroom(
   workspace: WorkspaceDoc,
   userId: string,
-  input: { question: string; research?: boolean; note?: string },
+  input: { question: string; research?: boolean; note?: string; advisers?: AgentId[] },
 ) {
   await prepare(workspace, userId, "boardroom");
   // The Project Manager chooses the advisers, then the "chair" step adds the rounds.
-  return createRun(workspace._id, "boardroom", [{ key: "chair" }], { input: { ...input, founder: await founderContext(userId) }, needsApproval: true });
+  return createRun(workspace._id, "boardroom", [{ key: "chair" }], { input: { ...input, ...(await personalInput(userId, workspace._id)) }, needsApproval: true });
 }
 
 export async function startDocumentReading(workspace: WorkspaceDoc, userId: string, documentId: string) {
   await prepare(workspace, userId, "document");
   return createRun(workspace._id, "document", [{ key: "extract" }], { input: { documentId } });
+}
+
+/** Checks that a question can be answered now, before it is saved. */
+export async function prepareReply(workspace: WorkspaceDoc, userId: string) {
+  requireAi();
+  if (await RunModel.exists({ workspaceId: workspace._id, kind: "conversation", status: { $in: OPEN_STATUSES } })) {
+    throw new AppError(409, "An agent is still answering your last question. Please wait for that answer first.");
+  }
+  await countMessage(userId);
+}
+
+/** One question to one agent. It uses the same queue, limits and records as every other job. */
+export async function startReply(workspace: WorkspaceDoc, userId: string, conversationId: Types.ObjectId, agent: AgentId) {
+  const input = { conversationId: String(conversationId), ...(await personalInput(userId, workspace._id, conversationId)) };
+  return createRun(workspace._id, "conversation", [{ key: `reply:${agent}` }], { input });
 }
 
 /**
@@ -113,6 +133,6 @@ export async function addInformation(workspace: WorkspaceDoc, userId: string, in
     workspaceId,
     "update",
     [...updates.map((key) => ({ key })), { key: "report:project_manager", dependsOn: updates }],
-    { input: { knowledgeId: knowledge.id, agents, finance, founder: await founderContext(userId) }, needsApproval: true },
+    { input: { knowledgeId: knowledge.id, agents, finance, ...(await personalInput(userId, workspace._id)) }, needsApproval: true },
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import { AskMore } from "@/components/ask-more";
 import { ConfirmDeleteItem } from "@/components/confirm-delete-item";
 import { Disclosure } from "@/components/disclosure";
 import { Field } from "@/components/field";
@@ -66,6 +67,7 @@ export function TaskItem({ workspaceId, tasks, task }: Props & { task: TaskView 
           <div className="space-y-3 pb-2 text-base">
             {task.description && <p className="leading-relaxed break-words whitespace-pre-line">{task.description}</p>}
             <p className="text-sm text-muted-foreground">{task.origin}</p>
+            <AskMore workspaceId={workspaceId} about={task.title} topic={{ kind: "task", id: task.id, part: "" }} />
             <div className="flex gap-3">
               <Button variant="outline" onClick={() => setEditing(true)}>Edit</Button>
               <ConfirmDeleteItem url={url} title="Delete this task?" description="Tasks that depend on it will no longer be blocked by it. This action cannot be undone." />

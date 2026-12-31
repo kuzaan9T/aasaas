@@ -24,6 +24,7 @@ export default function PrivacyPage() {
             "Founder preferences: if you fill them in, your business experience, risk tolerance, available capital and time, skills, resources, goals and instructions for the AI team.",
             "Business information: the ideas, answers, figures, notes, questions and decisions you enter. When you upload a document, we store its name and the extracted text, not the original file.",
             "Generated content: the reports, debates, tasks and risks prepared for your business, the web sources found for them, and a record of activity and AI costs.",
+            "Conversations and memory: the questions you ask an AI specialist, its answers, and short notes that you ask your AI team to remember. A note suggested by an AI specialist is used only after you confirm it.",
             "Security information: the IP address and browser type of each login session, and temporary records used to limit repeated login attempts.",
             "Ideas entered on the home page remain in your browser until you save them as a business. The stored draft is automatically removed upon submission or after seven days.",
           ],
@@ -38,8 +39,8 @@ export default function PrivacyPage() {
         [
           "AI Processing",
           [
-            "AI processing begins only when you start it, for example by creating a plan, opening a Boardroom session, uploading a document or adding information to an existing plan. The information relevant to that task is then sent to our AI provider. This can include your business profile, answers, figures, notes, decisions, earlier reports and document text.",
-            "If you saved Founder preferences, they are sent together with your profession and short biography, so that the advice fits you. You can switch this off at any time. Your name, email address, photo, country and city from your profile are not added to these requests.",
+            "AI processing begins only when you start it, for example by creating a plan, opening a Boardroom session, uploading a document or adding information to an existing plan or asking a question in a conversation. The information relevant to that task is then sent to our AI provider. This can include your business profile, answers, figures, notes, decisions, earlier reports and document text.",
+            "If you saved Founder preferences, they are sent together with your profession and short biography, so that the advice fits you. Confirmed memories and your instructions for each AI specialist are sent in the same way. A memory about one business is never used for another. You can switch off preferences and memories at any time, and change or delete each of them. Your name, email address, photo, country and city from your profile are not added to these requests.",
             "Please do not enter personal information about other people, such as phone numbers or identity documents.",
           ],
         ],
@@ -68,7 +69,7 @@ export default function PrivacyPage() {
         [
           "Data Retention and Deletion",
           [
-            "We keep your information until you delete it. You can delete a business from its profile page, or your account and all of its businesses under Security & privacy. There you can also download your data. Deletion is permanent.",
+            "We keep your information until you delete it. You can delete a business from its profile page, or your account and all of its businesses under Security & privacy. There you can also download your data. You can delete single conversations and memories at any time. Deleting a conversation keeps the memories you confirmed. Deletion is permanent.",
             "Deleted information can remain in database backups for up to 16 days. Limited technical records, such as daily usage counters and login protection records, can remain after an account is deleted. They do not contain business information.",
           ],
         ],

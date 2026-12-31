@@ -1,6 +1,7 @@
 import { type Adviser, type Debate, type Stage, type Turn, describeReplies, findAdviser, secondsSince } from "@/lib/debate";
 import type { Conclusion } from "@/agents/agents";
 import { splitText } from "@/lib/split-text";
+import { AskMore } from "./ask-more";
 import { AdviserMark, adviserInk } from "./adviser-mark";
 import { Claims, type SourceLinks, TextList, countBasis } from "./claims";
 import { Disclosure } from "./disclosure";
@@ -10,6 +11,13 @@ const STANCES = {
   partly: { text: "Partly agrees with", ink: "text-brand-ink", icon: "M3 6.2c1.7-1.6 3.3-1.6 5 0s3.3 1.6 5 0M3 10.2c1.7-1.6 3.3-1.6 5 0s3.3 1.6 5 0" },
   disagree: { text: "Disagrees with", ink: "text-destructive", icon: "M4 4l8 8M12 4l-8 8" },
 };
+
+/** The saved session behind the page. The public example has none, so nobody can ask about it. */
+type Ask = { workspaceId: string; runId: string };
+
+function AskAbout({ ask, part, about }: { ask?: Ask; part: string; about: string }) {
+  return ask ? <AskMore workspaceId={ask.workspaceId} about={about} topic={{ kind: "statement", id: ask.runId, part }} /> : null;
+}
 
 const card = "min-w-0 rounded-lg border bg-card p-5 sm:p-6";
 
@@ -93,7 +101,7 @@ export function DebateStages({ stages }: { stages: Stage[] }) {
 }
 
 /** The debate in the order it happened: opening positions side by side, then the replies under the same advisers. */
-export function DebateRounds({ debate, sources }: { debate: Pick<Debate, "advisers"> & Partial<Pick<Debate, "critique">>; sources: SourceLinks }) {
+export function DebateRounds({ debate, sources, ask }: { ask?: Ask; debate: Pick<Debate, "advisers"> & Partial<Pick<Debate, "critique">>; sources: SourceLinks }) {
   const { advisers, critique } = debate;
   const outcome = describeReplies(advisers);
   return (
@@ -103,14 +111,14 @@ export function DebateRounds({ debate, sources }: { debate: Pick<Debate, "advise
         <h3 className="text-xl font-semibold">Opening positions</h3>
         <p className="mt-1 text-muted-foreground">Each adviser prepared a position independently.</p>
         <div className={`mt-5 ${columns(advisers.length)}`}>
-          {advisers.map((a) => <Opening key={a.id} adviser={a} sources={sources} />)}
+          {advisers.map((a) => <Opening key={a.id} adviser={a} sources={sources} ask={ask} />)}
         </div>
       </section>
       <section>
         <h3 className="text-xl font-semibold">Responses</h3>
         <p className="mt-1 text-muted-foreground">The advisers then reviewed and responded to each other&apos;s positions.</p>
         <div className={`mt-5 ${columns(advisers.length)}`}>
-          {advisers.map((a) => <Reply key={a.id} adviser={a} advisers={advisers} />)}
+          {advisers.map((a) => <Reply key={a.id} adviser={a} advisers={advisers} ask={ask} />)}
         </div>
       </section>
       {critique && (
@@ -123,6 +131,7 @@ export function DebateRounds({ debate, sources }: { debate: Pick<Debate, "advise
               <TextList title="Contradictions" items={critique.said.contradictions} limit={3} />
               <TextList title="Unaddressed risks" items={critique.said.unaddressedRisks} limit={3} />
               <TextList title="Missing evidence" items={critique.said.evidenceGaps} limit={3} />
+              <AskAbout ask={ask} part="critique:critic" about="the Critic's review" />
             </div>
           ) : (
             <div className="mt-5 border-t-2 border-foreground pt-5"><Pending turn={critique} working="Examining every position" waiting="Begins after the opening positions" /></div>
@@ -133,7 +142,7 @@ export function DebateRounds({ debate, sources }: { debate: Pick<Debate, "advise
   );
 }
 
-function Opening({ adviser: { id, name, opening }, sources }: { adviser: Adviser; sources: SourceLinks }) {
+function Opening({ adviser: { id, name, opening }, sources, ask }: { ask?: Ask; adviser: Adviser; sources: SourceLinks }) {
   const said = opening.said;
   const open = said ? said.risks.length + said.missingInformation.length : 0;
   // Short evidence is shown at once. Long evidence is folded, but its kinds stay readable.
@@ -181,6 +190,7 @@ function Opening({ adviser: { id, name, opening }, sources }: { adviser: Adviser
               </Disclosure>
             )}
           </div>
+          <div className="mt-3"><AskAbout ask={ask} part={`position:${id}`} about={`the position of the ${name}`} /></div>
         </>
       ) : (
         <Pending turn={opening} working="Preparing an opening position" waiting="Not started" />
@@ -189,7 +199,7 @@ function Opening({ adviser: { id, name, opening }, sources }: { adviser: Adviser
   );
 }
 
-function Reply({ adviser, advisers }: { adviser: Adviser; advisers: Adviser[] }) {
+function Reply({ adviser, advisers, ask }: { ask?: Ask; adviser: Adviser; advisers: Adviser[] }) {
   const { id, name, opening, reply } = adviser;
   const said = reply.said;
   if (!said) {
@@ -236,6 +246,7 @@ function Reply({ adviser, advisers }: { adviser: Adviser; advisers: Adviser[] })
             <dd className="font-medium break-words">{said.finalRecommendation}</dd>
           </div>
         </dl>
+        <div className="mt-2"><AskAbout ask={ask} part={`review:${id}`} about={`the response of the ${name}`} /></div>
       </div>
     </article>
   );

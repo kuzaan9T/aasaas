@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AGENTS, AGENT_IDS, type AgentId, type ReportContent } from "@/agents/agents";
 import { describeFinance } from "@/agents/context";
 import { ActionButton } from "@/components/action-button";
+import { AskMore } from "@/components/ask-more";
 import { Claims, TextList } from "@/components/claims";
 import { PageTitle } from "@/components/page-title";
 import { RunProgress } from "@/components/run-progress";
@@ -18,7 +19,7 @@ export const metadata: Metadata = { title: "Plan" };
 
 const STATUS = { draft: "Draft, awaiting approval", approved: "Current", superseded: "Previous version", rejected: "Rejected" };
 
-type Props = { params: Promise<{ workspaceId: string }>; searchParams: Promise<{ agent?: string; version?: string }> };
+type Props = { params: Promise<{ workspaceId: string }>; searchParams: Promise<{ agent?: string; version?: string; report?: string }> };
 
 export default async function PlanPage({ params, searchParams }: Props) {
   const workspace = await loadWorkspace((await params).workspaceId);
@@ -29,9 +30,11 @@ export default async function PlanPage({ params, searchParams }: Props) {
   const run = await RunModel.findOne({ workspaceId: workspace._id, kind: { $in: ["plan", "update"] } }).sort({ createdAt: -1 });
   const reports = await ReportModel.find({ workspaceId: workspace._id }).sort({ version: -1 });
   const written = AGENT_IDS.filter((id) => reports.some((r) => r.agent === id));
-  const selected = written.find((id) => id === query.agent) ?? (written.includes("project_manager") ? "project_manager" : written[0]);
+  const linked = reports.find((r) => r.id === query.report);
+  const selected = linked?.agent ?? written.find((id) => id === query.agent) ?? (written.includes("project_manager") ? "project_manager" : written[0]);
   const versions = reports.filter((r) => r.agent === selected);
   const report =
+    linked ??
     versions.find((r) => String(r.version) === query.version) ??
     versions.find((r) => r.status === "draft") ??
     versions.find((r) => r.status === "approved") ??
@@ -104,7 +107,7 @@ export default async function PlanPage({ params, searchParams }: Props) {
                 </p>
               )}
             </header>
-            <ReportBody agent={selected} content={report.content} currency={workspace.currency} sources={await sourceLinks(workspace._id)} />
+            <ReportBody workspaceId={workspace.id} reportId={report.id} agent={selected} content={report.content} currency={workspace.currency} sources={await sourceLinks(workspace._id)} />
           </article>
         </div>
       )}
@@ -112,7 +115,9 @@ export default async function PlanPage({ params, searchParams }: Props) {
   );
 }
 
-function ReportBody({ agent, content, currency, sources }: {
+function ReportBody({ workspaceId, reportId, agent, content, currency, sources }: {
+  workspaceId: string;
+  reportId: string;
   agent: AgentId;
   content: ReportContent;
   currency: string;
@@ -126,7 +131,10 @@ function ReportBody({ agent, content, currency, sources }: {
           <TextList title="What changed in this version" items={content.changes} />
         </div>
       )}
-      <p className="text-lg leading-relaxed">{content.summary}</p>
+      <div>
+        <p className="text-lg leading-relaxed">{content.summary}</p>
+        <AskMore workspaceId={workspaceId} about={AGENTS[agent].report} topic={{ kind: "report", id: reportId, part: "" }} className="mt-2" />
+      </div>
       {finance && (
         <section>
           <h3 className="font-semibold">Proposed figures</h3>
@@ -143,7 +151,10 @@ function ReportBody({ agent, content, currency, sources }: {
       )}
       {Object.entries(AGENTS[agent].sections).map(([key, label]) => (
         <section key={key}>
-          <h3 className="text-lg font-semibold">{label}</h3>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+            <h3 className="text-lg font-semibold">{label}</h3>
+            {(content.sections[key]?.length ?? 0) > 0 && <AskMore workspaceId={workspaceId} about={label} topic={{ kind: "report", id: reportId, part: key }} />}
+          </div>
           <Claims items={content.sections[key] ?? []} sources={sources} limit={4} />
         </section>
       ))}

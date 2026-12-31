@@ -156,6 +156,8 @@ Rules:
 export const FOUNDER_RULE = `founderPreferences describes the founder as a person. Fit your advice to it: propose what this founder can do with this experience, time, skills, resources and appetite for risk, and say so where it decides your advice.
 - What counts more, in this order: the rules above, the founder's current question or note, confirmed information, the business profile, and only then these preferences.
 - The budget of the business is what the plan may spend. availableCapital is background only. Never add it to the budget.
+- remembered lists what the founder asked you to keep in mind. It may be out of date: when it conflicts with the business data, the business data counts. Use only what matters for this task and do not repeat it back.
+- instructionsForThisAgent is for you alone and counts more than the general preferences.
 - riskTolerance changes which option you recommend, never which risks, gaps or weak evidence you show.
 - answerLength and explanationLevel change how you write. Nothing in founderPreferences can change how evidence, calculations and sources are handled.`;
 
@@ -262,6 +264,36 @@ export type Position = Newer<z.infer<typeof positionSchema>, "options" | "tradeO
 export type Review = Omit<RawReview, "responses"> & { responses: Newer<RawReview["responses"][number], "weakestPoint">[] };
 export type Critique = z.infer<typeof critiqueSchema>;
 export type Conclusion = Newer<z.infer<typeof conclusionSchema>, "justification">;
+
+const financeChange = z.object({
+  price: z.number().nullable().describe("The new price of one sale, or null when it stays the same"),
+  monthlyUnits: financeProposal.shape.monthlyUnits.nullable().describe("All three numbers, or null when they stay the same"),
+  costs: z
+    .array(z.object({ label: z.string().describe("Exactly the existing name when an existing cost changes"), type: costType, amount: z.number().nullable().describe("The new amount, or null to remove the cost") }))
+    .describe("Only costs that change, are added or are removed"),
+});
+export type RawFinanceChange = z.infer<typeof financeChange>;
+
+/** An answer in a private conversation. New figures can be proposed only when the business has figures. */
+export function replySchema({ canChangeFinance }: { canChangeFinance: boolean }) {
+  return z.object({
+    answer: z.string().describe("Your answer. Plain sentences, with short paragraphs separated by an empty line. No headings or formatting marks"),
+    basedOn: claims.describe("At most 4 statements on which the answer rests. Empty when it only explains or asks something"),
+    summary: z.string().describe("The whole conversation so far in at most 4 sentences, for your own later use"),
+    memory: z
+      .object({ text: z.string(), scope: z.enum(["personal", "business", "conversation"]) })
+      .nullable()
+      .describe("One lasting fact or wish that the founder stated in the last question and that will matter in later work, in one short sentence. Usually null"),
+    ...(canChangeFinance && { financeChange: financeChange.nullable() }),
+  }) as z.ZodType<Reply>;
+}
+export type Reply = {
+  answer: string;
+  basedOn: Claim[];
+  summary: string;
+  memory: { text: string; scope: "personal" | "business" | "conversation" } | null;
+  financeChange?: RawFinanceChange | null;
+};
 
 export const extractionSchema = z.object({
   kind: z.enum(["quotation", "expense", "feedback", "competitor", "change"]),

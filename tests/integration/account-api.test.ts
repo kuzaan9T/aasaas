@@ -16,6 +16,7 @@ setUpTestDb();
 
 const amina = { id: new Types.ObjectId().toString(), name: "Amina", email: "amina@example.com" };
 const bilal = { id: new Types.ObjectId().toString(), name: "Bilal", email: "bilal@example.com" };
+const laundry = new Types.ObjectId();
 beforeEach(() => getUser.mockResolvedValue(amina));
 
 const profile = { country: "Somalia", city: "Mogadishu", profession: "Nurse", bio: "", timeZone: "Africa/Mogadishu", currency: "USD" };
@@ -33,19 +34,19 @@ function send(route: unknown, method: string, body?: unknown) {
 
 describe("profile and preferences", () => {
   it("tells the agents what the founder filled in, and never who they are", async () => {
-    expect(await founderContext(amina.id)).toBeUndefined();
+    expect(await founderContext(amina.id, laundry)).toBeUndefined();
     expect((await send(SAVE_PROFILE, "PUT", profile)).status).toBe(200);
     expect((await send(SAVE_PREFERENCES, "PUT", preferences)).status).toBe(200);
-    expect(await founderContext(amina.id)).toEqual({
+    expect(await founderContext(amina.id, laundry)).toEqual({
       profession: "Nurse", businessExperience: "Beginner", riskTolerance: "Conservative", availableCapital: "500 USD", availableTime: "20 hours per week",
       skills: ["Selling"], availableResources: ["Motorcycle"], explanationLevel: "Simple",
     });
-    expect(await founderContext(bilal.id)).toBeUndefined();
+    expect(await founderContext(bilal.id, laundry)).toBeUndefined();
   });
   it("tells the agents nothing after switching off or clearing", async () => {
     await send(SAVE_PROFILE, "PUT", profile);
     await send(SAVE_PREFERENCES, "PUT", { ...preferences, enabled: false });
-    expect(await founderContext(amina.id)).toBeUndefined();
+    expect(await founderContext(amina.id, laundry)).toBeUndefined();
     await send(CLEAR_PREFERENCES, "DELETE");
     expect((await getFounder(amina.id)).preferences.experience).toBe("");
   });

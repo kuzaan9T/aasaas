@@ -9,6 +9,7 @@ import { processStep } from "./engine/process-step";
 import { connectDb } from "./lib/db";
 
 const CONCURRENCY = 3; // Operations, Financial and Marketing run side by side
+const CONVERSATIONS = 2;
 const IDLE_MS = 2_000;
 const RECOVER_EVERY_MS = 30_000;
 
@@ -32,9 +33,9 @@ async function loop(task: () => Promise<number>) {
   }
 }
 
-async function takeOneStep() {
-  const step = await claimStep();
-  if (!step) return IDLE_MS;
+async function takeOneStep(lane: "conversations" | "work") {
+  const step = await claimStep(new Date(), lane);
+  if (!step) return lane === "work" ? IDLE_MS : IDLE_MS / 2;
   await processStep(step, findHandler(step.key));
   return 0;
 }
@@ -48,6 +49,7 @@ await Promise.all([
     await writeFile(path.join(tmpdir(), "aasaas-worker-alive"), "");
     return RECOVER_EVERY_MS;
   }),
-  ...Array.from({ length: CONCURRENCY }, () => loop(takeOneStep)),
+  ...Array.from({ length: CONCURRENCY }, () => loop(() => takeOneStep("work"))),
+  ...Array.from({ length: CONVERSATIONS }, () => loop(() => takeOneStep("conversations"))),
 ]);
 await mongoose.disconnect();
