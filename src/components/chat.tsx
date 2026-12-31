@@ -20,6 +20,8 @@ type Props = {
   /** An existing conversation. Without one, the first question starts it. */
   initial: ChatView | null;
   topic?: Topic;
+  /** Text that is filled in, but sent only by the founder. */
+  draft?: string;
   /** Called with the id of a conversation that was just started. */
   onStart?: (id: string) => void;
 };
@@ -27,10 +29,10 @@ type Props = {
 const QUESTIONS = ["Explain this in simpler words.", "How certain is this?", "What should I do first?"];
 
 /** One conversation with one agent. The answer is written by the worker, so closing the page does not stop it. */
-export function Chat({ workspaceId, agent, agentName, initial, topic, onStart }: Props) {
+export function Chat({ workspaceId, agent, agentName, initial, topic, draft = "", onStart }: Props) {
   const url = `/api/v1/workspaces/${workspaceId}/conversations`;
   const [chat, setChat] = useState(initial);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(draft.slice(0, MAX_MESSAGE));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const list = useRef<HTMLDivElement>(null);

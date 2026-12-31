@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { COST_TYPES, type CostType } from "./finance";
+import { COST_TYPES, type CostType, type FinanceInputs } from "./finance";
 import { parseMoney } from "./money";
 
 export const INFORMATION_KINDS = {
@@ -51,3 +51,17 @@ export const financeSchema = z.object({
     )
     .max(60),
 });
+
+/** Starting money. Empty means that the founder does not know it yet. */
+const budget = z.union([z.literal(""), money]);
+/** Simulated figures replace the real ones only if those are still the version the simulation started from. */
+export const financeChangeSchema = financeSchema.extend({ applied: z.object({ basedOn: z.iso.datetime(), budget, budgetBefore: budget }).optional() });
+export const scenarioSchema = financeSchema.extend({ name: z.string().trim().min(2, "Give this scenario a name").max(60, "Use at most 60 characters"), budget });
+
+/** "" -> null: the starting money is unknown, not zero. */
+export const toBudget = (text: string) => (text === "" ? null : parseMoney(text));
+
+/** Form values -> whole cents. */
+export function toFigures({ unitName, price, monthlyUnits, costs }: z.output<typeof financeSchema>): FinanceInputs {
+  return { unitName, monthlyUnits, priceCents: parseMoney(price) ?? 0, costs: costs.map(({ amount, ...cost }) => ({ ...cost, amountCents: parseMoney(amount) ?? 0 })) };
+}

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 // Grouped by what the founder is doing: planning, working, looking back.
 const BUSINESS = [
   [["", "Overview"]],
-  [["/plan", "Plan"], ["/boardroom", "Boardroom"], ["/conversations", "Conversations"], ["/finances", "Finances"]],
+  [["/plan", "Plan"], ["/boardroom", "Boardroom"], ["/conversations", "Conversations"], ["/finances", "Finances"], ["/simulator", "Simulator"]],
   [["/tasks", "Tasks"], ["/risks", "Risks"], ["/updates", "Updates"]],
   [["/history", "History"], ["/profile", "Business profile"]],
 ] as const;

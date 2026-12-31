@@ -14,14 +14,15 @@ import { Conversation } from "./conversation";
 
 export const metadata: Metadata = { title: "Conversation" };
 
-type Props = { params: Promise<{ workspaceId: string; conversationId: string }>; searchParams: Promise<{ agent?: string }> };
+type Props = { params: Promise<{ workspaceId: string; conversationId: string }>; searchParams: Promise<{ agent?: string; question?: string }> };
 
 /** An earlier conversation, or "new?agent=..." for one that starts with the first question. */
 export default async function ConversationPage({ params, searchParams }: Props) {
   const { workspaceId, conversationId } = await params;
   const workspace = await loadWorkspace(workspaceId);
   const user = await requireUserPage();
-  const wanted = agentId.safeParse((await searchParams).agent);
+  const { agent: asked, question } = await searchParams;
+  const wanted = agentId.safeParse(asked);
   const saved = isValidObjectId(conversationId) ? await ConversationModel.findOne({ _id: conversationId, workspaceId: workspace._id }) : null;
   if (!saved && !(conversationId === "new" && wanted.success)) notFound();
   const chat = saved && (await viewConversation(workspace, user.id, saved));
@@ -39,7 +40,7 @@ export default async function ConversationPage({ params, searchParams }: Props) 
           </p>
         </div>
       </header>
-      <Conversation workspaceId={workspace.id} agent={agent} agentName={name} initial={chat} />
+      <Conversation workspaceId={workspace.id} agent={agent} agentName={name} initial={chat} draft={chat ? "" : question} />
     </div>
   );
 }

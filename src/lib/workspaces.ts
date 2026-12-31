@@ -10,6 +10,7 @@ import { NotificationModel } from "@/models/notification";
 import { ReportModel } from "@/models/report";
 import { RiskModel } from "@/models/risk";
 import { RunModel } from "@/models/run";
+import { ScenarioModel } from "@/models/scenario";
 import { SourceModel } from "@/models/source";
 import { StepModel } from "@/models/step";
 import { TaskModel } from "@/models/task";
@@ -83,7 +84,7 @@ export async function duplicateWorkspace(workspace: WorkspaceDoc, userId: string
 /** Every collection that holds data of one business. */
 const CONTENTS = [
   StepModel, RunModel, ReportModel, SourceModel, FinanceModel, KnowledgeModel, DocumentModel,
-  DecisionModel, RiskModel, TaskModel, UsageModel, AuditLogModel, MessageModel, ConversationModel, MemoryModel, NotificationModel,
+  DecisionModel, RiskModel, TaskModel, UsageModel, AuditLogModel, MessageModel, ConversationModel, MemoryModel, NotificationModel, ScenarioModel,
 ] as unknown as Model<{ workspaceId: Types.ObjectId }>[];
 
 /** Deletes the contents first. If it stops halfway, the workspace is still listed and can be deleted again. */

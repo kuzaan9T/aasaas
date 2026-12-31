@@ -144,6 +144,12 @@ Written to help you explain the code. Each part says what it does, how, why, and
 - *Why not let the AI calculate?* A language model predicts text and can get sums wrong. Code gives the same correct answer every time.
 - *What if the price is below the cost of a sale?* There is no break-even point, and the page says so.
 
+**The simulator** (`src/lib/simulation.ts`, `simulator/simulator.tsx`): the founder moves a price, the sales or a cost and compares "now" with "simulated". `measure` calculates both sides with the function above. `describeChanges` writes the difference in words, which becomes a prepared question for the Financial Analyst or the Boardroom.
+
+- *Does every move of a slider cost money?* No. The browser calculates. The AI starts only when the founder sends the prepared question. A browser test checks that moving a value sends no request.
+- *Does a higher price really keep the same customers?* Nobody knows. The page says that this is an assumption.
+- *What if two tabs are open?* Applying sends the version it started from. If the figures changed since, the server answers 409 and changes nothing (`finance/route.ts`).
+
 ### 9. Living plans
 
 **Main files:** `addInformation` in `src/engine/workflows.ts`, `src/lib/documents.ts`

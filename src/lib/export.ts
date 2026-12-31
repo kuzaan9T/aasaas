@@ -8,6 +8,7 @@ import { KnowledgeModel } from "@/models/knowledge";
 import { MemoryModel } from "@/models/memory";
 import { ReportModel } from "@/models/report";
 import { RiskModel } from "@/models/risk";
+import { ScenarioModel } from "@/models/scenario";
 import { SourceModel } from "@/models/source";
 import { StepModel } from "@/models/step";
 import { TaskModel } from "@/models/task";
@@ -17,7 +18,7 @@ import type { WorkspaceDoc } from "@/models/workspace";
 const EXPORTED = {
   reports: ReportModel, finances: FinanceModel, tasks: TaskModel, risks: RiskModel, decisions: DecisionModel,
   confirmedInformation: KnowledgeModel, documents: DocumentModel, sources: SourceModel, history: AuditLogModel,
-  conversations: ConversationModel, messages: MessageModel, memories: MemoryModel,
+  conversations: ConversationModel, messages: MessageModel, memories: MemoryModel, scenarios: ScenarioModel,
 } as unknown as Record<string, Model<{ workspaceId: Types.ObjectId }>>;
 
 export async function exportWorkspace(workspace: WorkspaceDoc) {

@@ -96,6 +96,12 @@ export function cashOutlook(finance: ReturnType<typeof calculateFinance>, starti
   return { conservative: outlook("conservative"), base: outlook("base"), optimistic: outlook("optimistic") };
 }
 
+/** The three scenarios as lines of a chart: the balance when the starting money is known, otherwise the net cash flow. */
+export function scenarioLines(outlook: ReturnType<typeof cashOutlook>) {
+  const looks = { conservative: "dashed", base: "strong", optimistic: "thin" } as const;
+  return SCENARIOS.map((s) => ({ name: SCENARIO_NAMES[s], look: looks[s], cents: outlook[s].balance ?? outlook[s].net }));
+}
+
 /**
  * Puts confirmed amounts into the plan. A line with the same type and name
  * replaces the estimate; anything else is added.

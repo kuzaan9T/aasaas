@@ -11,7 +11,7 @@ import { Select } from "@/components/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAction } from "@/components/use-action";
-import { COST_TYPES, type CostItem, type CostType, SCENARIOS, SCENARIO_NAMES, type Scenario, calculateFinance, cashOutlook } from "@/lib/finance";
+import { COST_TYPES, type CostItem, type CostType, SCENARIOS, SCENARIO_NAMES, type Scenario, calculateFinance, cashOutlook, scenarioLines } from "@/lib/finance";
 import { formatMoney, parseMoney } from "@/lib/money";
 
 type CostRow = { label: string; type: CostType; amount: string; basis: CostItem["basis"]; sourceRefs: string[] };
@@ -56,7 +56,6 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
   const money = (cents: number) => formatMoney(cents, currency);
   // In the table the currency stands once above the columns, so four columns fit on a phone.
   const plain = (cents: number) => money(cents).replace(/[A-Z]{3}\s/, "");
-  const lines = Object.fromEntries(SCENARIOS.map((s) => [s, outlook[s].balance ?? outlook[s].net])) as Record<Scenario, number[]>;
   const totals = { startup: result.startupCents, fixed: result.fixedCents, variable: result.variablePerUnitCents };
 
   return (
@@ -105,7 +104,7 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
 
           <div>
             <h2 className="mb-4 text-xl font-semibold">First-year projection</h2>
-            <CashChart label={budgetCents === null ? "Net cash flow" : "Cash balance"} currency={currency} lines={lines} />
+            <CashChart label={budgetCents === null ? "Net cash flow" : "Cash balance"} currency={currency} lines={scenarioLines(outlook)} range />
           </div>
 
           <Disclosure summary="View all figures" className="border-y py-2">

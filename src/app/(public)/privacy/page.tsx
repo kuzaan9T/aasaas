@@ -22,7 +22,7 @@ export default function PrivacyPage() {
             "Account information: your name, your email address and a securely hashed version of your password. If you use Google to log in, we also receive your profile picture address and store encrypted Google access tokens.",
             "Optional profile information: a profile photo, your country, city, profession, short biography, time zone and preferred currency. Photos are resized, and hidden data such as the location is removed.",
             "Founder preferences: if you fill them in, your business experience, risk tolerance, available capital and time, skills, resources, goals and instructions for the AI team.",
-            "Business information: the ideas, answers, figures, notes, questions and decisions you enter. When you upload a document, we store its name and the extracted text, not the original file.",
+            "Business information: the ideas, answers, figures, saved simulations, notes, questions and decisions you enter. When you upload a document, we store its name and the extracted text, not the original file.",
             "Generated content: the reports, debates, tasks and risks prepared for your business, the web sources found for them, and a record of activity and AI costs.",
             "Conversations and memory: the questions you ask an AI specialist, its answers, and short notes that you ask your AI team to remember. A note suggested by an AI specialist is used only after you confirm it.",
             "Notifications: short messages about events in your account, which are removed after 90 days, and your choice of what to receive by email.",

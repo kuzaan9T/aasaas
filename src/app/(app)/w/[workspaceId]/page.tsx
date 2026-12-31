@@ -6,7 +6,7 @@ import { CashChart } from "@/components/cash-chart";
 import { Level } from "@/components/level";
 import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
-import { SCENARIOS, type Scenario, calculateFinance, cashOutlook } from "@/lib/finance";
+import { calculateFinance, cashOutlook, scenarioLines } from "@/lib/finance";
 import { loadWorkspace } from "@/lib/load-workspace";
 import { formatMoney } from "@/lib/money";
 import { formatDate } from "@/lib/format-date";
@@ -55,7 +55,6 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
 
   const budget = workspace.budgetCents ?? null;
   const outlook = finance && cashOutlook(finance, budget);
-  const moneyLines = outlook && (Object.fromEntries(SCENARIOS.map((s) => [s, outlook[s].balance ?? outlook[s].net])) as Record<Scenario, number[]>);
 
   // Decisions first, then the work itself, then what could go wrong. Everything here links to where it can be done.
   const [task] = next;
@@ -113,14 +112,14 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
       {finance && <BreakEven finance={finance} money={money} />}
 
       <div className="grid gap-x-12 gap-y-14 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        {outlook && moneyLines && (
+        {outlook && (
           <Panel title={budget === null ? "Net cash flow in the first year" : "Cash balance in the first year"} href={`${base}/finances`} more="View finances">
             <p className="mb-4 text-sm text-muted-foreground">
               {budget === null
                 ? "Revenue minus all costs, including startup costs. Add your startup budget to the business profile to see your cash balance."
                 : `Your startup budget plus net cash flow. Expected balance after 12 months: ${money(budget)} ${(outlook.base.net[12] ?? 0) < 0 ? "−" : "+"} ${money(Math.abs(outlook.base.net[12] ?? 0))} = ${money(outlook.base.balance?.[12] ?? 0)}.`}
             </p>
-            <CashChart label={budget === null ? "Net cash flow" : "Cash balance"} currency={workspace.currency} lines={moneyLines} />
+            <CashChart label={budget === null ? "Net cash flow" : "Cash balance"} currency={workspace.currency} lines={scenarioLines(outlook)} range />
           </Panel>
         )}
         {tasks.length > 0 && (

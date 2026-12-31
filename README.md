@@ -22,6 +22,7 @@ Many people with a business idea cannot pay a market researcher, an analyst and 
 | Private conversations with each agent, and a memory the founder controls | Built |
 | Notifications, library of results, usage overview, archive and copy of a business | Built |
 | Boardroom, founder approval, decisions, tasks, risks | Built |
+| Simulator with saved scenarios and a comparison, calculated without AI | Built |
 | Finances calculated by code, plan updates from new information or documents | Built |
 | Spending limits checked before every AI request | Built |
 

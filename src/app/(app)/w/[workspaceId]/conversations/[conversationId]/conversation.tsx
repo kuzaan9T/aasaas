@@ -7,7 +7,7 @@ import { ConfirmDelete } from "@/components/confirm-delete";
 import { callApi } from "@/lib/api-client";
 import type { ChatView } from "@/lib/chat-schema";
 
-type Props = { workspaceId: string; agent: AgentId; agentName: string; initial: ChatView | null };
+type Props = { workspaceId: string; agent: AgentId; agentName: string; initial: ChatView | null; /** A question that is filled in, but not sent. */ draft?: string };
 
 /** The conversation as a page of its own, where it can also be deleted. */
 export function Conversation({ initial, ...props }: Props) {

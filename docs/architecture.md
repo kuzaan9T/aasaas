@@ -58,6 +58,7 @@ erDiagram
   workspaces ||--o{ reports : has
   workspaces ||--o{ sources : "found for"
   workspaces ||--o| finances : has
+  workspaces ||--o{ scenarios : "tries out"
   workspaces ||--o{ tasks : has
   workspaces ||--o{ risks : has
   workspaces ||--o{ documents : has
@@ -112,6 +113,11 @@ erDiagram
     int priceCents
     object monthlyUnits
     array costs }
+  scenarios { ObjectId _id PK
+    ObjectId workspaceId FK
+    string name
+    object figures "a complete copy"
+    int budgetCents }
   tasks { ObjectId _id PK
     ObjectId workspaceId FK
     string originKey "unique"
@@ -242,6 +248,10 @@ Agents remember nothing themselves. Before each step, `buildContext` in `src/age
 1. **Order of importance:** the current instruction, then the facts of the business, then the preferences of the founder.
 2. **Separation:** a memory about one business is never loaded for another. A suggested memory is not used before the founder confirms it.
 3. **Never sent:** name, email address, photo, city and country of the profile.
+
+### Simulator
+
+The page calculates in the browser with `measure` in `src/lib/simulation.ts`, which uses the same `calculateFinance` as the rest of the application. Moving a value sends nothing to the server and never starts the AI. A saved scenario is a copy in its own collection. "Apply to my business" sends the version of the figures and the budget the page started from. If either changed in the meantime, the server refuses, so an old simulation cannot overwrite newer information.
 
 ### Conversations
 
