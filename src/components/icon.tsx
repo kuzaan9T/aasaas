@@ -14,6 +14,16 @@ const PATHS = {
   logout: "M8 3H4v14h4M12 6.5l3.5 3.5-3.5 3.5M15.5 10H8",
   chevron: "M5 8l5 5 5-5",
   close: "M5 5l10 10M15 5L5 15",
+  overview: "M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z",
+  plan: "M5 2.5h7l3.5 3.5v11.5H5zM12 2.5V6h3.5M8 10h5M8 13.5h5",
+  boardroom: "M4 11h12M6 11v5M14 11v5M10 8a2.2 2.2 0 1 0 0-4.4A2.2 2.2 0 0 0 10 8zM4 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM16 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
+  play: "M6 4l10 6-10 6z",
+  tasks: "M3.5 3.5h13v13h-13zM7 10l2.2 2.2L13.5 8",
+  risk: "M10 3l8 14H2zM10 8.5v4M10 14.8v.1",
+  add: "M10 4v12M4 10h12",
+  history: "M4 6.5A7 7 0 1 1 3 10M4 3v3.5h3.5M10 6.5V10l2.5 2",
+  settings: "M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4",
+  open: "M6 14L14 6M7.5 6H14v6.5",
   chat: "M3 4h14v10H9l-4 3v-3H3z",
 } as const;
 export type IconName = keyof typeof PATHS;

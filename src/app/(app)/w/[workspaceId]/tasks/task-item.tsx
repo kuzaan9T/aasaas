@@ -19,8 +19,8 @@ import { PRIORITIES, TASK_STATUSES, type TaskInput } from "@/lib/task-schema";
 export type TaskView = TaskInput & { id: string; origin: string };
 type Props = { workspaceId: string; tasks: TaskView[] };
 
-export function NewTask({ workspaceId, tasks }: Props) {
-  const [open, setOpen] = useState(false);
+export function NewTask({ workspaceId, tasks, startOpen = false }: Props & { startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   if (!open) return <Button onClick={() => setOpen(true)}>Add a task</Button>;
   return <TaskForm workspaceId={workspaceId} tasks={tasks} onClose={() => setOpen(false)} />;
 }

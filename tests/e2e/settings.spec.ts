@@ -41,8 +41,9 @@ test("a new user answers the welcome questions, and finds the answers in the acc
 });
 
 const background = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-const LIGHT = "rgb(250, 246, 237)";
-const DARK = "rgb(16, 26, 25)";
+const PUBLIC = "rgb(250, 246, 237)";
+const LIGHT = "rgb(255, 255, 255)";
+const DARK = "rgb(27, 28, 27)";
 
 test("choose a dark theme, which stays and never reaches the public pages", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" }); // a dark device alone changes nothing
@@ -70,7 +71,7 @@ test("choose a dark theme, which stays and never reaches the public pages", asyn
 
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  expect(await background(page)).toBe(LIGHT);
+  expect(await background(page)).toBe(PUBLIC);
 });
 
 test("switch on two-step login, then log in with a code and with a backup code", async ({ page, browser }) => {

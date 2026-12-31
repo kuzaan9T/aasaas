@@ -3,23 +3,25 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Icon, type IconName } from "./icon";
 
 // Grouped by what the founder is doing: planning, working, looking back.
-const BUSINESS = [
-  [["", "Overview"]],
-  [["/plan", "Plan"], ["/boardroom", "Boardroom"], ["/conversations", "Conversations"], ["/finances", "Finances"], ["/simulator", "Simulator"]],
-  [["/tasks", "Tasks"], ["/risks", "Risks"], ["/updates", "Updates"]],
-  [["/history", "History"], ["/profile", "Business profile"]],
-] as const;
+type Page = [path: string, label: string, icon: IconName];
+const BUSINESS: Page[][] = [
+  [["", "Overview", "overview"]],
+  [["/plan", "Plan", "plan"], ["/boardroom", "Boardroom", "boardroom"], ["/conversations", "Conversations", "chat"], ["/finances", "Finances", "usage"], ["/simulator", "Simulator", "sliders"]],
+  [["/tasks", "Tasks", "tasks"], ["/risks", "Risks", "risk"], ["/updates", "Updates", "add"]],
+  [["/history", "History", "history"], ["/profile", "Business profile", "business"]],
+];
 
-const ACCOUNT = [
-  [["", "My profile"], ["/preferences", "Founder preferences"]],
-  [["/library", "My library"]],
-  [["/team", "My AI team"], ["/memory", "AI memory"]],
-  [["/notifications", "Notifications"], ["/usage", "Usage"]],
-  [["/appearance", "Appearance"], ["/security", "Security & privacy"]],
-  [["/help", "Help & support"]],
-] as const;
+const ACCOUNT: Page[][] = [
+  [["", "My profile", "user"], ["/preferences", "Founder preferences", "sliders"]],
+  [["/library", "My library", "library"]],
+  [["/team", "My AI team", "team"], ["/memory", "AI memory", "memory"]],
+  [["/notifications", "Notifications", "bell"], ["/usage", "Usage", "usage"]],
+  [["/appearance", "Appearance", "appearance"], ["/security", "Security & privacy", "shield"]],
+  [["/help", "Help & support", "help"]],
+];
 
 /** A column beside the page on a computer. On a phone, one button that stays at the top and lists every section. */
 export function SectionNav({ base, area }: { base: string; area: "business" | "account" }) {
@@ -48,7 +50,7 @@ export function SectionNav({ base, area }: { base: string; area: "business" | "a
   }, [open]);
 
   return (
-    <nav ref={nav} aria-label={area === "business" ? "Business pages" : "Account pages"} className="sticky top-0 z-20 -mx-4 mb-8 border-y bg-background sm:-mx-6 lg:static lg:mx-0 lg:mt-5 lg:mb-0 lg:border-0">
+    <nav ref={nav} aria-label={area === "business" ? "Business pages" : "Account pages"} className="sticky top-0 z-20 -mx-4 mb-8 border-y bg-background sm:-mx-6 lg:static lg:mx-0 lg:mt-3 lg:mb-0 lg:border-0 lg:bg-transparent">
       <button
         ref={button}
         type="button"
@@ -67,18 +69,19 @@ export function SectionNav({ base, area }: { base: string; area: "business" | "a
       </button>
       <div
         id="section-pages"
-        className={`${open ? "block" : "hidden"} absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b bg-background px-4 pt-1 pb-5 shadow-lg sm:px-6 lg:static lg:block lg:max-h-none lg:space-y-5 lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none`}
+        className={`${open ? "block" : "hidden"} absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b bg-background px-4 pt-1 pb-5 shadow-lg sm:px-6 lg:static lg:block lg:max-h-none lg:space-y-2 lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
       >
         {groups.map((pages, i) => (
           <ul key={i} className="grid gap-1 border-t py-2 first:border-0 lg:border-0 lg:py-0">
-            {pages.map(([path, label]) => (
+            {pages.map(([path, label, icon]) => (
               <li key={path}>
                 <Link
                   href={base + path}
                   aria-current={isCurrent(path) ? "page" : undefined}
                   onClick={() => setOpen(false)}
-                  className="block rounded-md px-3 py-2.5 hover:bg-accent aria-[current=page]:bg-primary aria-[current=page]:font-medium aria-[current=page]:text-primary-foreground lg:py-2 lg:text-[0.9375rem]"
+                  className="group flex items-center gap-3 rounded-md px-3 py-2.5 hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-medium lg:py-2 lg:text-[0.9375rem] lg:text-white/85 lg:hover:bg-white/10 lg:aria-[current=page]:bg-white/12 lg:aria-[current=page]:text-white"
                 >
+                  <Icon name={icon} className="size-5 group-aria-[current=page]:text-primary lg:group-aria-[current=page]:text-brand" />
                   {label}
                 </Link>
               </li>

@@ -195,6 +195,17 @@ Written to help you explain the code. Each part says what it does, how, why, and
 - *Can I download my original document?* No. We keep only its text, and the library says so.
 - *Why does the page not show how much money is left for everyone?* That would tell something about other users. It only says when the shared budget is nearly used up.
 
+### The look of the workspace
+
+**Main files:** `src/app/globals.css`, `src/components/frame.tsx`, `src/app/(app)/layout.tsx`, `src/app/(app)/w/[workspaceId]/page.tsx`
+
+**How:** pages use names of colours, such as `primary`. The block `:root:has([data-theme])` in `globals.css` gives these names other values after login, so the public pages keep teal and ivory. `Frame` draws the white page inside the black frame. On a phone the sections move into one menu.
+
+**You may be asked**
+- *Why is some orange darker?* White text on the bright orange has a contrast of only 2.97, and 4.5 is needed. Buttons therefore have dark text on orange (6.14), and orange text on white uses a darker tone (5.55).
+- *Are the cards on the Overview real?* Yes. Each one comes from a saved task, session, risk or figure, and opens it. Without any, the page says that nothing is waiting.
+- *Does the question box start the AI?* No. It opens a conversation with the question filled in. The founder sends it there.
+
 ### 13. The dark theme
 
 **Main file:** `src/app/globals.css`

@@ -6,8 +6,8 @@ import { useAction } from "@/components/use-action";
 import { THEMES, type Theme } from "@/lib/founder-schema";
 
 // The two sets of colours, drawn small. These stay the same in both themes.
-const LIGHT = "bg-[#faf6ed] [--line:#1a2423] [--mark:#004d4d]";
-const DARK = "bg-[#101a19] [--line:#ece7db] [--mark:#7cc4b8]";
+const LIGHT = "bg-[#ffffff] [--line:#151515] [--mark:#f56b42]";
+const DARK = "bg-[#1b1c1b] [--line:#f1f0ed] [--mark:#f56b42]";
 const PREVIEW: Record<Theme, string[]> = { light: [LIGHT], dark: [DARK], system: [LIGHT, DARK] };
 
 export function ThemeForm({ theme }: { theme: Theme }) {

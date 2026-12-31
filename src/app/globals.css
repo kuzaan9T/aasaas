@@ -35,31 +35,61 @@
   --brand: #c68a24; /* the base stone of the logo */
   --brand-ink: #7a5208; /* ochre that is dark enough to read as text */
   --panel: #004d4d; /* large areas with white text */
+  --button: #004d4d;
+  --button-foreground: #ffffff;
   --radius: 0.5rem;
+}
+
+/* The workspace after login: a black frame, a white page and one orange accent.
+   Orange is too light for text on white, so text uses the darker "primary". */
+:root:has([data-theme]) {
+  --background: #ffffff;
+  --foreground: #151515;
+  --card: #ffffff;
+  --card-foreground: #151515;
+  --popover: #ffffff;
+  --popover-foreground: #151515;
+  --primary: #b8401a;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f3f1;
+  --secondary-foreground: #151515;
+  --muted: #f8f8f7;
+  --muted-foreground: #686868;
+  --accent: #fdeee8;
+  --accent-foreground: #8f3113;
+  --destructive: #b3202a;
+  --border: #e8e8e6;
+  --input: #8a8a86;
+  --ring: #b8401a;
+  --brand: #f56b42;
+  --brand-ink: #b8401a;
+  --panel: #151515;
+  --button: #f56b42;
+  --button-foreground: #151515;
+  --radius: 0.625rem;
 
   @variant dark {
     color-scheme: dark;
-    --background: #101a19;
-    --foreground: #ece7db;
-    --card: #182422;
-    --card-foreground: #ece7db;
-    --popover: #1b2826;
-    --popover-foreground: #ece7db;
-    --primary: #7cc4b8;
-    --primary-foreground: #0b1716;
-    --secondary: #2a3936;
-    --secondary-foreground: #ece7db;
-    --muted: #1c2927;
-    --muted-foreground: #a9b3ad;
-    --accent: #1f3734;
-    --accent-foreground: #a5ddd2;
-    --destructive: #f2a099;
-    --border: #2f3e3b;
-    --input: #7d8a84;
-    --ring: #7cc4b8;
-    --brand: #d39a3a;
-    --brand-ink: #e3b565;
-    --panel: #0b4644;
+    --background: #1b1c1b;
+    --foreground: #f1f0ed;
+    --card: #242524;
+    --card-foreground: #f1f0ed;
+    --popover: #272827;
+    --popover-foreground: #f1f0ed;
+    --primary: #ff9470;
+    --primary-foreground: #151515;
+    --secondary: #343534;
+    --secondary-foreground: #f1f0ed;
+    --muted: #242524;
+    --muted-foreground: #b3b2ad;
+    --accent: #3b2a23;
+    --accent-foreground: #ffc3ad;
+    --destructive: #ff9f9f;
+    --border: #393a38;
+    --input: #82827d;
+    --ring: #ff9470;
+    --brand-ink: #ff9470;
+    --panel: #0c0d0c;
   }
 }
 
@@ -86,6 +116,8 @@
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
   --color-panel: var(--panel);
+  --color-button: var(--button);
+  --color-button-foreground: var(--button-foreground);
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 2px);

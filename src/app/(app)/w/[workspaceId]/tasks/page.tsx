@@ -6,7 +6,7 @@ import { NewTask, type TaskView, TaskItem } from "./task-item";
 
 export const metadata: Metadata = { title: "Tasks" };
 
-export default async function TasksPage({ params }: { params: Promise<{ workspaceId: string }> }) {
+export default async function TasksPage({ params, searchParams }: { params: Promise<{ workspaceId: string }>; searchParams: Promise<{ new?: string }> }) {
   const workspace = await loadWorkspace((await params).workspaceId);
   const tasks: TaskView[] = (await TaskModel.find({ workspaceId: workspace._id }).sort({ _id: 1 })).map((t) => ({
     id: t.id,
@@ -31,7 +31,7 @@ export default async function TasksPage({ params }: { params: Promise<{ workspac
           {tasks.map((t, i) => <span key={t.id} className={`flex-1 rounded-full ${i < done ? "bg-primary" : "bg-secondary"}`} />)}
         </div>
       )}
-      <NewTask workspaceId={workspace.id} tasks={tasks} />
+      <NewTask workspaceId={workspace.id} tasks={tasks} startOpen={"new" in (await searchParams)} />
       {milestones.map((milestone) => {
         const group = tasks.filter((t) => t.milestone === milestone);
         return (
