@@ -36,8 +36,8 @@ export type ScenarioResult = {
   profitCents: number;
   /** Starting costs plus the losses of the first 12 months. */
   cashNeededCents: number;
-  /** Cash position after each of the first 12 months, starting costs included. */
-  cashByMonth: number[];
+  /** Net cash flow since the start, after each of the first 12 months: income minus all costs, starting costs included. */
+  netCashByMonth: number[];
   /** Months until the starting costs are earned back. null when that never happens. */
   paybackMonths: number | null;
 };
@@ -62,7 +62,7 @@ export function calculateFinance(inputs: FinanceInputs) {
       variableCents: units * variablePerUnitCents,
       profitCents,
       cashNeededCents: startupCents + Math.max(0, -profitCents) * 12,
-      cashByMonth: Array.from({ length: 12 }, (_, i) => profitCents * (i + 1) - startupCents),
+      netCashByMonth: Array.from({ length: 12 }, (_, i) => profitCents * (i + 1) - startupCents),
       paybackMonths: profitCents > 0 ? Math.ceil(startupCents / profitCents) : null,
     };
   };
@@ -79,6 +79,21 @@ export function calculateFinance(inputs: FinanceInputs) {
       optimistic: scenario("optimistic"),
     },
   };
+}
+
+/**
+ * The first year in two different figures that must never be mixed up:
+ * - net: net cash flow, what the business itself earned minus everything it spent.
+ * - balance: cash balance, the founder's starting money plus that net cash flow.
+ *   null when the founder has not said how much money there is.
+ * Position 0 is the opening day, position 12 the end of the first year.
+ */
+export function cashOutlook(finance: ReturnType<typeof calculateFinance>, startingCents: number | null) {
+  const outlook = (name: Scenario) => {
+    const net = [-finance.startupCents, ...finance.scenarios[name].netCashByMonth];
+    return { net, balance: startingCents === null ? null : net.map((cents) => startingCents + cents) };
+  };
+  return { conservative: outlook("conservative"), base: outlook("base"), optimistic: outlook("optimistic") };
 }
 
 /**

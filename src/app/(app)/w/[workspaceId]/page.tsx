@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
+import { BreakEven } from "@/components/break-even";
 import { Button } from "@/components/ui/button";
-import { SCENARIOS, type Scenario, calculateFinance } from "@/lib/finance";
+import { SCENARIOS, type Scenario, calculateFinance, cashOutlook } from "@/lib/finance";
 import { loadWorkspace } from "@/lib/load-workspace";
 import { formatMoney } from "@/lib/money";
 import { formatDate } from "@/lib/source-links";
@@ -12,7 +13,6 @@ import { ReportModel } from "@/models/report";
 import { RiskModel } from "@/models/risk";
 import { OPEN_STATUSES, RUN_KINDS, RUN_STATUSES, RunModel } from "@/models/run";
 import { TaskModel } from "@/models/task";
-import { BreakEven } from "./break-even";
 import { CashChart } from "./cash-chart";
 
 const link = "font-medium text-primary underline";
@@ -49,10 +49,9 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
   ];
   const missing = facts.filter(([, value]) => !value).map(([label]) => label.toLowerCase());
 
-  const budget = workspace.budgetCents;
-  const moneyLines = finance && Object.fromEntries(
-    SCENARIOS.map((s) => [s, [-finance.startupCents, ...finance.scenarios[s].cashByMonth].map((cents) => cents + (budget ?? 0))]),
-  ) as Record<Scenario, number[]>;
+  const budget = workspace.budgetCents ?? null;
+  const outlook = finance && cashOutlook(finance, budget);
+  const moneyLines = outlook && (Object.fromEntries(SCENARIOS.map((s) => [s, outlook[s].balance ?? outlook[s].net])) as Record<Scenario, number[]>);
 
   return (
     <div className="space-y-6">
@@ -82,12 +81,14 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
       {finance && <BreakEven finance={finance} money={money} />}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        {moneyLines && (
-          <Panel title={budget == null ? "Cash in the first year" : "Your money in the first year"} href={`${base}/finances`} more="Open finances">
+        {outlook && moneyLines && (
+          <Panel title={budget === null ? "Net cash flow in the first year" : "Cash balance in the first year"} href={`${base}/finances`} more="Open finances">
             <p className="mb-4 text-sm text-muted-foreground">
-              {budget == null ? "What the business has earned or cost so far, starting costs included." : `Starting from the ${money(budget)} you have, after the starting costs.`}
+              {budget === null
+                ? "Income minus all costs, starting costs included. Add the money you have to the business profile to see your cash balance."
+                : `Your starting money plus the net cash flow. As expected after 12 months: ${money(budget)} ${(outlook.base.net[12] ?? 0) < 0 ? "−" : "+"} ${money(Math.abs(outlook.base.net[12] ?? 0))} = ${money(outlook.base.balance?.[12] ?? 0)}.`}
             </p>
-            <CashChart currency={workspace.currency} lines={moneyLines} />
+            <CashChart label={budget === null ? "Net cash flow" : "Cash balance"} currency={workspace.currency} lines={moneyLines} />
           </Panel>
         )}
         {tasks.length > 0 && (

@@ -1,20 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import type { SourceLinks } from "@/components/claims";
+import { BasisLabel, type SourceLinks } from "@/components/claims";
 import { Field } from "@/components/field";
 import { Notice } from "@/components/notice";
 import { Select } from "@/components/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAction } from "@/components/use-action";
-import { COST_TYPES, type CostItem, type CostType, SCENARIOS, SCENARIO_NAMES, type Scenario, calculateFinance } from "@/lib/finance";
+import { COST_TYPES, type CostItem, type CostType, SCENARIOS, SCENARIO_NAMES, type Scenario, calculateFinance, cashOutlook } from "@/lib/finance";
 import { formatMoney, parseMoney } from "@/lib/money";
 
 type CostRow = { label: string; type: CostType; amount: string; basis: CostItem["basis"]; sourceRefs: string[] };
 export type FinanceForm = { unitName: string; price: string; monthlyUnits: Record<Scenario, string>; costs: CostRow[] };
-
-const BASIS = { source: "From a source", founder: "Your estimate", assumption: "AI assumption", actual: "Confirmed amount" };
 
 type Props = { workspaceId: string; currency: string; budgetCents: number | null; initial: FinanceForm; sources: SourceLinks };
 
@@ -42,6 +40,7 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
     costs: form.costs.map(({ amount, ...c }) => ({ ...c, amountCents: parseMoney(amount) ?? 0 })),
   };
   const result = calculateFinance(inputs);
+  const outlook = cashOutlook(result, budgetCents);
   const money = (cents: number) => formatMoney(cents, currency);
 
   return (
@@ -68,8 +67,19 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
               <Row label="Costs of the sales" values={SCENARIOS.map((s) => money(result.scenarios[s].variableCents))} />
               <Row label="Fixed costs" values={SCENARIOS.map(() => money(result.fixedCents))} />
               <Row label="Profit" strong values={SCENARIOS.map((s) => money(result.scenarios[s].profitCents))} />
-              <Row label="Cash after 6 months" values={SCENARIOS.map((s) => money(result.scenarios[s].cashByMonth[5] ?? 0))} />
-              <Row label="Cash after 12 months" values={SCENARIOS.map((s) => money(result.scenarios[s].cashByMonth[11] ?? 0))} />
+            </tbody>
+            <tbody className="divide-y border-t-2 border-input">
+              <tr className="text-left">
+                <th scope="rowgroup" colSpan={4} className="p-3 pt-5 font-medium">In the first year</th>
+              </tr>
+              <Row label="Net cash flow after 6 months" hint="Income minus all costs, starting costs included" values={SCENARIOS.map((s) => money(outlook[s].net[6] ?? 0))} />
+              <Row label="Net cash flow after 12 months" values={SCENARIOS.map((s) => money(outlook[s].net[12] ?? 0))} />
+              {budgetCents !== null && (
+                <>
+                  <Row label="Your starting money" values={SCENARIOS.map(() => money(budgetCents))} />
+                  <Row label="Cash balance after 12 months" hint="Starting money plus net cash flow" strong values={SCENARIOS.map((s) => money(outlook[s].balance?.[12] ?? 0))} />
+                </>
+              )}
               <Row label="Starting costs earned back" values={SCENARIOS.map((s) => {
                 const months = result.scenarios[s].paybackMonths;
                 return months === null ? "Never" : `${months} months`;
@@ -118,10 +128,7 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
                 <Input aria-label={`Cost ${i + 1} amount`} inputMode="decimal" value={cost.amount} onChange={(e) => updateCost(i, { amount: e.target.value })} />
                 <Button type="button" variant="outline" aria-label={`Remove ${cost.label || `cost ${i + 1}`}`} onClick={() => update({ costs: form.costs.filter((_, at) => at !== i) })}>Remove</Button>
               </div>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {BASIS[cost.basis]}{" "}
-                {cost.sourceRefs.map((ref) => sources[ref] && <a key={ref} href={sources[ref].url} target="_blank" rel="noopener noreferrer nofollow" className="mr-2 text-primary underline">{sources[ref].title}</a>)}
-              </p>
+              <BasisLabel basis={cost.basis} founderText="Your estimate" sourceRefs={cost.sourceRefs} sources={sources} />
             </li>
           ))}
         </ul>
@@ -136,10 +143,13 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
 
 const wholeNumber = (text: string) => (/^\d{1,7}$/.test(text.trim()) ? Number(text) : 0);
 
-function Row({ label, values, strong }: { label: string; values: string[]; strong?: boolean }) {
+function Row({ label, hint, values, strong }: { label: string; hint?: string; values: string[]; strong?: boolean }) {
   return (
     <tr className={strong ? "font-semibold" : "font-normal"}>
-      <th scope="row" className="p-3 text-left [font-weight:inherit]">{label}</th>
+      <th scope="row" className="p-3 text-left [font-weight:inherit]">
+        {label}
+        {hint && <span className="block text-xs font-normal text-muted-foreground">{hint}</span>}
+      </th>
       {values.map((value, i) => <td key={i} className={`p-3 text-right whitespace-nowrap ${value.includes("-") ? "text-destructive" : ""}`}>{value}</td>)}
     </tr>
   );

@@ -4,13 +4,13 @@ import { useState } from "react";
 import { SCENARIOS, SCENARIO_NAMES, type Scenario } from "@/lib/finance";
 import { formatMoney } from "@/lib/money";
 
-type Props = { currency: string; /** Cents at the start and after each of the 12 months. */ lines: Record<Scenario, number[]> };
+type Props = { /** What the amounts are: net cash flow or cash balance. */ label: string; currency: string; /** Cents at the start and after each of the 12 months. */ lines: Record<Scenario, number[]> };
 
 const MONTHS = 12;
 const x = (month: number) => (month / MONTHS) * 100;
 
 /** Three possible first years. The expected one stands out, the other two show the range. */
-export function CashChart({ currency, lines }: Props) {
+export function CashChart({ label, currency, lines }: Props) {
   const [month, setMonth] = useState<number | null>(null);
   const all = [0, ...SCENARIOS.flatMap((s) => lines[s])];
   const top = Math.max(...all);
@@ -21,7 +21,7 @@ export function CashChart({ currency, lines }: Props) {
 
   return (
     <div>
-      <p className="font-medium">{shown === 0 ? "At opening" : `After ${shown} ${shown === 1 ? "month" : "months"}`}</p>
+      <p className="font-medium">{label} {shown === 0 ? "at opening" : `after ${shown} ${shown === 1 ? "month" : "months"}`}</p>
       <dl className="mt-2 grid grid-cols-3 gap-3">
         {SCENARIOS.map((s) => (
           <div key={s}>
@@ -40,7 +40,7 @@ export function CashChart({ currency, lines }: Props) {
         aria-valuemin={0}
         aria-valuemax={MONTHS}
         aria-valuenow={shown}
-        aria-valuetext={`Month ${shown}: ${SCENARIOS.map((s) => `${SCENARIO_NAMES[s]} ${money(lines[s][shown] ?? 0)}`).join(", ")}`}
+        aria-valuetext={`${label}, month ${shown}: ${SCENARIOS.map((s) => `${SCENARIO_NAMES[s]} ${money(lines[s][shown] ?? 0)}`).join(", ")}`}
         onKeyDown={(event) => {
           const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
           if (step) setMonth(Math.min(MONTHS, Math.max(0, shown + step)));
