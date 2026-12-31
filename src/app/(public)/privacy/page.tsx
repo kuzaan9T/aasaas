@@ -7,12 +7,13 @@ export default function PrivacyPage() {
   return (
     <Prose
       title="Privacy"
-      updated="30 December 2026"
+      updated="31 December 2026"
       sections={[
         [
           "What we store",
           [
             "Your name, email address, a protected form of your password that cannot be read back, and the business information you enter. From an uploaded document we keep only the text, not the file. For security we also store the IP address and browser type of each login session.",
+            "An idea you write on the home page stays in your own browser. We receive it only when you save it as a business. Your browser forgets it then, or after seven days.",
             "One cookie keeps you logged in. There is no advertising or visitor tracking.",
           ],
         ],

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ContinueIdea } from "@/components/saved-idea";
 import { Button } from "@/components/ui/button";
 import { requireUserPage } from "@/lib/session";
 import { STAGES } from "@/lib/workspace-schema";
@@ -20,13 +21,14 @@ export default async function WorkspacesPage() {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Your businesses</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Your businesses</h1>
         {workspaces.length > 0 && (
           <Button asChild>
             <Link href="/workspaces/new">Add a business</Link>
           </Button>
         )}
       </div>
+      <ContinueIdea />
       {workspaces.length === 0 ? (
         <div className="rounded-md border bg-card p-6">
           <p>You have not added a business yet. Start with the idea; the details can wait.</p>

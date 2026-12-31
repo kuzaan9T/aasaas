@@ -53,17 +53,38 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
   const outlook = finance && cashOutlook(finance, budget);
   const moneyLines = outlook && (Object.fromEntries(SCENARIOS.map((s) => [s, outlook[s].balance ?? outlook[s].net])) as Record<Scenario, number[]>);
 
+  // Decisions first, then the work itself, then what could go wrong. Everything here links to where it can be done.
+  const [task] = next;
+  const [risk] = risks;
+  const priorities = [
+    ...open.map((run) => ({
+      href: pathOf(run),
+      title: run.input.question ?? RUN_KINDS[run.kind],
+      why: RUN_STATUSES[run.status],
+    })),
+    ...(task ? [{ href: `${base}/tasks`, title: task.title, why: ["Next task", task.dueDate && `due ${task.dueDate}`].filter(Boolean).join(", ") }] : []),
+    ...(risk ? [{ href: `${base}/risks`, title: risk.title, why: "High risk that is still open" }] : []),
+    ...(summary && budget === null ? [{ href: `${base}/profile`, title: "Add the money you can start with", why: "Without it there is no cash balance" }] : []),
+  ].slice(0, 4);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {open.some((r) => r.status === "queued" || r.status === "running") && <AutoRefresh />}
-      {open.length > 0 && (
-        <section className="rounded-lg border-2 border-brand bg-card p-5">
-          <h2 className="font-semibold">Happening now</h2>
-          <ul className="mt-1 space-y-1">
-            {open.map((run) => (
-              <li key={run.id} className="break-words">
-                <Link href={pathOf(run)} className={link}>{run.input.question ?? RUN_KINDS[run.kind]}</Link>
-                <span className="text-muted-foreground"> {RUN_STATUSES[run.status].toLowerCase()}</span>
+      {priorities.length > 0 && (
+        <section>
+          <h2 className="text-2xl font-semibold tracking-tight">Right now</h2>
+          <ul className="mt-3 divide-y border-y">
+            {priorities.map(({ href, title, why }) => (
+              <li key={href + title}>
+                <Link href={href} className="group flex items-center gap-4 py-3.5">
+                  <span className="min-w-0 flex-1">
+                    <span className="font-semibold break-words text-primary group-hover:underline">{title}</span>
+                    <span className="block text-sm text-muted-foreground">{why}</span>
+                  </span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 shrink-0 fill-none stroke-primary stroke-2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M6 3l5 5-5 5" />
+                  </svg>
+                </Link>
               </li>
             ))}
           </ul>
@@ -80,7 +101,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
       )}
       {finance && <BreakEven finance={finance} money={money} />}
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid gap-x-10 gap-y-10 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {outlook && moneyLines && (
           <Panel title={budget === null ? "Net cash flow in the first year" : "Cash balance in the first year"} href={`${base}/finances`} more="Open finances">
             <p className="mb-4 text-sm text-muted-foreground">
@@ -155,7 +176,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
 
 function Panel({ title, href, more, children }: { title: string; href: string; more: string; children: React.ReactNode }) {
   return (
-    <section className="min-w-0 rounded-lg border bg-card p-5 sm:p-6">
+    <section className="min-w-0 border-t-2 border-foreground/80 pt-4">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 className="text-lg font-semibold">{title}</h2>
         <Link href={href} className={`text-sm ${link}`}>{more}</Link>

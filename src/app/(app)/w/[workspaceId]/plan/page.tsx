@@ -53,7 +53,7 @@ export default async function PlanPage({ params, searchParams }: Props) {
       )}
       {run?.status === "awaiting_information" && <QuestionsForm url={`${api}/${run.id}`} questions={run.questions} />}
       {run?.status === "awaiting_approval" && (
-        <section className="rounded-md border-2 border-primary bg-card p-5">
+        <section className="rounded-lg border-2 border-primary bg-card p-5 sm:p-6">
           <h2 className="text-lg font-semibold">{run.kind === "update" ? "Your plan has a proposed update" : "Your plan is ready for review"}</h2>
           <p className="mt-1">
             Read the drafts below. When you approve, they become your current plan, the figures are saved and the proposed
@@ -83,7 +83,7 @@ export default async function PlanPage({ params, searchParams }: Props) {
           </nav>
           <article className="min-w-0 space-y-8">
             <header>
-              <h2 className="text-xl font-semibold">{AGENTS[selected].report}</h2>
+              <h2 className="text-2xl font-semibold tracking-tight">{AGENTS[selected].report}</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 By the {AGENTS[selected].name}, version {report.version}, {formatDate(report.createdAt)}. {STATUS[report.status]}.
               </p>

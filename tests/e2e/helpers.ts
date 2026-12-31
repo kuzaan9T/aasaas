@@ -48,12 +48,18 @@ export async function signUp(page: Page) {
   return email;
 }
 
+/** Fills in the guided form, up to and including "Create business". */
 export async function addLaundry(page: Page) {
+  const next = () => page.getByRole("button", { name: "Continue" }).click();
   await page.goto("/workspaces/new");
   await page.getByLabel("Business name").fill("Laundry delivery");
   await page.getByLabel("What do you want to do?").fill("Collect laundry from homes and return it clean the next day.");
+  await next();
   await page.getByLabel("City").fill("Mogadishu");
   await page.getByLabel("Money available to start").fill("1000");
+  await next();
+  await next();
+  await expect(page.getByText("USD 1000")).toBeVisible();
   await page.getByRole("button", { name: "Create business" }).click();
   await expect(page.getByRole("heading", { name: "Laundry delivery" })).toBeVisible();
 }

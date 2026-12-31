@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { pageAfterLogin } from "@/lib/draft";
 import { Notice } from "./notice";
 
 /** Sends the visitor to Google. Google sends them back logged in. New visitors get an account. */
@@ -14,7 +15,7 @@ export function GoogleButton() {
     setBusy(true);
     setFailed(false);
     const { error } = await authClient.signIn
-      .social({ provider: "google", callbackURL: "/workspaces", errorCallbackURL: "/login" })
+      .social({ provider: "google", callbackURL: pageAfterLogin(), errorCallbackURL: "/login" })
       .catch(() => ({ error: true }));
     if (!error) return; // the browser is on its way to Google
     setFailed(true);

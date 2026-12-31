@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectNoSidewaysScroll, logIn, openEmailedLink, register, visitor } from "./helpers";
+import { addLaundry, expectNoSidewaysScroll, logIn, openEmailedLink, register, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
@@ -11,13 +11,10 @@ test("register, confirm, add a business, log out and find it again", async ({ pa
   await expect(page.getByRole("heading", { name: "Your businesses" })).toBeVisible();
 
   await page.getByRole("link", { name: "Add your first business" }).click();
-  await page.getByRole("button", { name: "Create business" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Enter a name")).toBeVisible();
-  await page.getByLabel("Business name").fill("Laundry delivery");
-  await page.getByLabel("What do you want to do?").fill("Collect laundry from homes and return it clean the next day.");
-  await page.getByLabel("City").fill("Mogadishu");
-  await page.getByLabel("Money available to start").fill("1000");
-  await page.getByRole("button", { name: "Create business" }).click();
+  await addLaundry(page);
+  await page.getByRole("link", { name: "Overview" }).click();
   await expect(page.getByText("USD 1,000.00")).toBeVisible();
   const url = page.url();
 

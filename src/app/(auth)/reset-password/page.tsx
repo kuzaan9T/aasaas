@@ -8,7 +8,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   const { token } = await searchParams;
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">Choose a new password</h1>
+      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Choose a new password</h1>
       {token ? (
         <ResetPasswordForm token={token} />
       ) : (

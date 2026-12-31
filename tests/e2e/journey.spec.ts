@@ -11,7 +11,6 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   const email = await signUp(page);
   await addLaundry(page);
 
-  await page.getByRole("link", { name: "Plan this business" }).click();
   await page.getByRole("button", { name: "Start planning" }).click();
   await page.getByLabel("How many hours a day can you work?").fill("Six hours", working);
   await page.getByRole("button", { name: "Continue planning" }).click();

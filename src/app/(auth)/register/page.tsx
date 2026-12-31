@@ -9,11 +9,12 @@ import { RegisterForm } from "./register-form";
 
 export const metadata: Metadata = { title: "Create an account" };
 
-export default async function RegisterPage() {
-  if (await getUser()) redirect("/workspaces");
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ idea?: string }> }) {
+  // Someone who is already logged in goes straight on with the idea from the home page.
+  if (await getUser()) redirect((await searchParams).idea ? "/workspaces/new" : "/workspaces");
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">Create an account</h1>
+      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Create an account</h1>
       {getGoogleKeys() && <GoogleButton />}
       {isRegistrationOpen() ? <RegisterForm /> : <Notice>Registration is not open yet. Please come back later.</Notice>}
       <p className="mt-6 text-sm text-muted-foreground">

@@ -7,8 +7,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   await requireUserPage();
   return (
     <>
-      <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-7xl items-center gap-5 px-4 py-3 text-sm">
+      <header className="border-b">
+        <div className="mx-auto flex max-w-7xl items-center h-16 gap-5 px-4 text-sm font-medium sm:gap-8 sm:px-6">
           <span className="mr-auto">
             <Logo href="/workspaces" />
           </span>
@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <LogoutButton />
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:py-8">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">{children}</main>
     </>
   );
 }

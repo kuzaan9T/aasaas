@@ -67,10 +67,10 @@ export function CashChart({ label, currency, lines }: Props) {
             />
           ))}
         </svg>
-        <span style={{ top: `${y(0)}%` }} className={`absolute left-0 bg-card pr-1 text-xs text-muted-foreground ${y(0) > 50 ? "-translate-y-full" : ""}`}>{money(0)}</span>
+        <span style={{ top: `${y(0)}%` }} className={`absolute left-0 bg-background pr-1 text-xs text-muted-foreground ${y(0) > 50 ? "-translate-y-full" : ""}`}>{money(0)}</span>
         {month !== null &&
           SCENARIOS.map((s) => (
-            <span key={s} aria-hidden="true" style={{ left: `${x(month)}%`, top: `${y(lines[s][month] ?? 0)}%` }} className={`absolute size-2.5 -translate-1/2 rounded-full ring-2 ring-card ${STYLE[s].dot}`} />
+            <span key={s} aria-hidden="true" style={{ left: `${x(month)}%`, top: `${y(lines[s][month] ?? 0)}%` }} className={`absolute size-2.5 -translate-1/2 rounded-full ring-2 ring-background ${STYLE[s].dot}`} />
           ))}
       </div>
       <div aria-hidden="true" className="mt-2 flex justify-between text-xs text-muted-foreground">

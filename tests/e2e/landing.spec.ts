@@ -1,14 +1,80 @@
-import { expect, test } from "@playwright/test";
-import { expectNoSidewaysScroll } from "./helpers";
+import { type Page, expect, test } from "@playwright/test";
+import { expectNoSidewaysScroll, logIn, openEmailedLink, register, visitor } from "./helpers";
 
-test("the home page shows the product and says that it is an example", async ({ page }) => {
+test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
+
+const IDEA = "I want to open a bakery in Garowe. I have $2,500 and an oven.";
+const field = (page: Page) => page.getByLabel("Your business idea");
+const submit = (page: Page) => page.getByRole("button", { name: "Continue with this idea" }).click();
+
+test("the photographs change without losing the idea, and load only when they are opened", async ({ page }) => {
+  const photographs: string[] = [];
+  page.on("request", (r) => r.resourceType() === "image" && photographs.push(r.url()));
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What business would you start?");
+  await expect(page.getByRole("img", { name: /blue woven fabric/ })).toBeVisible();
+  expect(photographs.filter((url) => /cafe|delivery/.test(url))).toEqual([]);
+
+  // An example follows the photograph, but never replaces the visitor's own words.
+  await page.getByRole("button", { name: "Try an example" }).click();
+  await expect(field(page)).toHaveValue(/handwoven fabric/);
+  await field(page).fill(IDEA);
+  await page.getByRole("button", { name: "Next photograph" }).click();
+  await expect(page.getByText("A coffee shop")).toBeVisible();
+  await page.getByRole("button", { name: "Next photograph" }).click();
+  await expect(page.getByText("A delivery business")).toBeVisible();
+  await expect(field(page)).toHaveValue(IDEA);
+  await expect(page.getByRole("button", { name: "Try an example" })).toHaveCount(0);
+  await expectNoSidewaysScroll(page);
+});
+
+test("an idea from the home page is still there after registering, and starts no AI work", async ({ page }) => {
+  await page.goto("/");
+  await submit(page);
+  await expect(page.getByRole("alert").filter({ hasText: "Describe your idea first" })).toBeVisible();
+  await field(page).fill(IDEA);
+  await field(page).press("Enter");
+  await expect(page).toHaveURL(/register/);
+  await expect(page.getByText(IDEA)).toBeVisible();
+
+  const email = await register(page);
+  await openEmailedLink(page, email, "Confirm");
+  await expect(page).toHaveURL(/workspaces\/new/);
+  await expect(page.getByLabel("What do you want to do?")).toHaveValue(IDEA);
+  await page.getByLabel("Business name").fill("Garowe bakery");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText("We copied this from your description.")).toBeVisible();
+  await expect(page.getByLabel("City")).toHaveValue("Garowe");
+  await expect(page.getByLabel("Money available to start")).toHaveValue("2500");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText(IDEA)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await page.getByRole("button", { name: "Create business" }).click();
+  // Research waits for the visitor's own click.
+  await expect(page.getByRole("button", { name: "Start planning" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Businesses", exact: true }).click();
+  await expect(page.getByRole("link", { name: /Garowe bakery/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Continue with this idea" })).toHaveCount(0);
+
+  // Existing users log in and arrive at their new idea as well.
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page).toHaveURL(/login/);
+  await page.goto("/");
+  await field(page).fill("Repair phones at the market in Garowe.");
+  await submit(page);
+  await expect(page).toHaveURL(/register/);
+  await logIn(page, email);
+  await expect(page.getByLabel("What do you want to do?")).toHaveValue("Repair phones at the market in Garowe.");
+});
+
+test("the demo shows the product and says that it is an example", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Explore a demo" }).first().click();
   await expect(page.getByText("An example we wrote.")).toBeVisible();
-  await page.getByRole("link", { name: "See a debate" }).click();
   await expect(page.getByRole("heading", { name: /^Should I buy two washing machines/ })).toBeInViewport();
   await expect(page.getByText("The Financial Analyst changed position. One reply disagrees.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "At 100 sales a month you earn USD 75.00" })).toBeVisible();
   await expectNoSidewaysScroll(page);
-  await page.getByRole("link", { name: "Create an account" }).first().click();
-  await expect(page).toHaveURL(/register/);
 });

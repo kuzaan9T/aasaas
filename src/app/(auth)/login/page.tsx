@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await getUser()) redirect("/workspaces");
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">Log in</h1>
+      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Log in</h1>
       {(await searchParams).error && (
         <div className="mb-6">
           <Notice>

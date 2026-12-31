@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { Notice } from "@/components/notice";
 import { authClient } from "@/lib/auth-client";
+import { pageAfterLogin } from "@/lib/draft";
 
 export function RegisterForm() {
   const [sentTo, setSentTo] = useState<string>();
@@ -25,7 +26,7 @@ export function RegisterForm() {
           name,
           email,
           password: newPassword,
-          callbackURL: "/workspaces",
+          callbackURL: pageAfterLogin(),
         });
         if (error) return error.message ?? "The account could not be created. Please try again.";
         setSentTo(email);

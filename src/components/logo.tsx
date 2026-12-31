@@ -6,7 +6,7 @@ export function Logo({ href }: { href: string }) {
     <Link href={href} className="inline-flex items-center gap-2 text-lg font-semibold text-primary">
       <svg viewBox="5 5 22 22" className="h-6" aria-hidden="true">
         <path fill="currentColor" d="M13.6 5h4.8L25 20h-4.9L16 10.2 11.9 20H7z" />
-        <path fill="#d99a26" d="M5 22h22v5H5z" />
+        <path className="fill-brand" d="M5 22h22v5H5z" />
       </svg>
       Aasaas
     </Link>

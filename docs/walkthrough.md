@@ -18,6 +18,21 @@ Written to help you explain the code. Each part says what it does, how, why, and
 - *Can someone take over an account through Google?* An existing account is linked only if Google **and** we have both confirmed the same email address.
 - *How are passwords stored?* As a hash, which cannot be turned back into the password.
 
+### The idea on the home page
+
+**Main files:** `src/app/(public)/hero.tsx`, `src/lib/draft.ts`, `src/lib/read-idea.ts`, `src/app/(app)/workspaces/new/new-business.tsx`
+
+**What:** a visitor describes an idea before having an account, and finds it again after logging in.
+
+**How:** `saveDraft` keeps the text in the browser (`localStorage`). After login, `pageAfterLogin` sees that there is an idea and opens the form for a new business with the text filled in. `readIdea` finds the city and the money with simple rules. The visitor checks everything, saves, and starts the research with a separate click.
+
+**You may be asked**
+- *Why not save the idea in the database?* We would store text from strangers who may never register. The browser is enough.
+- *Can a visitor without an account spend our AI money?* No. The home page calls no AI and no API of ours. Research needs an account, a saved business and a click on "Start planning".
+- *What if the confirmation email is opened on another device?* The idea stays in the first browser. The page says so, and it appears there after logging in.
+- *Why does `readIdea` sometimes find nothing?* With two amounts or two cities it cannot know which one is right, so it leaves the field empty.
+- *Why do the other photographs load later?* Only the first one is needed at the start. The next one is downloaded when someone opens it.
+
 ### 2. Workspaces and access control
 
 **Main files:** `src/lib/workspaces.ts`, `src/lib/api.ts`, `src/models/workspace.ts`, `src/lib/workspace-schema.ts`
@@ -26,7 +41,7 @@ Written to help you explain the code. Each part says what it does, how, why, and
 
 **How:** a save goes through these steps:
 
-1. `WorkspaceForm` checks the input in the browser.
+1. `NewBusiness` (a new business, in steps) or `WorkspaceForm` (editing) checks the input in the browser.
 2. `apiRoute` checks the request came from our site and that the user is logged in.
 3. `requireWorkspace` loads the business by id **and** owner.
 4. `readBody` checks the input again with the same Zod schema.
@@ -109,7 +124,7 @@ Written to help you explain the code. Each part says what it does, how, why, and
 **You may be asked**
 - *Why alone first?* If they saw each other's answers they would tend to agree.
 - *Is the live activity real?* Yes. `buildDebate` only reads the steps the worker saved. The page asks for them again every 2.5 seconds while the agents work.
-- *Is the debate on the home page real?* It is an example we wrote, and the page says so. It uses the same components as the app (`src/app/(public)/example.ts`).
+- *Is the debate on the demo page real?* It is an example we wrote, and the page says so. It uses the same components as the app (`src/app/(public)/demo/example.ts`).
 - *Can they argue forever?* No. The rounds are fixed steps in the database.
 
 ### 8. Finances

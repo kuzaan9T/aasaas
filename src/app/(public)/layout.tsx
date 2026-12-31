@@ -3,17 +3,21 @@ import { Logo } from "@/components/logo";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-4xl flex-col px-4">
-      <header className="flex items-center justify-between py-5">
-        <Logo href="/" />
-        <Link href="/login" className="text-sm font-medium underline">
-          Log in
-        </Link>
+    <div className="flex min-h-dvh flex-col">
+      <header className="bg-background">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-5 px-4 text-sm font-medium sm:gap-8 sm:px-6 sm:text-base">
+          <span className="mr-auto"><Logo href="/" /></span>
+          <Link href="/demo" className="py-2 underline-offset-4 hover:underline">Explore a demo</Link>
+          <Link href="/login" className="py-2 underline-offset-4 hover:underline">Log in</Link>
+        </div>
       </header>
-      <main className="flex-1 py-10 sm:py-16">{children}</main>
-      <footer className="flex gap-6 border-t py-6 text-sm text-muted-foreground">
-        <Link href="/privacy">Privacy</Link>
-        <Link href="/terms">Terms</Link>
+      <main className="flex-1">{children}</main>
+      <footer className="border-t">
+        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-6 gap-y-2 px-4 py-6 text-sm text-muted-foreground sm:px-6">
+          <p className="mr-auto">The people in our photographs were made with AI. They are not customers.</p>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+        </div>
       </footer>
     </div>
   );

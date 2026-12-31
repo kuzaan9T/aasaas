@@ -9,7 +9,7 @@ export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">Reset your password</h1>
+      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Reset your password</h1>
       {sent ? (
         <Notice tone="success">If that address has an account, we have sent it a link to choose a new password.</Notice>
       ) : (
