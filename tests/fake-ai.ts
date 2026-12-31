@@ -7,8 +7,9 @@ import { AGENTS, type AgentId } from "@/agents/agents";
 // Stands in for OpenAI and Tavily over real HTTP, so tests cost nothing and the
 // real client code still runs. It exists only in tests, never in the app.
 
-type AiRequest = { model: string; instructions: string; input: string; text: { format: { name: string } } };
-type Reply = { status?: number; text?: string; refusal?: string; body?: unknown };
+type AiRequest = { stream?: boolean; reasoning?: { effort: string }; model: string; instructions: string; input: string; text: { format: { name: string } } };
+/** "cut" ends a stream before the answer is complete. */
+type Reply = { cut?: boolean; status?: number; text?: string; refusal?: string; body?: unknown };
 
 const task = (title: string, dependsOn: number[] = []) => ({ title, description: "A small first step.", priority: "high", milestone: "Test the idea", dependsOn });
 
@@ -131,13 +132,26 @@ export async function startFakeAi(port = 0) {
     const content = reply.refusal
       ? { type: "refusal", refusal: reply.refusal }
       : { type: "output_text", annotations: [], text: reply.text ?? JSON.stringify(answer) };
-    send(200, {
+    const result = {
       id: "resp_test",
       object: "response",
       status: "completed",
       output: [{ type: "message", id: "msg_test", role: "assistant", status: "completed", content: [content] }],
       usage: { input_tokens: 1_000, output_tokens: 500, total_tokens: 1_500 },
-    });
+    };
+    if (!body.stream) return send(200, result);
+    // The same answer in small pieces, like the real service. A question with "slowly" takes three seconds.
+    const text = ("text" in content && content.text) || "";
+    const pieces = text.match(/[\s\S]{1,12}/g) ?? [];
+    const pause = body.input.includes("slowly") ? 3_000 / pieces.length : 0;
+    response.writeHead(200, { "Content-Type": "text/event-stream" });
+    const event = (value: { type: string }) => response.write(`event: ${value.type}\ndata: ${JSON.stringify(value)}\n\n`);
+    for (const delta of pieces) {
+      event({ type: "response.output_text.delta", delta } as { type: string });
+      if (pause) await new Promise((done) => setTimeout(done, pause));
+    }
+    if (!reply.cut) event({ type: "response.completed", response: result } as { type: string });
+    response.end();
   });
   server.listen(port, "127.0.0.1");
   await once(server, "listening");

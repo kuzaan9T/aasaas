@@ -1,7 +1,7 @@
 import type { Types } from "mongoose";
 import { CounterModel, UsageModel } from "@/models/usage";
 import { getEnv } from "./env";
-import { AppError } from "./errors";
+import { AppError, NotChargedError } from "./errors";
 
 // Amounts are millionths of a dollar ("micros"), so small costs stay whole numbers.
 const MICROS = 1_000_000;
@@ -76,8 +76,14 @@ export async function withBudget<T>(
   }
   const usage = await UsageModel.create({ workspaceId, runId, service, reservedMicros: maxCostMicros });
 
-  // When the request fails we cannot know what was charged, so the reservation stays.
-  const { result, costMicros, inputTokens = 0, outputTokens = 0 } = await request();
+  // When a request fails we usually cannot know what was charged, so the reservation stays.
+  const { result, costMicros, inputTokens = 0, outputTokens = 0 } = await request().catch(async (error) => {
+    if (error instanceof NotChargedError) {
+      await giveBack([...reserved, day, month], -maxCostMicros);
+      await UsageModel.updateOne({ _id: usage._id }, { $set: { costMicros: 0 } });
+    }
+    throw error;
+  });
   await giveBack([...reserved, day, month], costMicros - maxCostMicros);
   await UsageModel.updateOne({ _id: usage._id }, { $set: { costMicros, inputTokens, outputTokens } });
   return result;

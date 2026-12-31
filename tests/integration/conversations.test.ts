@@ -5,9 +5,10 @@ import { POST as ADD_MEMORY } from "@/app/api/v1/account/memory/route";
 import { DELETE as RESET_AGENT, PUT as SAVE_AGENT } from "@/app/api/v1/account/team/[agent]/route";
 import { POST as OPEN_BOARDROOM } from "@/app/api/v1/workspaces/[workspaceId]/boardroom/route";
 import { POST as DECIDE } from "@/app/api/v1/workspaces/[workspaceId]/conversations/[conversationId]/proposals/[messageId]/route";
+import { GET as DRAFT } from "@/app/api/v1/workspaces/[workspaceId]/conversations/[conversationId]/draft/route";
 import { DELETE as REMOVE, GET as VIEW, POST as SEND } from "@/app/api/v1/workspaces/[workspaceId]/conversations/[conversationId]/route";
 import { GET as OPEN_TOPIC, POST as START } from "@/app/api/v1/workspaces/[workspaceId]/conversations/route";
-import { claimStep, createRun } from "@/engine/engine";
+import { claimStep, createRun, retryRun } from "@/engine/engine";
 import { findHandler } from "@/engine/handlers";
 import { processStep } from "@/engine/process-step";
 import type { ChatView } from "@/lib/chat-schema";
@@ -23,7 +24,7 @@ import { RiskModel } from "@/models/risk";
 import { RunModel } from "@/models/run";
 import { SourceModel } from "@/models/source";
 import { StepModel } from "@/models/step";
-import { CounterModel } from "@/models/usage";
+import { CounterModel, UsageModel } from "@/models/usage";
 import { type WorkspaceDoc, WorkspaceModel } from "@/models/workspace";
 import { startFakeAi } from "../fake-ai";
 import { setUpTestDb } from "../test-db";
@@ -210,5 +211,42 @@ describe("memory and the AI team", () => {
     await work();
     expect(ai.requests.some((r) => r.text.format.name === "boardroom_chair")).toBe(false);
     expect((await StepModel.find({ key: /^position/ })).map((s) => s.key).sort()).toEqual(["position:market_researcher", "position:marketing_strategist"]);
+  });
+});
+
+describe("a fast answer", () => {
+  it("can be read while it is written, by its owner only, and leaves no draft behind", async () => {
+    const { data } = await send(START, "POST", {}, { agent: "project_manager", topic: null, text: "Explain it slowly" });
+    const ids = { conversationId: data.id as string };
+    expect((await send(DRAFT, "GET", ids)).data).toEqual({ draft: "" });
+    const working = work();
+    await vi.waitFor(async () => expect((await send(DRAFT, "GET", ids)).data.draft).toMatch(/^A lower price/), { timeout: 5_000 });
+    getUser.mockResolvedValue(bilal);
+    expect((await send(DRAFT, "GET", ids)).status).toBe(404);
+    getUser.mockResolvedValue(amina);
+    await working;
+    expect((await send(DRAFT, "GET", ids)).data).toEqual({ draft: null });
+    expect((await view(ids.conversationId)).messages.at(-1)?.text).toBe("A lower price needs more customers to earn the same.");
+    expect((await StepModel.findOne({ key: "reply:project_manager" }))?.draft).toBeNull();
+    expect(ai.requests.at(-1)).toMatchObject({ stream: true, reasoning: { effort: "low" }, model: "gpt-6.1-terra" });
+  });
+
+  it("explains missing credit at once, spends nothing, and works again after a click", async () => {
+    ai.replyOnce("conversation_reply", { status: 429, body: { error: { type: "insufficient_quota", code: "credit_balance_exhausted", message: "x" } } });
+    const id = await ask("How many bags do I need?");
+    const { run } = await view(id);
+    expect(run?.error).toBe("The AI service is temporarily unavailable. Please try again later.");
+    expect(ai.requests).toHaveLength(1);
+    expect((await CounterModel.find({ _id: /^ai-/ })).map((c) => c.value)).toEqual([0, 0, 0]);
+    expect((await UsageModel.findOne())?.costMicros).toBe(0);
+    await retryRun((await RunModel.findById(run?.id))!);
+    await work();
+    expect((await view(id)).messages).toHaveLength(2);
+  });
+
+  it("starts again when the connection is lost halfway", async () => {
+    ai.replyOnce("conversation_reply", { cut: true });
+    expect((await view(await ask("How many bags do I need?"))).messages).toHaveLength(2);
+    expect(ai.requests).toHaveLength(2);
   });
 });

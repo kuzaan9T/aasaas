@@ -116,6 +116,7 @@ export async function claimStep(now = new Date(), lane?: "conversations" | "work
         claimToken: randomUUID(),
         leaseUntil: new Date(now.getTime() + LEASE_MS),
         startedAt: now,
+        draft: null,
         error: null,
       },
       $inc: { attempts: 1 },
@@ -135,9 +136,20 @@ export async function renewLease(step: StepDoc, now = new Date()) {
   return (await StepModel.updateOne(ownedBy(step), { $set: { leaseUntil } })).matchedCount === 1;
 }
 
+/** Saves an unfinished answer at most four times a second, so that the founder can read along. */
+export function draftSaver(step: StepDoc, everyMs = 250) {
+  let nextAt = 0;
+  return (draft: string) => {
+    if (!draft || Date.now() < nextAt) return;
+    nextAt = Date.now() + everyMs;
+    // Losing one of these is harmless: the next one contains more, and the final answer is saved separately.
+    StepModel.updateOne({ ...ownedBy(step), $expr: { $lt: [{ $strLenCP: { $ifNull: ["$draft", ""] } }, [...draft].length] } }, { $set: { draft } }).catch(() => {});
+  };
+}
+
 export async function completeStep(step: StepDoc, output: unknown) {
   const result = await StepModel.updateOne(ownedBy(step), {
-    $set: { status: "completed", output, finishedAt: new Date(), claimToken: null, leaseUntil: null },
+    $set: { status: "completed", output, draft: null, finishedAt: new Date(), claimToken: null, leaseUntil: null },
   });
   if (result.matchedCount === 0) return false;
   await settleRun(step.runId);
@@ -151,6 +163,7 @@ export async function failStep(step: StepDoc, message: string, { retry }: { retr
     $set: {
       status: again ? "queued" : "failed",
       error: message,
+      draft: null,
       claimToken: null,
       leaseUntil: null,
       ...(again

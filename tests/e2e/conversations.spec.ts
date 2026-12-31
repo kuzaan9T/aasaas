@@ -76,3 +76,21 @@ test("rename an agent, talk to it and decide what it remembers", async ({ page }
   await expect(page.getByText("No notes match your search.")).toBeVisible();
   await expectNoSidewaysScroll(page);
 });
+
+test("a question shows at once, and the answer appears while it is written", async ({ page }) => {
+  await signUp(page);
+  await addLaundry(page);
+  await openSection(page, "Overview");
+  await page.getByLabel("Ask about your business").fill("Explain it slowly");
+  await page.keyboard.press("Enter");
+  const panel = page.getByRole("dialog", { name: "Project Manager" });
+  await expect(panel.getByText(/^A lower price/)).toBeVisible();
+  await expect(panel.getByRole("article")).toHaveCount(0); // it is not finished yet
+  await expect(panel.getByRole("article")).toHaveText(/earn the same\./, { timeout: 20_000 });
+  await panel.getByLabel("Your question").fill("And slowly again?");
+  await page.keyboard.press("Enter");
+  await expect(panel.getByText("And slowly again?")).toBeVisible({ timeout: 1_000 });
+  await expect(panel.getByLabel("Your question")).toHaveValue("");
+  await expect(panel.getByRole("article")).toHaveCount(2, { timeout: 20_000 });
+  await expect(panel.getByText("And slowly again?")).toHaveCount(1);
+});

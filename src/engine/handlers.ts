@@ -44,7 +44,7 @@ import { ReportModel } from "@/models/report";
 import { type RunDoc, RunModel } from "@/models/run";
 import { type StepDoc, StepModel } from "@/models/step";
 import { type WorkspaceDoc, WorkspaceModel } from "@/models/workspace";
-import { addSteps, completeFounderStep } from "./engine";
+import { addSteps, completeFounderStep, draftSaver } from "./engine";
 import type { StepHandler } from "./process-step";
 
 const MAX_QUESTIONS = 5;
@@ -90,8 +90,9 @@ function ask<T extends z.ZodType>(
   const isConversation = job.run.kind === "conversation";
   return askAi({
     spender: { workspaceId: job.workspace._id, runId: job.run._id, isConversation },
-    ...(isConversation && { maxOutputTokens: MAX_REPLY_TOKENS }),
-    tier: AGENTS[agent].tier,
+    // A founder waits for this answer, so it uses the faster model and is shown while it is written.
+    ...(isConversation && { maxOutputTokens: MAX_REPLY_TOKENS, onDraft: draftSaver(job.step) }),
+    tier: isConversation ? "standard" : AGENTS[agent].tier,
     instructions: instructionsFor(agent, founder ? `${task}\n\n${FOUNDER_RULE}` : task),
     input: founder ? { ...input, founderPreferences: founder } : input,
     schema,

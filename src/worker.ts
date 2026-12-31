@@ -12,6 +12,7 @@ import { checkTasks } from "./lib/notifications";
 const CONCURRENCY = 3; // Operations, Financial and Marketing run side by side
 const CONVERSATIONS = 2;
 const IDLE_MS = 2_000;
+const IDLE_CONVERSATIONS_MS = 250; // someone is waiting for the answer
 const RECOVER_EVERY_MS = 30_000;
 const CHECK_TASKS_EVERY_MS = 15 * 60_000;
 
@@ -37,7 +38,7 @@ async function loop(task: () => Promise<number>) {
 
 async function takeOneStep(lane: "conversations" | "work") {
   const step = await claimStep(new Date(), lane);
-  if (!step) return lane === "work" ? IDLE_MS : IDLE_MS / 2;
+  if (!step) return lane === "work" ? IDLE_MS : IDLE_CONVERSATIONS_MS;
   await processStep(step, findHandler(step.key));
   return 0;
 }

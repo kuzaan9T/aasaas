@@ -3,7 +3,8 @@ import { zodTextFormat } from "openai/helpers/zod";
 import type { z } from "zod";
 import { type Spender, tokenCostMicros, withBudget } from "@/lib/budget";
 import { getEnv } from "@/lib/env";
-import { AppError } from "@/lib/errors";
+import { AppError, NotChargedError } from "@/lib/errors";
+import { partialAnswer } from "@/lib/partial-answer";
 import { removeLabels } from "./agents";
 
 const MAX_OUTPUT_TOKENS = 12_000;
@@ -20,6 +21,8 @@ export type AskOptions<T extends z.ZodType> = {
   check?: (value: z.output<T>) => string[];
   signal: AbortSignal;
   maxOutputTokens?: number;
+  /** For conversations: the model thinks less, and this receives the answer while it is being written. */
+  onDraft?: (answer: string) => void;
 };
 
 /** Asks the model for an answer in a fixed shape. An invalid answer gets one chance to be repaired. */
@@ -54,19 +57,18 @@ async function requestOnce<T extends z.ZodType>(options: AskOptions<T>, input: s
     async () => {
       // No automatic retries here: every request must pass the budget check first.
       const client = new OpenAI({ apiKey: env.OPENAI_API_KEY, maxRetries: 0, timeout: 170_000 });
-      const result = await client.responses
-        .create(
-          {
-            model,
-            instructions: options.instructions,
-            input,
-            text: { format },
-            max_output_tokens: maxOutputTokens,
-            store: false, // do not keep the founder's data at OpenAI for later viewing
-          },
-          { signal: options.signal },
-        )
-        .catch(explainFailure);
+      const body = {
+        model,
+        instructions: options.instructions,
+        input,
+        text: { format },
+        max_output_tokens: maxOutputTokens,
+        store: false, // do not keep the founder's data at OpenAI for later viewing
+      };
+      const { onDraft, signal } = options;
+      const result = await (onDraft
+        ? readStream(await client.responses.create({ ...body, reasoning: { effort: "low" }, stream: true }, { signal }).catch(explainFailure), onDraft)
+        : client.responses.create(body, { signal }).catch(explainFailure));
       const inputTokens = result.usage?.input_tokens ?? maxInputTokens;
       const outputTokens = result.usage?.output_tokens ?? maxOutputTokens;
       return { result, inputTokens, outputTokens, costMicros: tokenCostMicros(model, inputTokens, outputTokens) };
@@ -75,7 +77,7 @@ async function requestOnce<T extends z.ZodType>(options: AskOptions<T>, input: s
 
   const refused = response.output.some((o) => o.type === "message" && o.content.some((c) => c.type === "refusal"));
   if (refused) throw new AppError(422, "The AI service declined this request. Please revise your information and try again.");
-  const text = response.output_text;
+  const text = response.output.flatMap((o) => (o.type === "message" ? o.content : [])).map((c) => (c.type === "output_text" ? c.text : "")).join("");
   if (response.status !== "completed") return { ok: false, text: "", problems: ["The answer was cut off. Be shorter."] };
 
   let json: unknown;
@@ -92,15 +94,26 @@ async function requestOnce<T extends z.ZodType>(options: AskOptions<T>, input: s
   return problems.length > 0 ? { ok: false, text, problems } : { ok: true, value: removeLabels(parsed.data) };
 }
 
+/** Passes on the text as it arrives. The complete answer is still checked like every other one. */
+async function readStream(events: AsyncIterable<OpenAI.Responses.ResponseStreamEvent>, onDraft: (answer: string) => void) {
+  let text = "";
+  for await (const event of events) {
+    if (event.type === "response.output_text.delta") onDraft(removeLabels(partialAnswer((text += event.delta))));
+    if (event.type === "response.completed" || event.type === "response.incomplete") return event.response;
+    if (event.type === "response.failed") throw new Error(`The AI service stopped: ${event.response.error?.code}`);
+  }
+  throw new Error("The connection to the AI service was lost.");
+}
+
 /** Temporary problems are thrown again so the step is retried. Others need a person and stop at once. */
 function explainFailure(error: unknown): never {
-  if (error instanceof OpenAI.APIError && error.code === "insufficient_quota") {
-    console.error("[ai] the OpenAI account has no credit left");
-    throw new AppError(503, "The AI service is temporarily unavailable. Please try again later.");
+  if (error instanceof OpenAI.APIError && error.type === "insufficient_quota") {
+    console.error("[ai] OpenAI refused: no credit or a spending limit was reached.", error.code);
+    throw new NotChargedError(503, "The AI service is temporarily unavailable. Please try again later.");
   }
   if (error instanceof OpenAI.APIError && [400, 401, 403, 404].includes(error.status ?? 0)) {
     console.error("[ai] request refused", error.status, error.code);
-    throw new AppError(503, "The AI service could not process this request. Please try again later.");
+    throw new NotChargedError(503, "The AI service could not process this request. Please try again later.");
   }
   throw error;
 }

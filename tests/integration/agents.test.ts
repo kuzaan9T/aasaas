@@ -217,7 +217,7 @@ describe("when AI or search goes wrong", () => {
   });
 
   it("explains missing credit and wrong settings", async () => {
-    ai.replyOnce("intake_questions", { status: 429, body: { error: { code: "insufficient_quota", message: "x" } } });
+    ai.replyOnce("intake_questions", { status: 429, body: { error: { type: "insufficient_quota", code: "credit_balance_exhausted", message: "x" } } });
     await send(START_PLAN, {});
     await work();
     expect((await stepOf("intake")).error).toBe("The AI service is temporarily unavailable. Please try again later.");

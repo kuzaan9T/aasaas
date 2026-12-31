@@ -108,6 +108,13 @@ export async function viewConversation(workspace: WorkspaceDoc, userId: string, 
   };
 }
 
+/** What the agent has written so far, or null when nobody is writing. Small, because the browser asks for it often. */
+export async function readDraft(workspaceId: Types.ObjectId, conversationId: string) {
+  const run = await RunModel.findOne({ workspaceId, kind: "conversation", "input.conversationId": conversationId, status: { $in: ["queued", "running"] } }).select("_id").lean();
+  if (!run) return null;
+  return (await StepModel.findOne({ runId: run._id }).select("draft").lean())?.draft ?? "";
+}
+
 async function errorOf(runId: Types.ObjectId) {
   return (await StepModel.findOne({ runId, status: "failed" }).select("error").lean())?.error;
 }

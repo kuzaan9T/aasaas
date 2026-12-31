@@ -8,3 +8,6 @@ export class AppError extends Error {
     super(message);
   }
 }
+
+/** A paid service refused the request before doing any work, so it cost nothing. */
+export class NotChargedError extends AppError {}

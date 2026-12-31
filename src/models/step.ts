@@ -19,6 +19,8 @@ const stepSchema = new Schema(
     claimToken: { type: String, default: null },
     leaseUntil: { type: Date, default: null },
     output: { type: Schema.Types.Mixed, default: null },
+    /** The part of an answer that is already written. Only for showing it early: it is not checked yet. */
+    draft: { type: String, default: null },
     error: { type: String, default: null },
     startedAt: { type: Date, default: null },
     finishedAt: { type: Date, default: null },

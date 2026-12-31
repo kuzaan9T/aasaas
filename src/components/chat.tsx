@@ -29,34 +29,53 @@ type Props = {
 const QUESTIONS = ["Explain this in simpler words.", "How certain is this?", "What should I do first?"];
 
 /** One conversation with one agent. The answer is written by the worker, so closing the page does not stop it. */
-export function Chat({ workspaceId, agent, agentName, initial, topic, draft = "", onStart }: Props) {
+export function Chat({ workspaceId, agent, agentName, initial, topic, draft: prepared = "", onStart }: Props) {
   const url = `/api/v1/workspaces/${workspaceId}/conversations`;
   const [chat, setChat] = useState(initial);
-  const [text, setText] = useState(draft.slice(0, MAX_MESSAGE));
+  const [text, setText] = useState(prepared.slice(0, MAX_MESSAGE));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const list = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const id = chat?.id;
   const working = chat?.run?.working ?? false;
-  const count = chat?.messages.length ?? 0;
+  /** A question that is on its way. It shows at once, like a message in any other chat. */
+  const [asked, setAsked] = useState<string>();
+  const [draft, setDraft] = useState("");
+  const writing = draft !== "";
+  const count = (chat?.messages.length ?? 0) + (asked ? 1 : 0);
 
   const load = useCallback(async (which: string) => {
     const result = await callApi<ChatView>("GET", `${url}/${which}`);
+    setAsked(undefined);
     if (result.ok) setChat(result.data);
     else setError(result.error);
   }, [url]);
 
   useEffect(() => {
     if (!id || !working) return;
-    const timer = setInterval(() => !document.hidden && load(id), 1_500);
-    return () => clearInterval(timer);
-  }, [id, working, load]);
+    // Reads along while the agent writes. When nobody is writing any more, the checked answer is there.
+    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    async function follow() {
+      const result = document.hidden ? null : await callApi<{ draft: string | null }>("GET", `${url}/${id}/draft`);
+      if (stopped) return;
+      if (result?.ok && result.data.draft === null) await load(id ?? "");
+      else if (result?.ok) setDraft(result.data.draft ?? "");
+      if (!stopped) timer = setTimeout(follow, result?.ok === false ? 2_000 : 300);
+    }
+    follow();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      setDraft("");
+    };
+  }, [id, working, load, url]);
   useEffect(() => {
     // A new message shows from its first line. The page around the conversation does not move.
     const last = [...(list.current?.querySelectorAll("[data-message]") ?? [])].at(-1);
     if (list.current && last) list.current.scrollTop += last.getBoundingClientRect().top - list.current.getBoundingClientRect().top - 20;
-  }, [count, working]);
+  }, [count, working, writing]);
 
   /** Does one action, then shows the conversation as the server has it. */
   async function act(request: () => ReturnType<typeof callApi<{ id: string } | null>>) {
@@ -70,9 +89,11 @@ export function Chat({ workspaceId, agent, agentName, initial, topic, draft = ""
   }
 
   async function send(question: string) {
-    const done = await act(() => (id ? callApi("POST", `${url}/${id}`, { text: question }) : callApi("POST", url, { agent, topic: topic ?? null, text: question })));
-    if (!done) return;
+    setAsked(question);
     setText("");
+    const done = await act(() => (id ? callApi("POST", `${url}/${id}`, { text: question }) : callApi("POST", url, { agent, topic: topic ?? null, text: question })));
+    setAsked(undefined);
+    if (!done) return setText(question); // not sent: nothing is lost
     if (!id) onStart?.(done.id);
   }
   const submit = (event: FormEvent) => {
@@ -97,7 +118,7 @@ export function Chat({ workspaceId, agent, agentName, initial, topic, draft = ""
         )}
         {chat?.messages.map((message) =>
           message.role === "founder" ? (
-            <p key={message.id} data-message className="ml-auto w-fit max-w-[85%] rounded-lg bg-primary px-4 py-3 leading-relaxed break-words whitespace-pre-line text-primary-foreground"><span className="sr-only">You: </span>{message.text}</p>
+            <Question key={message.id} text={message.text} />
           ) : (
             <article key={message.id} data-message aria-label={`Answer from ${agentName}`} className="flex gap-3">
               <AdviserMark id={agent} small />
@@ -129,14 +150,22 @@ export function Chat({ workspaceId, agent, agentName, initial, topic, draft = ""
             </article>
           ),
         )}
-        {working && (
-          <p role="status" className="flex items-center gap-3 text-muted-foreground">
+        {asked && <Question text={asked} />}
+        {writing && (
+          // Screen readers get the finished answer instead of every new word.
+          <div aria-hidden="true" data-message className="flex gap-3">
+            <AdviserMark id={agent} small />
+            <Typing text={draft} />
+          </div>
+        )}
+        {(working || asked) && (
+          <p role="status" className={writing ? "sr-only" : "flex items-center gap-3 text-muted-foreground"}>
             <AdviserMark id={agent} small />
             <span aria-hidden="true" className="size-2.5 animate-pulse rounded-full bg-brand motion-reduce:animate-none" />
             {agentName} is preparing an answer
           </p>
         )}
-        {chat?.run?.error && (
+        {chat?.run?.error && !asked && (
           <div className="space-y-3">
             <Notice>{chat.run.error}</Notice>
             <Button variant="outline" size="sm" disabled={busy} onClick={() => act(async () => {
@@ -160,6 +189,24 @@ export function Chat({ workspaceId, agent, agentName, initial, topic, draft = ""
         <p className="text-xs text-muted-foreground">AI can make mistakes. Check important information.</p>
       </form>
     </div>
+  );
+}
+
+const Question = ({ text }: { text: string }) => (
+  <p data-message className="ml-auto w-fit max-w-[85%] rounded-lg bg-primary px-4 py-3 leading-relaxed break-words whitespace-pre-line text-primary-foreground"><span className="sr-only">You: </span>{text}</p>
+);
+
+/** The text arrives in pieces. This shows it evenly, a few letters at a time. */
+function Typing({ text }: { text: string }) {
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setShown((n) => Math.min(text.length, n + Math.ceil((text.length - n) / 10))), 30);
+    return () => clearInterval(timer);
+  }, [text]);
+  return (
+    <p className="min-w-0 flex-1 leading-relaxed break-words whitespace-pre-line">
+      {text.slice(0, shown)}<span className="ml-1 inline-block h-4 w-2 animate-pulse rounded-sm bg-brand align-middle motion-reduce:animate-none" />
+    </p>
   );
 }
 
