@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { loadWorkspace } from "@/lib/load-workspace";
+import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/source-links";
 import { CHOICES, DecisionModel } from "@/models/decision";
@@ -16,7 +17,8 @@ export default async function BoardroomPage({ params }: { params: Promise<{ work
   const decisions = new Map((await DecisionModel.find(filter)).map((d) => [String(d.runId), d.choice]));
   const open = sessions.find((s) => OPEN_STATUSES.includes(s.status));
   return (
-    <div className="max-w-2xl space-y-10">
+    <div className="max-w-3xl space-y-12">
+      <PageTitle title="Boardroom">Two or three advisers take a position alone, then answer each other while the Critic checks them. You decide.</PageTitle>
       {open ? (
         <section className="rounded-t-lg border-b-8 border-brand bg-primary p-6 text-primary-foreground sm:p-8">
           <h2 className="font-medium text-white/85">{open.status === "awaiting_approval" ? "The advisers are done. Your decision is next." : "The advisers are at work"}</h2>
@@ -31,12 +33,12 @@ export default async function BoardroomPage({ params }: { params: Promise<{ work
       {sessions.length > 0 && (
         <section>
           <h2 className="text-xl font-semibold">All sessions</h2>
-          <ul className="mt-3 divide-y rounded-md border bg-card">
+          <ul className="mt-3 divide-y border-y">
             {sessions.map((session) => {
               const choice = decisions.get(session.id);
               return (
                 <li key={session.id}>
-                  <Link href={`/w/${workspace.id}/boardroom/${session.id}`} className="block px-4 py-3 hover:bg-muted">
+                  <Link href={`/w/${workspace.id}/boardroom/${session.id}`} className="block py-4 hover:bg-accent sm:px-3">
                     <span className="font-medium break-words">{session.input.question}</span>
                     <span className="block text-sm text-muted-foreground">
                       {formatDate(session.createdAt)}, {choice ? CHOICES[choice] : RUN_STATUSES[session.status]}

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addLaundry, expectNoSidewaysScroll, logIn, openEmailedLink, register, visitor } from "./helpers";
+import { addLaundry, expectNoSidewaysScroll, logIn, openEmailedLink, openSection, register, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
@@ -14,7 +14,7 @@ test("register, confirm, add a business, log out and find it again", async ({ pa
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Enter a name")).toBeVisible();
   await addLaundry(page);
-  await page.getByRole("link", { name: "Overview" }).click();
+  await openSection(page, "Overview");
   await expect(page.getByText("USD 1,000.00")).toBeVisible();
   const url = page.url();
 
@@ -35,7 +35,7 @@ test("register, confirm, add a business, log out and find it again", async ({ pa
   await other.goto(url);
   await expect(other.getByRole("heading", { name: "Page not found" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Business profile" }).click();
+  await openSection(page, "Business profile");
   await page.getByRole("button", { name: "Delete business" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete business" }).click();
   await expect(page.getByText("You have not added a business yet")).toBeVisible();

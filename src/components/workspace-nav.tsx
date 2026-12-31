@@ -2,48 +2,80 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-const PAGES = [
-  ["", "Overview"],
-  ["/plan", "Plan"],
-  ["/boardroom", "Boardroom"],
-  ["/finances", "Finances"],
-  ["/updates", "New information"],
-  ["/tasks", "Tasks"],
-  ["/risks", "Risks"],
-  ["/history", "History"],
-  ["/profile", "Business profile"],
+// Grouped by what the founder is doing: planning, working, looking back.
+const GROUPS = [
+  [["", "Overview"]],
+  [["/plan", "Plan"], ["/boardroom", "Boardroom"], ["/finances", "Finances"]],
+  [["/tasks", "Tasks"], ["/risks", "Risks"], ["/updates", "New information"]],
+  [["/history", "History"], ["/profile", "Business profile"]],
 ] as const;
 
-/** A column beside the page on a computer, and one row to swipe on a phone. */
+/** A column beside the page on a computer. On a phone, one button that stays at the top and lists every section. */
 export function WorkspaceNav({ base }: { base: string }) {
   const pathname = usePathname();
-  const row = useRef<HTMLElement>(null);
+  const [open, setOpen] = useState(false);
+  const nav = useRef<HTMLElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const isCurrent = (path: string) => (path ? pathname.startsWith(base + path) : pathname === base);
+  const current = GROUPS.flat().find(([path]) => isCurrent(path))?.[1];
+
   useEffect(() => {
-    // On a phone the current page can be outside the visible part of the row.
-    const current = row.current?.querySelector<HTMLElement>("[aria-current]");
-    if (row.current && current) row.current.scrollLeft = current.offsetLeft - 16;
-  }, [pathname]);
+    if (!open) return;
+    const outside = (event: PointerEvent) => !nav.current?.contains(event.target as Node) && setOpen(false);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
   return (
-    <nav
-      ref={row}
-      aria-label="Business pages"
-      className="relative -mx-4 mt-3 flex gap-1 overflow-x-auto border-b px-4 pb-2 lg:mx-0 lg:mt-4 lg:flex-col lg:border-0 lg:p-0"
-    >
-      {PAGES.map(([path, label]) => {
-        const current = path ? pathname.startsWith(base + path) : pathname === base;
-        return (
-          <Link
-            key={path}
-            href={base + path}
-            aria-current={current ? "page" : undefined}
-            className="rounded-md px-3 py-2 text-sm whitespace-nowrap text-muted-foreground hover:bg-accent hover:text-foreground aria-[current=page]:bg-primary aria-[current=page]:font-medium aria-[current=page]:text-primary-foreground"
-          >
-            {label}
-          </Link>
-        );
-      })}
+    <nav ref={nav} aria-label="Business pages" className="sticky top-0 z-20 -mx-4 mb-8 border-y bg-background sm:-mx-6 lg:static lg:mx-0 lg:mt-5 lg:mb-0 lg:border-0">
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-controls="business-pages"
+        onClick={() => setOpen(!open)}
+        className="flex h-13 w-full cursor-pointer items-center justify-between px-4 sm:px-6 lg:hidden"
+      >
+        <span className="font-semibold">{current}</span>
+        <span className="flex items-center gap-2 text-sm font-medium text-primary">
+          All sections
+          <svg viewBox="0 0 16 16" aria-hidden="true" className={`size-4 fill-none stroke-current stroke-2 ${open ? "rotate-180" : ""}`} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 6l5 5 5-5" />
+          </svg>
+        </span>
+      </button>
+      <div
+        id="business-pages"
+        className={`${open ? "block" : "hidden"} absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b bg-background px-4 pt-1 pb-5 shadow-lg sm:px-6 lg:static lg:block lg:max-h-none lg:space-y-5 lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none`}
+      >
+        {GROUPS.map((pages, i) => (
+          <ul key={i} className="grid gap-1 border-t py-2 first:border-0 lg:border-0 lg:py-0">
+            {pages.map(([path, label]) => (
+              <li key={path}>
+                <Link
+                  href={base + path}
+                  aria-current={isCurrent(path) ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                  className="block rounded-md px-3 py-2.5 hover:bg-accent aria-[current=page]:bg-primary aria-[current=page]:font-medium aria-[current=page]:text-primary-foreground lg:py-2 lg:text-[0.9375rem]"
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
     </nav>
   );
 }

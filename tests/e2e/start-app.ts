@@ -6,7 +6,7 @@ import { MongoMemoryServer } from "mongodb-memory-server-core";
 import { startFakeAi } from "../fake-ai";
 
 // Starts the production build and the worker with a temporary database, stand-ins
-// for OpenAI and Tavily, and a stand-in for the Resend API that saves each email to a file, so tests can open its link.
+// for OpenAI, Tavily and Google's token server, and a stand-in for the Resend API that saves each email to a file, so tests can open its link.
 const MAIL_PORT = 3211;
 await rm("test-results/mail", { recursive: true, force: true });
 await mkdir("test-results/mail", { recursive: true });
@@ -33,7 +33,10 @@ const env = {
   RESEND_API_KEY: "re_test",
   RESEND_BASE_URL: `http://127.0.0.1:${MAIL_PORT}`,
 };
-const app = spawn("node", ["node_modules/next/dist/bin/next", "start", "-p", "3210"], { stdio: "inherit", env });
+const app = spawn("node", ["node_modules/next/dist/bin/next", "start", "-p", "3210"], {
+  stdio: "inherit",
+  env: { ...env, NODE_OPTIONS: "--import ./tests/e2e/fake-google.mjs" },
+});
 const worker = spawn("node", ["--import", "tsx", "src/worker.ts"], { stdio: "inherit", env });
 
 async function stop() {

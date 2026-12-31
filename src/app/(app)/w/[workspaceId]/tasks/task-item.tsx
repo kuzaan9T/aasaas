@@ -2,9 +2,12 @@
 
 import { type FormEvent, useState } from "react";
 import { ConfirmDeleteItem } from "@/components/confirm-delete-item";
+import { Disclosure } from "@/components/disclosure";
 import { Field } from "@/components/field";
+import { Level } from "@/components/level";
 import { Notice } from "@/components/notice";
 import { Select } from "@/components/select";
+import { StatusSelect } from "@/components/status-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,43 +29,54 @@ export function TaskItem({ workspaceId, tasks, task }: Props & { task: TaskView 
   const url = `/api/v1/workspaces/${workspaceId}/tasks/${task.id}`;
   const waitingFor = tasks.filter((t) => task.dependsOn.includes(t.id) && t.status !== "completed");
   if (editing) {
-    return <li className="p-4"><TaskForm workspaceId={workspaceId} tasks={tasks} task={task} onClose={() => setEditing(false)} /></li>;
+    return <li className="py-6"><TaskForm workspaceId={workspaceId} tasks={tasks} task={task} onClose={() => setEditing(false)} /></li>;
   }
+  const completed = task.status === "completed";
+  const setStatus = (status: string) => run("PUT", url, { ...task, status });
   return (
-    <li className="space-y-2 p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 basis-60">
-          <p className={`font-medium break-words ${task.status === "completed" ? "text-muted-foreground line-through" : ""}`}>{task.title}</p>
-          <p className="text-sm text-muted-foreground">
-            {task.priority} priority{task.dueDate && `, due ${task.dueDate}`}
-          </p>
-        </div>
-        <Select
-          className="w-36"
-          aria-label={`Status of ${task.title}`}
-          value={task.status}
-          disabled={busy}
-          onChange={(event) => run("PUT", url, { ...task, status: event.target.value })}
-        >
-          {Object.entries(TASK_STATUSES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </Select>
+    <li className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2 py-5 sm:grid-cols-[2.75rem_minmax(0,1fr)_10rem] sm:gap-x-4">
+      <button
+        type="button"
+        disabled={busy}
+        aria-label={completed ? `Open ${task.title} again` : `Complete ${task.title}`}
+        onClick={() => setStatus(completed ? "todo" : "completed")}
+        className="group grid size-11 cursor-pointer place-items-center rounded-full"
+      >
+        <span className={`grid size-7 place-items-center rounded-full border-2 ${completed ? "border-primary bg-primary text-primary-foreground" : "border-input text-transparent group-hover:border-primary group-hover:text-primary"}`}>
+          <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8.5l3 3 6-7" /></svg>
+        </span>
+      </button>
+      <div className="min-w-0 pt-1.5">
+        <p className={`text-lg leading-snug font-semibold break-words ${completed ? "text-muted-foreground line-through" : ""}`}>{task.title}</p>
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          {!completed && <Level level={task.priority} noun="priority" />}
+          {task.dueDate && <span>Due {task.dueDate}</span>}
+        </p>
+        {waitingFor.length > 0 && !completed && <p className="mt-2 border-l-4 border-brand pl-3 text-sm break-words">Waits for: {waitingFor.map((t) => t.title).join(", ")}</p>}
       </div>
-      {waitingFor.length > 0 && <p className="text-sm">Waits for: {waitingFor.map((t) => t.title).join(", ")}</p>}
-      {error && <Notice>{error}</Notice>}
-      <details className="text-sm">
-        <summary className="cursor-pointer text-primary">Details</summary>
-        <div className="mt-2 space-y-3">
-          {task.description && <p className="break-words whitespace-pre-line">{task.description}</p>}
-          <p className="text-muted-foreground">{task.origin}</p>
-          <div className="flex gap-3">
-            <Button variant="outline" onClick={() => setEditing(true)}>Edit</Button>
-            <ConfirmDeleteItem url={url} title="Delete this task?" description="Tasks that wait for it will no longer wait." />
+      <div className="col-start-2 mt-3 sm:col-start-3 sm:row-start-1 sm:mt-0">
+        <StatusSelect className="w-40" tone={TONES[task.status]} aria-label={`Status of ${task.title}`} value={task.status} disabled={busy} onChange={(event) => setStatus(event.target.value)}>
+          {Object.entries(TASK_STATUSES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </StatusSelect>
+      </div>
+      <div className="col-start-2 sm:col-end-4">
+        {error && <div className="mt-3"><Notice>{error}</Notice></div>}
+        <Disclosure summary="Details" className="mt-1 text-sm">
+          <div className="space-y-3 pb-2 text-base">
+            {task.description && <p className="leading-relaxed break-words whitespace-pre-line">{task.description}</p>}
+            <p className="text-sm text-muted-foreground">{task.origin}</p>
+            <div className="flex gap-3">
+              <Button variant="outline" onClick={() => setEditing(true)}>Edit</Button>
+              <ConfirmDeleteItem url={url} title="Delete this task?" description="Tasks that wait for it will no longer wait." />
+            </div>
           </div>
-        </div>
-      </details>
+        </Disclosure>
+      </div>
     </li>
   );
 }
+
+const TONES = { todo: "waiting", in_progress: "active", blocked: "stuck", completed: "done" } as const;
 
 function TaskForm({ workspaceId, tasks, task, onClose }: Props & { task?: TaskView; onClose: () => void }) {
   const { busy, error, run } = useAction();

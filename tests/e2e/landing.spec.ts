@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { type Page, expect, test } from "@playwright/test";
 import { expectNoSidewaysScroll, logIn, openEmailedLink, register, visitor } from "./helpers";
 
@@ -67,6 +68,26 @@ test("an idea from the home page is still there after registering, and starts no
   await expect(page).toHaveURL(/register/);
   await logIn(page, email);
   await expect(page.getByLabel("What do you want to do?")).toHaveValue("Repair phones at the market in Garowe.");
+});
+
+test("an idea from the home page survives registering with Google", async ({ page }) => {
+  // Google itself is replaced: its login page sends the visitor straight back with a one-time code.
+  const email = `${randomUUID()}@example.com`;
+  await page.route("https://accounts.google.com/**", (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    const back = new URL(query.get("redirect_uri")!);
+    back.search = new URLSearchParams({ state: query.get("state")!, code: Buffer.from(email).toString("base64url") }).toString();
+    return route.fulfill({ contentType: "text/html", body: `<script>location.replace(${JSON.stringify(back.href)})</script>` });
+  });
+  await page.goto("/");
+  await field(page).fill(IDEA);
+  await submit(page);
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page).toHaveURL(/workspaces\/new/);
+  await expect(page.getByLabel("What do you want to do?")).toHaveValue(IDEA);
+  await page.getByRole("link", { name: "Settings" }).click();
+  await expect(page.getByText(`Logged in as ${email}`)).toBeVisible();
+  await expect(page.getByText("You log in with Google, so there is no password here.")).toBeVisible();
 });
 
 test("the demo shows the product and says that it is an example", async ({ page }) => {

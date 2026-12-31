@@ -21,12 +21,7 @@ export function QuestionForm({ workspaceId }: { workspaceId: string }) {
   }
   return (
     <form onSubmit={submit} className="space-y-5">
-      <div>
-        <h2 className="text-lg font-semibold">Put a decision to the team</h2>
-        <p className="mt-1 text-muted-foreground">
-          Two or three advisers take a position alone, then answer each other while the Critic checks them. You decide.
-        </p>
-      </div>
+      <h2 className="text-xl font-semibold">Put a decision to the team</h2>
       <Field id="question" label="What do you need to decide?" hint="For example: should I buy washing machines or work with existing laundries?">
         <Textarea name="question" rows={3} required minLength={10} maxLength={500} />
       </Field>

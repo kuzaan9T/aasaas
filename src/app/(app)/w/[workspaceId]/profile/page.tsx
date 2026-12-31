@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageTitle } from "@/components/page-title";
 import { WorkspaceForm } from "@/components/workspace-form";
 import { loadWorkspace } from "@/lib/load-workspace";
 import { toInput } from "@/lib/workspaces";
@@ -10,6 +11,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ worksp
   const workspace = await loadWorkspace((await params).workspaceId);
   return (
     <div className="max-w-2xl">
+      <PageTitle title="Business profile">What the team knows about your business.</PageTitle>
       <WorkspaceForm workspaceId={workspace.id} initial={toInput(workspace)} />
       <section className="mt-12 border-t pt-8">
         <h2 className="mb-3 text-lg font-semibold">Delete this business</h2>

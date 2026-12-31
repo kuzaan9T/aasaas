@@ -23,7 +23,7 @@ export default function LandingPage() {
   return (
     <>
       <Hero />
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-16 xl:px-20">
         <section className="py-16 sm:py-24">
           <h2 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">From an idea to a plan you can question</h2>
           <ol className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">

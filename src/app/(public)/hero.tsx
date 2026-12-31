@@ -23,7 +23,7 @@ export function Hero() {
   }
 
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-[#071413] text-white">
+    <section className="relative isolate flex min-h-[calc(100svh-4rem)] lg:min-h-[calc(100svh-5rem)] flex-col overflow-hidden bg-[#071413] text-white">
       <div className="absolute inset-0 -z-10">
         {opened.map((index) => (
           <Photograph
@@ -42,8 +42,8 @@ export function Hero() {
         <div className="absolute inset-0 bg-linear-to-t from-[#071413] from-45% via-[#071413]/70 via-60% to-transparent to-80% md:bg-linear-to-r md:from-[#071413]/90 md:from-10% md:via-[#071413]/60 md:via-45% md:to-75%" />
       </div>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pt-[34svh] pb-6 sm:px-6 md:pt-12">
-        <div className="mt-auto max-w-xl md:my-auto lg:max-w-2xl">
+      <div className="mx-auto flex w-full max-w-[90rem] flex-1 flex-col px-4 pt-[34svh] pb-6 sm:px-6 lg:px-16 lg:pb-10 xl:px-20 md:pt-12">
+        <div className="mt-auto max-w-xl md:my-auto xl:max-w-2xl">
           <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight sm:text-5xl lg:text-7xl lg:leading-[1.04]">What business would you start?</h1>
           <p className="mt-3 text-lg text-white/90 lg:mt-5 lg:text-xl">Build a plan with seven AI specialists.</p>
           <Composer example={scene.idea} />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageTitle } from "@/components/page-title";
 import { loadWorkspace } from "@/lib/load-workspace";
 import { TaskModel } from "@/models/task";
 import { NewTask, type TaskView, TaskItem } from "./task-item";
@@ -21,22 +22,27 @@ export default async function TasksPage({ params }: { params: Promise<{ workspac
   const done = tasks.filter((t) => t.status === "completed").length;
   const milestones = [...new Set(tasks.map((t) => t.milestone))];
   return (
-    <div className="max-w-3xl space-y-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p>{tasks.length === 0 ? "No tasks yet. Approve a plan or a Boardroom decision, or add your own." : `${done} of ${tasks.length} tasks completed`}</p>
-      </div>
+    <div className="max-w-4xl">
+      <PageTitle title="Tasks">
+        {tasks.length === 0 ? "No tasks yet. Approve a plan or a Boardroom decision, or add your own." : `${done} of ${tasks.length} tasks completed`}
+      </PageTitle>
+      {tasks.length > 0 && (
+        <div aria-hidden="true" className="-mt-4 mb-8 flex h-2.5 gap-1">
+          {tasks.map((t, i) => <span key={t.id} className={`flex-1 rounded-full ${i < done ? "bg-primary" : "bg-secondary"}`} />)}
+        </div>
+      )}
       <NewTask workspaceId={workspace.id} tasks={tasks} />
       {milestones.map((milestone) => {
         const group = tasks.filter((t) => t.milestone === milestone);
         return (
-          <section key={milestone}>
-            <h2 className="text-lg font-semibold break-words">
-              {milestone || "Without a milestone"}{" "}
+          <section key={milestone} className="mt-12">
+            <h2 className="flex flex-wrap items-baseline justify-between gap-x-4 border-b-2 border-foreground/80 pb-3 text-xl font-semibold break-words">
+              {milestone || "Without a milestone"}
               <span className="text-sm font-normal text-muted-foreground">
                 {group.filter((t) => t.status === "completed").length} of {group.length} done
               </span>
             </h2>
-            <ul className="mt-3 divide-y rounded-md border bg-card">
+            <ul className="divide-y">
               {group.map((task) => <TaskItem key={task.id} workspaceId={workspace.id} task={task} tasks={tasks} />)}
             </ul>
           </section>

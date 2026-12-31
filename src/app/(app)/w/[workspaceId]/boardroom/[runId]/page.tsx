@@ -37,7 +37,7 @@ export default async function SessionPage({ params }: { params: Promise<{ worksp
     <div className="space-y-14">
       <header className="max-w-3xl">
         <p className="text-muted-foreground">Boardroom, {formatDate(run.createdAt)}</p>
-        <h2 className="mt-1 text-3xl leading-tight font-semibold break-words sm:text-4xl">{run.input.question}</h2>
+        <h2 className="mt-1 text-3xl leading-tight font-semibold tracking-tight break-words sm:text-4xl">{run.input.question}</h2>
         {run.input.note && <p className="mt-3 break-words">Your note: {run.input.note}</p>}
       </header>
 
@@ -47,7 +47,7 @@ export default async function SessionPage({ params }: { params: Promise<{ worksp
         <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="space-y-6">
             <Recommendation conclusion={conclusion} />
-            <TextList title={decision ? "Proposed next steps" : "Next steps, which become tasks if you approve"} items={conclusion.nextSteps.map((s) => `${s.title}. ${s.description}`)} />
+            <TextList title={decision ? "Proposed next steps" : "Next steps, which become tasks if you approve"} items={conclusion.nextSteps.map((s) => `${s.title}. ${s.description}`)} limit={4} />
           </div>
           <div className="xl:sticky xl:top-8 xl:self-start">
             {run.status === "awaiting_approval" && <DecisionForm workspaceId={workspace.id} runId={run.id} />}
@@ -84,14 +84,14 @@ export default async function SessionPage({ params }: { params: Promise<{ worksp
             {conclusion.alternatives.map((option, i) => (
               <article key={i} className="min-w-0 space-y-4 rounded-lg border bg-card p-5 sm:p-6">
                 <h3 className="text-lg font-semibold break-words">{option.option}</h3>
-                <TextList title="For" items={option.advantages} />
-                <TextList title="Against" items={option.disadvantages} />
+                <TextList title="For" items={option.advantages} limit={3} />
+                <TextList title="Against" items={option.disadvantages} limit={3} />
               </article>
             ))}
           </div>
           <div className="mt-8 grid gap-6 md:grid-cols-2">
-            <TextList title="Effect on money" items={conclusion.financialImplications} />
-            <TextList title="Effect on daily work" items={conclusion.operationalImplications} />
+            <TextList title="Effect on money" items={conclusion.financialImplications} limit={3} />
+            <TextList title="Effect on daily work" items={conclusion.operationalImplications} limit={3} />
           </div>
         </section>
       )}

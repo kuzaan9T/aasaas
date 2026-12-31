@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { BreakEven } from "@/components/break-even";
+import { CashChart } from "@/components/cash-chart";
+import { Level } from "@/components/level";
+import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { SCENARIOS, type Scenario, calculateFinance, cashOutlook } from "@/lib/finance";
 import { loadWorkspace } from "@/lib/load-workspace";
@@ -13,7 +16,6 @@ import { ReportModel } from "@/models/report";
 import { RiskModel } from "@/models/risk";
 import { OPEN_STATUSES, RUN_KINDS, RUN_STATUSES, RunModel } from "@/models/run";
 import { TaskModel } from "@/models/task";
-import { CashChart } from "./cash-chart";
 
 const link = "font-medium text-primary underline";
 
@@ -60,34 +62,41 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
     ...open.map((run) => ({
       href: pathOf(run),
       title: run.input.question ?? RUN_KINDS[run.kind],
-      why: RUN_STATUSES[run.status],
+      why: run.kind === "boardroom" ? `Boardroom: ${RUN_STATUSES[run.status].toLowerCase()}` : RUN_STATUSES[run.status],
+      go: run.status === "awaiting_approval" ? "Read and decide" : run.status === "awaiting_information" ? "Answer the questions" : "See the progress",
     })),
-    ...(task ? [{ href: `${base}/tasks`, title: task.title, why: ["Next task", task.dueDate && `due ${task.dueDate}`].filter(Boolean).join(", ") }] : []),
-    ...(risk ? [{ href: `${base}/risks`, title: risk.title, why: "High risk that is still open" }] : []),
-    ...(summary && budget === null ? [{ href: `${base}/profile`, title: "Add the money you can start with", why: "Without it there is no cash balance" }] : []),
+    ...(task ? [{ href: `${base}/tasks`, title: task.title, why: ["Next task", task.dueDate && `due ${task.dueDate}`].filter(Boolean).join(", "), go: "Open tasks" }] : []),
+    ...(risk ? [{ href: `${base}/risks`, title: risk.title, why: "High risk that is still open", go: "Open risks" }] : []),
+    ...(summary && budget === null ? [{ href: `${base}/profile`, title: "Add the money you can start with", why: "Without it there is no cash balance", go: "Open the profile" }] : []),
   ].slice(0, 4);
+  const [first, ...others] = priorities;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-14">
       {open.some((r) => r.status === "queued" || r.status === "running") && <AutoRefresh />}
-      {priorities.length > 0 && (
-        <section>
-          <h2 className="text-2xl font-semibold tracking-tight">Right now</h2>
-          <ul className="mt-3 divide-y border-y">
-            {priorities.map(({ href, title, why }) => (
-              <li key={href + title}>
-                <Link href={href} className="group flex items-center gap-4 py-3.5">
-                  <span className="min-w-0 flex-1">
-                    <span className="font-semibold break-words text-primary group-hover:underline">{title}</span>
-                    <span className="block text-sm text-muted-foreground">{why}</span>
-                  </span>
-                  <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 shrink-0 fill-none stroke-primary stroke-2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M6 3l5 5-5 5" />
-                  </svg>
-                </Link>
-              </li>
-            ))}
-          </ul>
+      <PageTitle title="Overview">{[STAGES[workspace.stage], workspace.city].filter(Boolean).join(", ")}</PageTitle>
+      {first && (
+        <section aria-label="Right now" className={`grid gap-x-12 gap-y-8 ${others.length > 0 ? "xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}>
+          <div className="border-t-8 border-brand pt-5">
+            <p className="font-medium text-brand-ink">{first.why}</p>
+            <p className="mt-2 text-2xl leading-snug font-semibold tracking-tight text-pretty break-words sm:text-3xl">{first.title}</p>
+            <Button asChild size="lg" className="mt-5"><Link href={first.href}>{first.go}</Link></Button>
+          </div>
+          {others.length > 0 && (
+            <div className="xl:border-t-2 xl:border-foreground/80 xl:pt-5">
+              <h3 className="font-semibold">After that</h3>
+              <ul className="mt-2 divide-y">
+                {others.map(({ href, title, why }) => (
+                  <li key={href + title}>
+                    <Link href={href} className="group block py-3">
+                      <span className="font-medium break-words text-primary group-hover:underline">{title}</span>
+                      <span className="block text-sm text-muted-foreground">{why}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       )}
       {!summary && open.length === 0 && (
@@ -101,7 +110,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
       )}
       {finance && <BreakEven finance={finance} money={money} />}
 
-      <div className="grid gap-x-10 gap-y-10 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid gap-x-12 gap-y-14 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {outlook && moneyLines && (
           <Panel title={budget === null ? "Net cash flow in the first year" : "Cash balance in the first year"} href={`${base}/finances`} more="Open finances">
             <p className="mb-4 text-sm text-muted-foreground">
@@ -122,7 +131,10 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
               {next.map((task) => (
                 <li key={task.id} className="py-2.5 break-words">
                   {task.title}
-                  <span className="block text-sm text-muted-foreground">{[task.milestone, task.dueDate && `due ${task.dueDate}`].filter(Boolean).join(", ")}</span>
+                  <span className="mt-0.5 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
+                    <Level level={task.priority} noun="priority" />
+                    {[task.milestone, task.dueDate && `due ${task.dueDate}`].filter(Boolean).join(", ")}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -178,7 +190,7 @@ function Panel({ title, href, more, children }: { title: string; href: string; m
   return (
     <section className="min-w-0 border-t-2 border-foreground/80 pt-4">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="text-xl font-semibold">{title}</h2>
         <Link href={href} className={`text-sm ${link}`}>{more}</Link>
       </div>
       {children}

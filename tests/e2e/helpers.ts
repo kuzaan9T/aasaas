@@ -64,6 +64,14 @@ export async function addLaundry(page: Page) {
   await expect(page.getByRole("heading", { name: "Laundry delivery" })).toBeVisible();
 }
 
+/** Opens a page of the business. On a phone the sections are behind one button. */
+export async function openSection(page: Page, name: string) {
+  const nav = page.getByRole("navigation", { name: "Business pages" });
+  const menu = nav.getByRole("button", { name: "All sections" });
+  if (await menu.isVisible()) await menu.click();
+  await nav.getByRole("link", { name, exact: true }).click();
+}
+
 export async function expectNoSidewaysScroll(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 }

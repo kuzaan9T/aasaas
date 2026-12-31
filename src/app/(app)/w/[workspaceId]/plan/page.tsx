@@ -4,6 +4,7 @@ import { AGENTS, AGENT_IDS, type AgentId, type ReportContent } from "@/agents/ag
 import { describeFinance } from "@/agents/context";
 import { ActionButton } from "@/components/action-button";
 import { Claims, TextList } from "@/components/claims";
+import { PageTitle } from "@/components/page-title";
 import { RunProgress } from "@/components/run-progress";
 import { loadWorkspace } from "@/lib/load-workspace";
 import { formatMoney } from "@/lib/money";
@@ -39,6 +40,7 @@ export default async function PlanPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-8">
+      <PageTitle title="Plan" />
       {!open && (
         <section className="rounded-md border bg-card p-5">
           <p>
@@ -141,8 +143,8 @@ function ReportBody({ agent, content, currency, sources }: {
       )}
       {Object.entries(AGENTS[agent].sections).map(([key, label]) => (
         <section key={key}>
-          <h3 className="font-semibold">{label}</h3>
-          <Claims items={content.sections[key] ?? []} sources={sources} />
+          <h3 className="text-lg font-semibold">{label}</h3>
+          <Claims items={content.sections[key] ?? []} sources={sources} limit={4} />
         </section>
       ))}
       {content.risks && <TextList title="Risks to add" items={content.risks.map((r) => `${r.title} (${r.severity}): ${r.description} What to do: ${r.mitigation}`)} />}

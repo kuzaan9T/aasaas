@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageTitle } from "@/components/page-title";
 import { loadWorkspace } from "@/lib/load-workspace";
 import { moneyToInput } from "@/lib/money";
 import { sourceLinks } from "@/lib/source-links";
@@ -24,11 +25,9 @@ export default async function FinancesPage({ params }: { params: Promise<{ works
     : { unitName: "", price: "", monthlyUnits: { conservative: "", base: "", optimistic: "" }, costs: [] };
   return (
     <>
-      {!saved && (
-        <p className="mb-8 max-w-2xl text-muted-foreground">
-          There are no figures yet. Approve a plan to start from the Financial Analyst&apos;s estimates, or enter your own.
-        </p>
-      )}
+      <PageTitle title="Finances">
+        {saved ? "What your prices, sales and costs lead to." : "There are no figures yet. Approve a plan to start from the Financial Analyst's estimates, or enter your own."}
+      </PageTitle>
       <FinanceEditor
         workspaceId={workspace.id}
         currency={workspace.currency}

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addLaundry, expectNoSidewaysScroll, logIn, signUp, visitor } from "./helpers";
+import { addLaundry, expectNoSidewaysScroll, logIn, openSection, signUp, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
@@ -7,7 +7,7 @@ test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 test("a founder plans a business, decides, and updates the plan with a real quotation", async ({ page }) => {
   test.setTimeout(150_000);
   const working = { timeout: 40_000 };
-  const open = (name: string) => page.getByRole("navigation", { name: "Business pages" }).getByRole("link", { name, exact: true }).click();
+  const open = (name: string) => openSection(page, name);
   const email = await signUp(page);
   await addLaundry(page);
 
@@ -40,6 +40,7 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   await expect(page.getByRole("heading", { name: "Operations Planner" })).toHaveCount(2);
   await expect(page.getByText("Disagrees with the Financial Analyst").first()).toBeVisible();
   await expect(page.getByText("Kept their position")).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: "Where they stand" })).toBeVisible();
   await expect(page.getByText("Web source").first()).toBeVisible();
   await expectNoSidewaysScroll(page);
   await page.getByRole("button", { name: "Approve" }).click();
@@ -93,8 +94,9 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   // Both pages must name the same amounts in the same way.
   const overviewBalance = await page.locator("dt", { hasText: "Expected" }).locator("xpath=../dd").innerText();
   await open("Finances");
+  await page.getByText("All figures in a table").click();
   const cells = (name: string) => page.getByRole("row", { name }).getByRole("cell");
-  await expect(cells("Cash balance after 12 months").nth(1)).toHaveText(overviewBalance);
+  await expect(cells("Cash balance after 12 months").nth(1)).toHaveText(overviewBalance.replace(/^USD\s/, ""));
   const amount = async (name: string) => Number((await cells(name).nth(1).innerText()).replace(/[^\d.-]/g, ""));
   expect(await amount("Cash balance after 12 months")).toBeCloseTo((await amount("Your starting money")) + (await amount("Net cash flow after 12 months")), 2);
   await expectNoSidewaysScroll(page);

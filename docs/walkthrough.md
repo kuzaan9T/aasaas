@@ -123,6 +123,8 @@ Written to help you explain the code. Each part says what it does, how, why, and
 
 **You may be asked**
 - *Why alone first?* If they saw each other's answers they would tend to agree.
+- *How do I see at once who disagrees?* "Where they stand" lists every reply, disagreements first, and leads to the full text. Each adviser has one colour and one sign, always beside the name (`src/components/adviser-mark.tsx`).
+- *What happens to long answers?* `splitText` shows the first sentences and folds the rest. Long evidence is folded too, but the page still says how many sources and assumptions it contains.
 - *Is the live activity real?* Yes. `buildDebate` only reads the steps the worker saved. The page asks for them again every 2.5 seconds while the agents work.
 - *Is the debate on the demo page real?* It is an example we wrote, and the page says so. It uses the same components as the app (`src/app/(public)/demo/example.ts`).
 - *Can they argue forever?* No. The rounds are fixed steps in the database.
@@ -134,6 +136,7 @@ Written to help you explain the code. Each part says what it does, how, why, and
 **How:** margin = price − costs of one sale. Break-even = fixed costs ÷ margin, rounded up. Profit = sales × margin − fixed costs. The same function is used by the page and by the agents.
 
 **You may be asked**
+- *Why is the table folded?* Most founders need four answers: is it enough, what does one sale bring, how bad or good can a month be, and how much money is left. The table with all figures opens below them.
 - *Net cash flow or cash balance?* Net cash flow is income minus all costs, starting costs included. The cash balance adds the founder's starting money. `cashOutlook` calculates both for the Overview and the Finances page, so they always agree.
 - *Why not let the AI calculate?* A language model predicts text and can get sums wrong. Code gives the same correct answer every time.
 - *What if the price is below the cost of a sale?* There is no break-even point, and the page says so.

@@ -1,4 +1,5 @@
 import type { Claim } from "@/agents/agents";
+import { Disclosure } from "./disclosure";
 
 export type SourceLinks = Record<string, { url: string; title: string }>;
 
@@ -39,31 +40,56 @@ export function BasisLabel({ basis, sourceRefs, sources, founderText }: LabelPro
   );
 }
 
-/** Statements with what they are based on, so facts and guesses never look the same. */
-export function Claims({ items, sources }: { items: Claim[]; sources: SourceLinks }) {
+/** How many statements of each kind there are, readable while the statements themselves are folded. */
+export function countBasis(items: Claim[]) {
+  const words = { source: ["web source", "web sources"], founder: ["fact from you", "facts from you"], assumption: ["assumption", "assumptions"] } as const;
+  return (["source", "founder", "assumption"] as const)
+    .map((basis) => [items.filter((c) => c.basis === basis).length, words[basis]] as const)
+    .filter(([count]) => count > 0)
+    .map(([count, [one, many]]) => `${count} ${count === 1 ? one : many}`)
+    .join(", ");
+}
+
+/** Statements with what they are based on, so facts and guesses never look the same. After `limit` the rest is folded. */
+export function Claims({ items, sources, limit = Infinity }: { items: Claim[]; sources: SourceLinks; limit?: number }) {
   if (items.length === 0) return <p className="mt-2 text-sm text-muted-foreground">Nothing to report here.</p>;
-  return (
-    <ul className="mt-2 space-y-4">
-      {items.map((claim, i) => (
-        <li key={i} className={`border-l-4 pl-3 ${BASIS[claim.basis].line}`}>
+  const list = (part: Claim[]) => (
+    <ul className="mt-3 space-y-5">
+      {part.map((claim, i) => (
+        <li key={i} className={`border-l-4 pl-4 leading-relaxed break-words ${BASIS[claim.basis].line}`}>
           {claim.text}
           <BasisLabel basis={claim.basis} sourceRefs={claim.sourceRefs} sources={sources} />
         </li>
       ))}
     </ul>
   );
+  return <Folded items={items} limit={limit} list={list} />;
 }
 
-export function TextList({ title, items }: { title: string; items: string[] }) {
+export function TextList({ title, items, limit = Infinity }: { title: string; items: string[]; limit?: number }) {
   if (items.length === 0) return null;
+  const list = (part: string[]) => (
+    <ul className="mt-2 list-disc space-y-1.5 pl-5 leading-relaxed">
+      {part.map((text, i) => <li key={i} className="break-words">{text}</li>)}
+    </ul>
+  );
   return (
     <section>
       <h3 className="font-semibold">{title}</h3>
-      <ul className="mt-2 list-disc space-y-1 pl-5">
-        {items.map((text, i) => (
-          <li key={i}>{text}</li>
-        ))}
-      </ul>
+      <Folded items={items} limit={limit} list={list} />
     </section>
+  );
+}
+
+/** Never folds a single item: "1 more" would take as much room as the item. */
+function Folded<T>({ items, limit, list }: { items: T[]; limit: number; list: (part: T[]) => React.ReactNode }) {
+  if (items.length <= limit + 1) return list(items);
+  return (
+    <>
+      {list(items.slice(0, limit))}
+      <Disclosure summary={`Show ${items.length - limit} more`} className="mt-2 text-sm">
+        <div className="text-base">{list(items.slice(limit))}</div>
+      </Disclosure>
+    </>
   );
 }

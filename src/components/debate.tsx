@@ -1,6 +1,9 @@
 import { type Adviser, type Debate, type Stage, type Turn, describeReplies, findAdviser, secondsSince } from "@/lib/debate";
 import type { Conclusion } from "@/agents/agents";
-import { Claims, type SourceLinks, TextList } from "./claims";
+import { splitText } from "@/lib/split-text";
+import { AdviserMark, adviserInk } from "./adviser-mark";
+import { Claims, type SourceLinks, TextList, countBasis } from "./claims";
+import { Disclosure } from "./disclosure";
 
 const STANCES = {
   agree: { text: "Agrees with", ink: "text-primary", icon: "M3 8.5l3.5 3.5L13 4.5" },
@@ -9,6 +12,67 @@ const STANCES = {
 };
 
 const card = "min-w-0 rounded-lg border bg-card p-5 sm:p-6";
+
+function Speaker({ id, name }: Pick<Adviser, "id" | "name">) {
+  return (
+    <h4 className={`flex items-center gap-3 text-lg font-semibold ${adviserInk(id)}`}>
+      <AdviserMark id={id} />
+      {name}
+    </h4>
+  );
+}
+
+function StanceIcon({ stance }: { stance: keyof typeof STANCES }) {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 shrink-0 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={STANCES[stance].icon} />
+    </svg>
+  );
+}
+
+/** A long text shows its first sentences. The rest opens on request. */
+function LongText({ text, className = "" }: { text: string; className?: string }) {
+  const { start, rest } = splitText(text);
+  return (
+    <div className={`leading-relaxed break-words ${className}`}>
+      <p className="whitespace-pre-line">{start}</p>
+      {rest && (
+        <Disclosure summary="Read the rest" className="text-sm">
+          <p className="pb-1 text-base whitespace-pre-line">{rest}</p>
+        </Disclosure>
+      )}
+    </div>
+  );
+}
+
+const WEIGHT = { disagree: 0, partly: 1, agree: 2 };
+
+/** The conflict at one glance: who answered whom, the disagreements first. Each line leads to the full reply. */
+function Standoffs({ advisers, outcome }: { advisers: Adviser[]; outcome: string }) {
+  const lines = advisers
+    .flatMap((from) => (from.reply.said?.responses ?? []).map((r) => ({ from, to: findAdviser(advisers, r.to), toName: r.to, stance: r.stance })))
+    .sort((a, b) => WEIGHT[a.stance] - WEIGHT[b.stance]);
+  return (
+    <section>
+      <h3 className="text-xl font-semibold">Where they stand</h3>
+      <p className="mt-2 text-lg font-medium">{outcome}</p>
+      <ul className="mt-5 divide-y border-y">
+        {lines.map(({ from, to, toName, stance }, i) => (
+          <li key={i}>
+            <a href={`#reply-${from.id}`} className="grid items-center gap-x-4 gap-y-1 py-3 hover:bg-accent sm:grid-cols-[1fr_12rem_1fr] sm:px-3">
+              <span className="flex items-center gap-2.5 font-medium"><AdviserMark id={from.id} small />{from.name}</span>
+              {/* On a phone the second name continues the sentence. On a computer it has its own column. */}
+              <span className="flex flex-wrap items-center gap-x-1.5 pl-9.5 sm:contents">
+                <span className={`flex items-center gap-2 font-semibold sm:justify-center ${STANCES[stance].ink}`}><StanceIcon stance={stance} />{STANCES[stance].text}</span>
+                <span className="flex items-center gap-2.5 font-medium">{to && <span className="hidden sm:block"><AdviserMark id={to.id} small /></span>}{to?.name ?? toName}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 /** Columns only where each one stays wide enough to read. Otherwise the turns follow each other, as they were spoken. */
 const columns = (count: number) => `grid gap-4 ${count > 2 ? "xl:grid-cols-3" : "md:grid-cols-2"}`;
 
@@ -33,7 +97,8 @@ export function DebateRounds({ debate, sources }: { debate: Pick<Debate, "advise
   const { advisers, critique } = debate;
   const outcome = describeReplies(advisers);
   return (
-    <div className="space-y-12">
+    <div className="space-y-14">
+      {outcome && <Standoffs advisers={advisers} outcome={outcome} />}
       <section>
         <h3 className="text-xl font-semibold">Opening positions</h3>
         <p className="mt-1 text-muted-foreground">Each adviser answered alone, without seeing the others.</p>
@@ -43,21 +108,21 @@ export function DebateRounds({ debate, sources }: { debate: Pick<Debate, "advise
       </section>
       <section>
         <h3 className="text-xl font-semibold">Replies</h3>
-        <p className={outcome ? "mt-2 text-lg font-medium" : "mt-1 text-muted-foreground"}>{outcome ?? "Then they read each other's positions and answer."}</p>
+        <p className="mt-1 text-muted-foreground">Then they read each other&apos;s positions and answer.</p>
         <div className={`mt-5 ${columns(advisers.length)}`}>
           {advisers.map((a) => <Reply key={a.id} adviser={a} advisers={advisers} />)}
         </div>
       </section>
       {critique && (
         <section>
-          <h3 className="text-xl font-semibold">The Critic&apos;s objections</h3>
-          <p className="mt-1 text-muted-foreground">The Critic takes no side and looks for weak points in every position.</p>
+          <h3 className="flex items-center gap-3 text-xl font-semibold"><AdviserMark id="critic" />The Critic&apos;s objections</h3>
+          <p className="mt-2 text-muted-foreground">The Critic takes no side and looks for weak points in every position.</p>
           {critique.said ? (
             <div className="mt-5 grid gap-x-10 gap-y-6 border-t-2 border-foreground pt-5 md:grid-cols-2">
-              <TextList title="Claims without support" items={critique.said.unsupportedClaims} />
-              <TextList title="Contradictions" items={critique.said.contradictions} />
-              <TextList title="Risks nobody addressed" items={critique.said.unaddressedRisks} />
-              <TextList title="Missing evidence" items={critique.said.evidenceGaps} />
+              <TextList title="Claims without support" items={critique.said.unsupportedClaims} limit={3} />
+              <TextList title="Contradictions" items={critique.said.contradictions} limit={3} />
+              <TextList title="Risks nobody addressed" items={critique.said.unaddressedRisks} limit={3} />
+              <TextList title="Missing evidence" items={critique.said.evidenceGaps} limit={3} />
             </div>
           ) : (
             <div className="mt-5 border-t-2 border-foreground pt-5"><Pending turn={critique} working="Checking every position" waiting="Starts after the opening positions" /></div>
@@ -68,31 +133,33 @@ export function DebateRounds({ debate, sources }: { debate: Pick<Debate, "advise
   );
 }
 
-function Opening({ adviser: { name, opening }, sources }: { adviser: Adviser; sources: SourceLinks }) {
+function Opening({ adviser: { id, name, opening }, sources }: { adviser: Adviser; sources: SourceLinks }) {
   const said = opening.said;
   const open = said ? said.risks.length + said.missingInformation.length : 0;
+  // Short evidence is shown at once. Long evidence is folded, but its kinds stay readable.
+  const long = said ? said.evidence.length > 2 || said.evidence.reduce((sum, c) => sum + c.text.length, 0) > 320 : false;
   return (
     <article className={card}>
-      <h4 className="font-semibold text-primary">{name}</h4>
+      <Speaker id={id} name={name} />
       {said ? (
         <>
-          <p className="mt-2 text-xl leading-snug font-semibold text-pretty break-words">{said.recommendation}</p>
-          <p className="mt-3 leading-relaxed break-words">{said.reasoning}</p>
-          {said.evidence.length > 0 && (
-            <div className="mt-5">
-              <h5 className="text-sm font-semibold">Based on</h5>
-              <Claims items={said.evidence} sources={sources} />
-            </div>
-          )}
-          {open > 0 && (
-            <details className="mt-5 border-t pt-3">
-              <summary className="cursor-pointer py-1 text-sm font-medium">Risks and missing information ({open})</summary>
-              <div className="mt-3 space-y-4">
-                <TextList title="Risks" items={said.risks} />
-                <TextList title="Missing information" items={said.missingInformation} />
-              </div>
-            </details>
-          )}
+          <p className={`mt-4 leading-snug font-semibold text-pretty break-words ${said.recommendation.length > 140 ? "text-lg" : "text-xl"}`}>{said.recommendation}</p>
+          <LongText text={said.reasoning} className="mt-3" />
+          <div className="mt-5 divide-y border-y">
+            {said.evidence.length > 0 && (
+              <Disclosure open={!long} summary={<>Based on {countBasis(said.evidence)}</>} className="py-1.5">
+                <div className="pb-4"><Claims items={said.evidence} sources={sources} /></div>
+              </Disclosure>
+            )}
+            {open > 0 && (
+              <Disclosure summary={`Risks and missing information (${open})`} className="py-1.5">
+                <div className="space-y-4 pt-2 pb-4">
+                  <TextList title="Risks" items={said.risks} />
+                  <TextList title="Missing information" items={said.missingInformation} />
+                </div>
+              </Disclosure>
+            )}
+          </div>
         </>
       ) : (
         <Pending turn={opening} working="Writing an opening position" waiting="Has not started yet" />
@@ -102,35 +169,33 @@ function Opening({ adviser: { name, opening }, sources }: { adviser: Adviser; so
 }
 
 function Reply({ adviser, advisers }: { adviser: Adviser; advisers: Adviser[] }) {
-  const { name, opening, reply } = adviser;
+  const { id, name, opening, reply } = adviser;
   const said = reply.said;
   if (!said) {
     return (
       <article className={card}>
-        <h4 className="font-semibold text-primary">{name}</h4>
+        <Speaker id={id} name={name} />
         <Pending turn={reply} working="Reading the others and answering" waiting="Answers after the opening positions" />
       </article>
     );
   }
+  const responses = [...said.responses].sort((a, b) => WEIGHT[a.stance] - WEIGHT[b.stance]);
   return (
-    <article className={`${card} flex flex-col`}>
-      <h4 className="font-semibold text-primary">{name}</h4>
-      <ul className="mt-3 mb-6 space-y-5">
-        {said.responses.map((response, i) => {
-          const stance = STANCES[response.stance];
+    <article id={`reply-${id}`} className={`${card} flex scroll-mt-20 flex-col`}>
+      <Speaker id={id} name={name} />
+      <ul className="mt-5 mb-6 space-y-5">
+        {responses.map((response, i) => {
           const other = findAdviser(advisers, response.to);
           return (
-            <li key={i}>
-              <p className={`flex items-start gap-1.5 font-semibold ${stance.ink}`}>
-                <svg viewBox="0 0 16 16" aria-hidden="true" className="mt-1 size-4 shrink-0 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d={stance.icon} />
-                </svg>
-                <span>{stance.text} the {other?.name ?? response.to}</span>
+            <li key={i} className={response.stance === "disagree" ? "-mx-5 border-l-4 border-destructive bg-destructive/6 py-4 pr-5 pl-4 sm:-mx-6 sm:pr-6 sm:pl-5" : ""}>
+              <p className={`flex items-center gap-2 font-semibold ${STANCES[response.stance].ink}`}>
+                <StanceIcon stance={response.stance} />
+                <span>{STANCES[response.stance].text} the {other?.name ?? response.to}</span>
               </p>
               {other && other !== adviser && other.opening.said && (
-                <p className="mt-1 text-sm break-words text-muted-foreground">who said: “{other.opening.said.recommendation}”</p>
+                <p className="mt-1 line-clamp-2 text-sm break-words text-muted-foreground">who said: “{other.opening.said.recommendation}”</p>
               )}
-              <p className="mt-2 leading-relaxed break-words">{response.comment}</p>
+              <LongText text={response.comment} className="mt-2" />
             </li>
           );
         })}
@@ -177,12 +242,12 @@ export function Recommendation({ conclusion }: { conclusion: Pick<Conclusion, "r
     <div>
       <div className="rounded-t-lg border-b-8 border-brand bg-primary p-6 text-primary-foreground sm:p-8">
         <h3 className="font-medium text-white/85">The team recommends</h3>
-        <p className="mt-2 text-2xl leading-snug font-semibold text-pretty break-words sm:text-3xl sm:leading-tight">{conclusion.recommendation}</p>
-        <p className="mt-4 max-w-prose leading-relaxed break-words text-white/90">{conclusion.summary}</p>
+        <p className={`mt-2 leading-snug font-semibold text-pretty break-words ${conclusion.recommendation.length > 140 ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl sm:leading-tight"}`}>{conclusion.recommendation}</p>
+        <p className="mt-4 max-w-prose leading-relaxed break-words whitespace-pre-line text-white/90">{conclusion.summary}</p>
       </div>
       <div className="mt-6 grid gap-6 md:grid-cols-2">
-        <TextList title="Where the advisers still disagree" items={conclusion.disagreements} />
-        <TextList title="Check this before you commit" items={conclusion.evidenceNeeded} />
+        <TextList title="Where the advisers still disagree" items={conclusion.disagreements} limit={3} />
+        <TextList title="Check this before you commit" items={conclusion.evidenceNeeded} limit={3} />
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { Extraction } from "@/agents/agents";
 import { ConfirmDeleteItem } from "@/components/confirm-delete-item";
+import { PageTitle } from "@/components/page-title";
 import { RunProgress } from "@/components/run-progress";
 import { INFORMATION_KINDS } from "@/lib/information-schema";
 import { loadWorkspace } from "@/lib/load-workspace";
@@ -35,14 +36,13 @@ export default async function UpdatesPage({ params, searchParams }: Props) {
   const isReading = reading && !["completed", "cancelled"].includes(reading.status);
 
   return (
-    <div className="max-w-3xl space-y-12">
+    <div className="max-w-3xl space-y-14">
+      <PageTitle title="New information">
+        {hasPlan
+          ? "Add a real price, an expense or something customers told you. Only the affected parts of your plan are written again, and you approve the result."
+          : "Add a real price, an expense or something customers told you. The team will use it when you start planning."}
+      </PageTitle>
       <section>
-        <h2 className="text-lg font-semibold">What did you learn?</h2>
-        <p className="mt-1 text-muted-foreground">
-          {hasPlan
-            ? "Add a real price, an expense or something customers told you. Only the affected parts of your plan are written again, and you approve the result."
-            : "Add a real price, an expense or something customers told you. The team will use it when you start planning."}
-        </p>
         {waiting ? (
           <p className="mt-4 rounded-md border bg-card p-5">
             An update of your plan is already open.{" "}
@@ -59,15 +59,15 @@ export default async function UpdatesPage({ params, searchParams }: Props) {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold">Documents</h2>
+        <h2 className="text-xl font-semibold">Documents</h2>
         <p className="mt-1 text-muted-foreground">
           Upload a quotation or notes. The AI fills in the form above and you check it. Only the text is kept, not the file.
         </p>
         {isReading ? <div className="mt-4"><RunProgress run={reading} /></div> : <UploadForm workspaceId={workspace.id} />}
         {documents.length > 0 && (
-          <ul className="mt-6 divide-y rounded-md border bg-card">
+          <ul className="mt-6 divide-y border-y">
             {documents.map((document) => (
-              <li key={document.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <li key={document.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                 <div className="min-w-0">
                   <p className="font-medium break-words">{document.name}</p>
                   <p className="text-sm text-muted-foreground">
@@ -93,7 +93,7 @@ export default async function UpdatesPage({ params, searchParams }: Props) {
 
       {knowledge.length > 0 && (
         <section>
-          <h2 className="text-lg font-semibold">What you added</h2>
+          <h2 className="text-xl font-semibold">What you added</h2>
           <ul className="mt-3 divide-y border-y">
             {knowledge.map((item) => (
               <li key={String(item._id)} className="py-3">
