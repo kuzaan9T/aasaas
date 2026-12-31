@@ -33,6 +33,7 @@ import { searchWeb } from "@/agents/search";
 import { memoryText } from "@/lib/chat-schema";
 import { AppError } from "@/lib/errors";
 import { type CostItem, type FinanceChange, applyChange, compareFinance } from "@/lib/finance";
+import { announceRun } from "@/lib/notifications";
 import { loadTopic } from "@/lib/topics";
 import { ConversationModel, MessageModel } from "@/models/conversation";
 import { DocumentModel } from "@/models/document";
@@ -115,10 +116,11 @@ async function intake(job: Job) {
   if (selected.length === 0) {
     await completeFounderStep(job.run._id, "answers", []);
   } else {
-    await RunModel.updateOne(
+    const asked = await RunModel.updateOne(
       { _id: job.run._id, status: "running" },
       { $set: { questions: selected, status: "awaiting_information" } },
     );
+    if (asked.modifiedCount === 1) await announceRun(job.run, "awaiting_information");
   }
   return { questions: selected };
 }

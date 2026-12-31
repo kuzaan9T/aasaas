@@ -25,6 +25,7 @@ export default function PrivacyPage() {
             "Business information: the ideas, answers, figures, notes, questions and decisions you enter. When you upload a document, we store its name and the extracted text, not the original file.",
             "Generated content: the reports, debates, tasks and risks prepared for your business, the web sources found for them, and a record of activity and AI costs.",
             "Conversations and memory: the questions you ask an AI specialist, its answers, and short notes that you ask your AI team to remember. A note suggested by an AI specialist is used only after you confirm it.",
+            "Notifications: short messages about events in your account, which are removed after 90 days, and your choice of what to receive by email.",
             "Security information: the IP address and browser type of each login session, and temporary records used to limit repeated login attempts.",
             "Ideas entered on the home page remain in your browser until you save them as a business. The stored draft is automatically removed upon submission or after seven days.",
           ],
@@ -49,7 +50,7 @@ export default function PrivacyPage() {
           [
             "OpenAI processes business information to generate reports and advice. We instruct OpenAI not to store the responses for later retrieval. OpenAI may retain requests for a limited period to detect abuse, under its own terms.",
             "Tavily processes web search queries. These are written by AI and may mention your type of business and location.",
-            "Resend processes your email address to deliver account emails, such as confirmations and password resets.",
+            "Resend processes your email address to deliver account emails, such as confirmations and password resets, and the notifications you chose to receive by email.",
             "Google provides the optional \"Continue with Google\" login. Google learns that you use Aasaas and shares your name, email address and profile picture address with us. We do not request access to your Gmail, contacts or files.",
             "Contabo provides the server on which Aasaas and its database run.",
             "These providers may process information in countries other than your own.",

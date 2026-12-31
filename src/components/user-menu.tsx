@@ -10,8 +10,9 @@ import { Icon, type IconName } from "./icon";
 
 const GROUPS: { name: string; items: [string, string, IconName][] }[] = [
   { name: "Account", items: [["/account", "My profile", "user"], ["/account/preferences", "Founder preferences", "sliders"]] },
-  { name: "Workspace", items: [["/workspaces", "My businesses", "business"]] },
+  { name: "Workspace", items: [["/workspaces", "My businesses", "business"], ["/account/library", "My library", "library"]] },
   { name: "AI", items: [["/account/team", "My AI team", "team"], ["/account/memory", "AI memory", "memory"]] },
+  { name: "Activity", items: [["/account/notifications", "Notifications", "bell"], ["/account/usage", "Usage", "usage"]] },
   { name: "System", items: [["/account/security", "Security & privacy", "shield"]] },
 ];
 const item = "flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-[0.9375rem] outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground";

@@ -15,6 +15,8 @@ const workspaceSchema = new Schema(
     budgetCents: { type: Number, default: null, min: 0 },
     targetCustomers: { type: String, default: "" },
     goals: { type: String, default: "" },
+    /** Set while the founder has put the business aside. It can be read, but not changed. */
+    archivedAt: { type: Date, default: null },
     constraints: { type: String, default: "" },
   },
   { timestamps: true },

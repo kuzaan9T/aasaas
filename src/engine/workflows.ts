@@ -7,6 +7,7 @@ import { applyConfirmedCosts } from "@/lib/finance";
 import { personalInput } from "@/lib/founder";
 import type { InformationInput, InformationKind } from "@/lib/information-schema";
 import { parseMoney } from "@/lib/money";
+import { checkFinances } from "@/lib/notifications";
 import { DocumentModel } from "@/models/document";
 import { FinanceModel, toFinanceInputs } from "@/models/finance";
 import { KnowledgeModel } from "@/models/knowledge";
@@ -126,6 +127,7 @@ export async function addInformation(workspace: WorkspaceDoc, userId: string, in
   if (agents.length === 0) {
     // No plan to review yet, so the founder's own figures take the confirmed amounts at once.
     if (saved && finance) await saved.set({ costs: finance.costs }).save();
+    await checkFinances(workspace);
     return null;
   }
   const updates = agents.map((id) => `report:${id}`);

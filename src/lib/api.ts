@@ -51,13 +51,21 @@ export async function readBody<T extends z.ZodType>(request: Request, schema: T)
   return result.data;
 }
 
-/** For routes under /workspaces/[workspaceId]: also checks that the business belongs to the user. */
+/**
+ * For routes under /workspaces/[workspaceId]: also checks that the business belongs to the user.
+ * An archived business can be read, but changed only by the routes that say so.
+ */
 export function workspaceRoute<P extends { workspaceId: string }>(
   handler: (input: { request: Request; user: User; params: P; workspace: WorkspaceDoc }) => Promise<Response>,
+  { whileArchived = false } = {},
 ) {
-  return apiRoute<P>(async (input) =>
-    handler({ ...input, workspace: await requireWorkspace(input.params.workspaceId, input.user.id) }),
-  );
+  return apiRoute<P>(async (input) => {
+    const workspace = await requireWorkspace(input.params.workspaceId, input.user.id);
+    if (workspace.archivedAt && input.request.method !== "GET" && !whileArchived) {
+      throw new AppError(409, "This business is archived. Restore it before you make changes.");
+    }
+    return handler({ ...input, workspace });
+  });
 }
 
 /** Finds a record by id inside one business, or answers "not found". */

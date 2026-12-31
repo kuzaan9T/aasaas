@@ -3,10 +3,12 @@ import sharp from "sharp";
 import { AgentSettingModel } from "@/models/agent-setting";
 import { FounderModel } from "@/models/founder";
 import { MemoryModel } from "@/models/memory";
+import { NotificationModel } from "@/models/notification";
 import { connectDb } from "./db";
 import { AppError } from "./errors";
 import { type FounderContext, NO_PREFERENCES, type Preferences, type ProfileInput, describeFounder } from "./founder-schema";
 import { rememberedFor } from "./memory";
+import type { NotificationSettings } from "./notification-types";
 import { teamContext } from "./team";
 
 const NO_PROFILE: ProfileInput = { country: "", city: "", profession: "", bio: "", timeZone: "", currency: "" };
@@ -25,7 +27,7 @@ export async function getFounder(userId: string) {
   };
 }
 
-export async function saveFounder(userId: string, change: { profile?: ProfileInput; preferences?: Preferences; photo?: Buffer | null }) {
+export async function saveFounder(userId: string, change: { profile?: ProfileInput; preferences?: Preferences; notifications?: NotificationSettings; photo?: Buffer | null }) {
   await connectDb();
   await FounderModel.updateOne({ userId }, { $set: change }, { upsert: true });
 }
@@ -33,7 +35,7 @@ export async function saveFounder(userId: string, change: { profile?: ProfileInp
 /** Removes everything a user told about themselves. Businesses are deleted separately. */
 export async function deleteFounder(userId: string) {
   await connectDb();
-  await Promise.all([FounderModel.deleteOne({ userId }), AgentSettingModel.deleteMany({ userId }), MemoryModel.deleteMany({ userId })]);
+  await Promise.all([FounderModel.deleteOne({ userId }), AgentSettingModel.deleteMany({ userId }), MemoryModel.deleteMany({ userId }), NotificationModel.deleteMany({ userId })]);
 }
 
 /** What the agents know about the founder: preferences and confirmed memories. Nothing when the founder switched it off. */

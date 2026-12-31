@@ -12,6 +12,7 @@ import { TaskModel } from "@/models/task";
 import type { WorkspaceDoc } from "@/models/workspace";
 import { AppError } from "./errors";
 import { applyConfirmedCosts } from "./finance";
+import { checkFinances, notify } from "./notifications";
 import { logAction } from "./workspaces";
 
 // The only place where an agent's proposal becomes part of the business. Each
@@ -47,6 +48,14 @@ export async function approveReports(workspace: WorkspaceDoc, run: RunDoc, userI
   }
   await close(run);
   await logAction(workspaceId, userId, run.kind === "update" ? "Approved the plan update" : "Approved the business plan");
+  const high = reports.flatMap((r) => r.content.risks ?? []).filter((r) => r.severity === "high");
+  if (high.length > 0) {
+    await notify({
+      userId, workspaceId, key: `risks:${run.id}`, type: "risk", href: `/w/${workspace.id}/risks`,
+      title: high.length === 1 ? "Your plan has a high risk" : `Your plan has ${high.length} high risks`, body: `${workspace.name}: ${high.map((r) => r.title).join(", ")}`,
+    });
+  }
+  await checkFinances(workspace);
 }
 
 /** Uses the figures as they are now, so changes the founder made while waiting are kept. */

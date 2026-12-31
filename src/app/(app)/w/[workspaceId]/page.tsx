@@ -10,6 +10,7 @@ import { SCENARIOS, type Scenario, calculateFinance, cashOutlook } from "@/lib/f
 import { loadWorkspace } from "@/lib/load-workspace";
 import { formatMoney } from "@/lib/money";
 import { formatDate } from "@/lib/format-date";
+import { runPath } from "@/lib/notifications";
 import { STAGES } from "@/lib/workspace-schema";
 import { recentActions } from "@/lib/workspaces";
 import { FinanceModel, toFinanceInputs } from "@/models/finance";
@@ -40,8 +41,6 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
   // Only tasks that can start now: everything they wait for is completed.
   const next = tasks.filter((t) => t.status !== "completed" && t.dependsOn.every((id) => done.has(String(id)))).slice(0, 5);
   const money = (cents: number) => formatMoney(cents, workspace.currency);
-  const pathOf = (run: (typeof runs)[number]) =>
-    run.kind === "boardroom" ? `${base}/boardroom/${run.id}` : run.kind === "document" ? `${base}/updates` : `${base}/plan`;
 
   const facts: [string, string][] = [
     ["Stage", STAGES[workspace.stage]],
@@ -63,7 +62,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
   const [risk] = risks;
   const priorities = [
     ...open.map((run) => ({
-      href: pathOf(run),
+      href: runPath(run),
       title: run.input.question ?? RUN_KINDS[run.kind],
       why: run.kind === "boardroom" ? `Boardroom: ${RUN_STATUSES[run.status].toLowerCase()}` : RUN_STATUSES[run.status],
       go: run.status === "awaiting_approval" ? "Review and decide" : run.status === "awaiting_information" ? "Answer the questions" : "View progress",

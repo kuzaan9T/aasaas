@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Types } from "mongoose";
 import { AppError } from "@/lib/errors";
+import { announceRun } from "@/lib/notifications";
 import { type RunDoc, type RunInput, type RunKind, RunModel } from "@/models/run";
 import { type StepDoc, StepModel } from "@/models/step";
 
@@ -190,10 +191,12 @@ export async function settleRun(runId: Types.ObjectId) {
   const run = await RunModel.findById(runId);
   const succeeded = statuses.every((s) => s === "completed");
   const status = !succeeded ? "failed" : run?.needsApproval ? "awaiting_approval" : "completed";
-  await RunModel.updateOne(
+  const closed = await RunModel.updateOne(
     { _id: runId, status: { $in: ["queued", "running"] } },
     { $set: { status, finishedAt: new Date() } },
   );
+  // Only the call that really closed the run tells the founder.
+  if (run && closed.modifiedCount === 1) await announceRun(run, status);
 }
 
 /**

@@ -1,10 +1,23 @@
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
+import { connectDb } from "./db";
+import { describeDevice } from "./device";
 import { deleteFounder } from "./founder";
+import { notify } from "./notifications";
+import { listDevices } from "./session";
 import { deleteWorkspacesOwnedBy } from "./workspaces";
 import { sendEmail } from "./email";
 import { getEnv, getGoogleKeys, isRegistrationOpen } from "./env";
+
+/** Tells the user about a login from a browser that no other open session uses. */
+async function announceLogin({ id, userId, userAgent }: { id: string; userId: string; userAgent?: string | null }) {
+  await connectDb();
+  const others = (await listDevices(userId)).filter((s) => s.id !== id);
+  const device = describeDevice(userAgent);
+  if (others.length === 0 || others.some((s) => describeDevice(s.userAgent) === device)) return;
+  await notify({ userId, key: `login:${id}`, type: "security", title: "New login to your account", body: `${device}. If this was not you, log out that device and change your password.`, href: "/account/security" });
+}
 
 function createAuth() {
   const env = getEnv();
@@ -73,6 +86,19 @@ function createAuth() {
         beforeDelete: async (user) => {
           await deleteWorkspacesOwnedBy(user.id);
           await deleteFounder(user.id);
+        },
+      },
+    },
+    databaseHooks: {
+      session: { create: { after: async (session) => announceLogin(session) } },
+      account: {
+        update: {
+          after: async (account) => {
+            // Google also updates its record at every login. Only a password record matters here.
+            if (account.providerId === "credential") {
+              await notify({ userId: account.userId, key: `password:${account.id}:${Date.now()}`, type: "security", title: "Your password was changed", body: "If this was not you, reset your password now and log out all devices.", href: "/account/security" });
+            }
+          },
         },
       },
     },

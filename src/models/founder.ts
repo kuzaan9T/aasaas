@@ -1,10 +1,12 @@
 import mongoose, { type HydratedDocument, type Model, Schema, type Types } from "mongoose";
 import type { Preferences, ProfileInput } from "@/lib/founder-schema";
+import type { NotificationSettings } from "@/lib/notification-types";
 
 export type Founder = {
   userId: Types.ObjectId;
   profile: ProfileInput;
   preferences: Preferences;
+  notifications: NotificationSettings;
   /** A small WebP picture, or null. */
   photo: Buffer | null;
   updatedAt: Date;
@@ -16,6 +18,7 @@ const founderSchema = new Schema<Founder>(
     userId: { type: Schema.Types.ObjectId, ref: "user", required: true, unique: true },
     profile: { type: Schema.Types.Mixed, default: null },
     preferences: { type: Schema.Types.Mixed, default: null },
+    notifications: { type: Schema.Types.Mixed, default: null },
     photo: { type: Buffer, default: null },
   },
   { timestamps: true },

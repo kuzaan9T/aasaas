@@ -6,6 +6,7 @@ import { DocumentModel } from "@/models/document";
 import { FinanceModel } from "@/models/finance";
 import { KnowledgeModel } from "@/models/knowledge";
 import { MemoryModel } from "@/models/memory";
+import { NotificationModel } from "@/models/notification";
 import { ReportModel } from "@/models/report";
 import { RiskModel } from "@/models/risk";
 import { RunModel } from "@/models/run";
@@ -65,10 +66,24 @@ export async function updateWorkspace(workspace: WorkspaceDoc, userId: string, i
   return workspace;
 }
 
+/** Puts a business aside, or brings it back. Nothing is deleted. */
+export async function setArchived(workspace: WorkspaceDoc, userId: string, archived: boolean) {
+  if (archived && (await RunModel.exists({ workspaceId: workspace._id, status: { $in: ["queued", "running"] } }))) {
+    throw new AppError(409, "Your AI team is still working on this business. Wait until it has finished, or cancel the work.");
+  }
+  await workspace.set({ archivedAt: archived ? new Date() : null }).save({ timestamps: false });
+  await logAction(workspace._id, userId, archived ? "Archived the business" : "Restored the business");
+}
+
+/** A new business with the same profile. Plans, figures and decisions belong to the original. */
+export async function duplicateWorkspace(workspace: WorkspaceDoc, userId: string) {
+  return createWorkspace(userId, { ...toInput(workspace), name: `${workspace.name.slice(0, 93)} (copy)` });
+}
+
 /** Every collection that holds data of one business. */
 const CONTENTS = [
   StepModel, RunModel, ReportModel, SourceModel, FinanceModel, KnowledgeModel, DocumentModel,
-  DecisionModel, RiskModel, TaskModel, UsageModel, AuditLogModel, MessageModel, ConversationModel, MemoryModel,
+  DecisionModel, RiskModel, TaskModel, UsageModel, AuditLogModel, MessageModel, ConversationModel, MemoryModel, NotificationModel,
 ] as unknown as Model<{ workspaceId: Types.ObjectId }>[];
 
 /** Deletes the contents first. If it stops halfway, the workspace is still listed and can be deleted again. */

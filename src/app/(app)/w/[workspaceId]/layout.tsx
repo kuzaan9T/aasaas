@@ -1,3 +1,4 @@
+import { ArchivedNotice } from "@/components/archived-notice";
 import { SectionNav } from "@/components/section-nav";
 import { loadWorkspace } from "@/lib/load-workspace";
 
@@ -12,7 +13,10 @@ export default async function WorkspaceLayout({ children, params }: Props) {
         <h1 className="mb-4 text-lg leading-snug font-semibold break-words lg:mb-0 lg:px-3 lg:text-xl">{workspace.name}</h1>
         <SectionNav area="business" base={`/w/${workspace.id}`} />
       </div>
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0">
+        {workspace.archivedAt && <ArchivedNotice id={workspace.id} />}
+        {children}
+      </div>
     </div>
   );
 }

@@ -13,6 +13,7 @@ import type { ChatView, Topic } from "./chat-schema";
 import { AppError } from "./errors";
 import { compareFinance } from "./finance";
 import { formatMoney } from "./money";
+import { checkFinances } from "./notifications";
 import { getTeam, nameOf } from "./team";
 import { loadTopic, topicPath } from "./topics";
 import { logAction } from "./workspaces";
@@ -121,6 +122,7 @@ export async function resolveProposal(workspace: WorkspaceDoc, userId: string, c
   if (approve) {
     const saved = await FinanceModel.findOneAndUpdate({ workspaceId, updatedAt: basedOn }, { $set: after }, { runValidators: true });
     if (!saved) throw new AppError(409, "Your figures have changed since this answer. Ask the question again to compare with the current figures.");
+    await checkFinances(workspace);
     await logAction(workspaceId, userId, "Approved new financial figures from a conversation", reason);
   }
   await MessageModel.updateOne(filter, { $set: { "proposal.status": approve ? "approved" : "rejected" } });

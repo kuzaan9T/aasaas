@@ -14,7 +14,9 @@ const BUSINESS = [
 
 const ACCOUNT = [
   [["", "My profile"], ["/preferences", "Founder preferences"]],
+  [["/library", "My library"]],
   [["/team", "My AI team"], ["/memory", "AI memory"]],
+  [["/notifications", "Notifications"], ["/usage", "Usage"]],
   [["/security", "Security & privacy"]],
 ] as const;
 

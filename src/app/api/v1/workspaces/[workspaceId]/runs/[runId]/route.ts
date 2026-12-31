@@ -4,6 +4,7 @@ import { readBody, requireId, workspaceRoute } from "@/lib/api";
 import { approveReports, decide, rejectReports } from "@/lib/approvals";
 import { countMessage, countRunStart } from "@/lib/budget";
 import { AppError } from "@/lib/errors";
+import { settleRunNotices } from "@/lib/notifications";
 import { logAction } from "@/lib/workspaces";
 import { RunModel } from "@/models/run";
 
@@ -52,8 +53,10 @@ export const POST = workspaceRoute<{ workspaceId: string; runId: string }>(async
       break;
     case "decide": {
       const next = await decide(workspace, run, user.id, body);
+      await settleRunNotices(run.id);
       return Response.json({ id: next?.id ?? run.id });
     }
   }
+  await settleRunNotices(run.id);
   return Response.json({ id: run.id });
 });
