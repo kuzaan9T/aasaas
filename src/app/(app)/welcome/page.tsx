@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getFounder } from "@/lib/founder";
+import { TIME_ZONES } from "@/lib/founder-schema";
 import { requireUserPage } from "@/lib/session";
 import { Welcome } from "./welcome";
 
@@ -9,5 +10,5 @@ export const metadata: Metadata = { title: "Welcome" };
 export default async function WelcomePage() {
   const user = await requireUserPage();
   const { profile, preferences } = await getFounder(user.id);
-  return <Welcome name={user.name} profile={profile} preferences={preferences} timeZones={Intl.supportedValuesOf("timeZone")} />;
+  return <Welcome name={user.name} profile={profile} preferences={preferences} timeZones={TIME_ZONES} />;
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageTitle } from "@/components/page-title";
 import { getFounder } from "@/lib/founder";
+import { TIME_ZONES } from "@/lib/founder-schema";
 import { requireUserPage } from "@/lib/session";
 import { NameForm, PhotoForm, ProfileForm } from "./profile-forms";
 
@@ -14,7 +15,7 @@ export default async function ProfilePage() {
       <PageTitle title="My profile">Only you can see this page. Everything except your name is optional.</PageTitle>
       <PhotoForm name={user.name} photoUrl={photoUrl} />
       <NameForm name={user.name} />
-      <ProfileForm initial={profile} timeZones={Intl.supportedValuesOf("timeZone")} />
+      <ProfileForm initial={profile} timeZones={TIME_ZONES} />
     </div>
   );
 }

@@ -2,6 +2,9 @@ import { z } from "zod";
 import { parseMoney } from "./money";
 import { CURRENCIES } from "./workspace-schema";
 
+/** The list of the platform leaves out UTC, although a browser can report it. */
+export const TIME_ZONES = ["UTC", ...Intl.supportedValuesOf("timeZone").filter((zone) => zone !== "UTC")];
+
 const text = (max: number) => z.string().trim().max(max, `Use at most ${max} characters`);
 /** A choice that may stay empty. */
 const choice = <T extends string>(options: Record<T, string>) => z.union([z.literal(""), z.enum(Object.keys(options) as [T])]);
@@ -12,7 +15,7 @@ export const profileSchema = z.object({
   city: text(100),
   profession: text(100),
   bio: text(500),
-  timeZone: z.string().refine((zone) => zone === "" || Intl.supportedValuesOf("timeZone").includes(zone) || zone === "UTC", "Choose a time zone from the list"),
+  timeZone: z.string().refine((zone) => zone === "" || TIME_ZONES.includes(zone), "Choose a time zone from the list"),
   currency: z.union([z.literal(""), z.enum(CURRENCIES)]),
 });
 export type ProfileInput = z.infer<typeof profileSchema>;

@@ -6,7 +6,8 @@ export default defineConfig({
   outputDir: "test-results/output",
   timeout: 45_000,
   expect: { timeout: 15_000 },
-  use: { baseURL: "http://localhost:3210", trace: "retain-on-failure" },
+  // The time zone of the CI computer, so a test gives the same result everywhere.
+  use: { baseURL: "http://localhost:3210", trace: "retain-on-failure", timezoneId: "UTC" },
   projects: [
     { name: "desktop", use: devices["Desktop Chrome"] },
     { name: "phone", use: devices["Pixel 7"] },
