@@ -55,8 +55,6 @@ async function requestOnce<T extends z.ZodType>(options: AskOptions<T>, input: s
     model,
     tokenCostMicros(model, maxInputTokens, maxOutputTokens),
     async () => {
-      // No automatic retries here: every request must pass the budget check first.
-      const client = new OpenAI({ apiKey: env.OPENAI_API_KEY, maxRetries: 0, timeout: 170_000 });
       const body = {
         model,
         instructions: options.instructions,
@@ -66,9 +64,19 @@ async function requestOnce<T extends z.ZodType>(options: AskOptions<T>, input: s
         store: false, // do not keep the founder's data at OpenAI for later viewing
       };
       const { onDraft, signal } = options;
-      const result = await (onDraft
-        ? readStream(await client.responses.create({ ...body, reasoning: { effort: "low" }, stream: true }, { signal }).catch(explainFailure), onDraft)
-        : client.responses.create(body, { signal }).catch(explainFailure));
+      const send = async (apiKey: string | undefined) => {
+        // No automatic retries here: every request must pass the budget check first.
+        const { responses } = new OpenAI({ apiKey, maxRetries: 0, timeout: 170_000 });
+        return onDraft ? readStream(await responses.create({ ...body, reasoning: { effort: "low" }, stream: true }, { signal }), onDraft) : responses.create(body, { signal });
+      };
+      const result = await send(env.OPENAI_API_KEY)
+        .catch((error) => {
+          // A request refused for missing credit did no work, so the second account can do it instead.
+          if (!isOutOfCredit(error) || !env.OPENAI_API_KEY_BACKUP) throw error;
+          console.warn("[ai] the first OpenAI account has no credit, so the second key is used");
+          return send(env.OPENAI_API_KEY_BACKUP);
+        })
+        .catch(explainFailure);
       const inputTokens = result.usage?.input_tokens ?? maxInputTokens;
       const outputTokens = result.usage?.output_tokens ?? maxOutputTokens;
       return { result, inputTokens, outputTokens, costMicros: tokenCostMicros(model, inputTokens, outputTokens) };
@@ -105,10 +113,12 @@ async function readStream(events: AsyncIterable<OpenAI.Responses.ResponseStreamE
   throw new Error("The connection to the AI service was lost.");
 }
 
+const isOutOfCredit = (error: unknown) => error instanceof OpenAI.APIError && error.type === "insufficient_quota";
+
 /** Temporary problems are thrown again so the step is retried. Others need a person and stop at once. */
 function explainFailure(error: unknown): never {
-  if (error instanceof OpenAI.APIError && error.type === "insufficient_quota") {
-    console.error("[ai] OpenAI refused: no credit or a spending limit was reached.", error.code);
+  if (isOutOfCredit(error)) {
+    console.error("[ai] OpenAI refused: no credit left, or a spending limit was reached");
     throw new NotChargedError(503, "The AI service is temporarily unavailable. Please try again later.");
   }
   if (error instanceof OpenAI.APIError && [400, 401, 403, 404].includes(error.status ?? 0)) {

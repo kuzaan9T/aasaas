@@ -7,7 +7,7 @@ Everything here was measured on 30 December 2026, except the automated tests, wh
 | Kind | Tests | What they check |
 |---|---|---|
 | Unit (`tests/unit`) | 72 | One set of colours for every page, suggested questions, The idea from the home page, long texts, chart axis, finance calculations, the simulator, net cash flow and cash balance, the debate view, money, source checks, refused placeholder figures, settings |
-| Database (`tests/integration`) | 113 | Access to every business route, saved scenarios, outdated simulations, preferences, conversations, memory, notifications, library, two-step login, worker crashes and retries, spending limits, approvals, all agent workflows |
+| Database (`tests/integration`) | 114 | Access to every business route, saved scenarios, outdated simulations, preferences, conversations, memory, notifications, library, two-step login, worker crashes and retries, spending limits, approvals, all agent workflows |
 | Browser (`tests/e2e`) | 50 | 25 journeys, each at desktop and phone sizes, on the production build |
 
 They use a temporary real MongoDB and stand-ins for OpenAI, Tavily, Google and Resend (the Google login test replaces only Google's own two answers, the rest is the real login), so they cost nothing and give the same answer every time. GitHub runs all of them on every push.

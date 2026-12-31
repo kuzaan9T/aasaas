@@ -75,8 +75,10 @@ GitHub needs three Actions secrets: `DEPLOY_HOST`, `DEPLOY_SSH_KEY` and `DEPLOY_
 On the server:
 
 ```bash
-/opt/aasaas/app/deploy/set-secret.sh RESEND_API_KEY     # also OPENAI_API_KEY and TAVILY_API_KEY
+/opt/aasaas/app/deploy/set-secret.sh RESEND_API_KEY     # also OPENAI_API_KEY, OPENAI_API_KEY_BACKUP and TAVILY_API_KEY
 ```
+
+`OPENAI_API_KEY_BACKUP` is optional. It belongs to a second OpenAI account and is used only when the first has no credit.
 
 For "Continue with Google", create an OAuth client (type: web application) at console.cloud.google.com with the redirect address `https://aasaas.org/api/auth/callback/google`. Save `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` the same way. The button appears when both are set.
 

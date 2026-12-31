@@ -105,6 +105,8 @@ function replyAnswer(input: string) {
 
 export async function startFakeAi(port = 0) {
   const requests: AiRequest[] = [];
+  /** The key of every AI request, in the same order. */
+  const keys: (string | undefined)[] = [];
   const searches: string[] = [];
   /** Replies used once, before the normal answers. The key is a schema name or "search". */
   const queued = new Map<string, Reply[]>();
@@ -125,6 +127,7 @@ export async function startFakeAi(port = 0) {
       return send(reply?.status ?? 200, reply?.body ?? { results });
     }
     requests.push(body);
+    keys.push(request.headers.authorization?.replace("Bearer ", ""));
     const name = body.text.format.name;
     const reply = queued.get(name)?.shift() ?? {};
     if (reply.status) return send(reply.status, reply.body ?? { error: { message: "failed" } });
@@ -158,13 +161,14 @@ export async function startFakeAi(port = 0) {
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return {
     requests,
+    keys,
     searches,
     env: { OPENAI_API_KEY: "sk-test", OPENAI_BASE_URL: url, TAVILY_API_KEY: "tvly-test", TAVILY_BASE_URL: url },
     replyOnce(name: string, ...replies: Reply[]) {
       queued.set(name, [...(queued.get(name) ?? []), ...replies]);
     },
     reset() {
-      requests.length = searches.length = 0;
+      requests.length = keys.length = searches.length = 0;
       queued.clear();
     },
     close: () => server.close(),

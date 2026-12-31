@@ -12,6 +12,7 @@ import { claimStep, createRun, retryRun } from "@/engine/engine";
 import { findHandler } from "@/engine/handlers";
 import { processStep } from "@/engine/process-step";
 import type { ChatView } from "@/lib/chat-schema";
+import { getEnv } from "@/lib/env";
 import { deleteFounder, saveFounder } from "@/lib/founder";
 import { NO_PREFERENCES } from "@/lib/founder-schema";
 import { teamActivity } from "@/lib/team";
@@ -242,6 +243,35 @@ describe("a fast answer", () => {
     await retryRun((await RunModel.findById(run?.id))!);
     await work();
     expect((await view(id)).messages).toHaveLength(2);
+  });
+
+  it("uses the second key when the first has no credit, and only then", async () => {
+    getEnv().OPENAI_API_KEY_BACKUP = "sk-second";
+    try {
+      const empty = { status: 429, body: { error: { type: "insufficient_quota", code: "credit_balance_exhausted", message: "x" } } };
+      ai.replyOnce("conversation_reply", empty);
+      expect((await view(await ask("How many bags do I need?"))).messages).toHaveLength(2);
+      expect(ai.keys).toEqual(["sk-test", "sk-second"]);
+      expect(await UsageModel.countDocuments()).toBe(1); // one answer, counted once
+
+      ai.reset();
+      await ask("And per week?");
+      expect(ai.keys).toEqual(["sk-test"]);
+
+      ai.reset();
+      ai.replyOnce("conversation_reply", empty, empty);
+      const { run } = await view(await ask("And per day?"));
+      expect(run?.error).toContain("temporarily unavailable");
+      expect(ai.keys).toEqual(["sk-test", "sk-second"]);
+
+      // Another kind of failure stays with the first key.
+      ai.reset();
+      ai.replyOnce("conversation_reply", { status: 500 });
+      await ask("And per year?");
+      expect(ai.keys).toEqual(["sk-test", "sk-test"]);
+    } finally {
+      delete getEnv().OPENAI_API_KEY_BACKUP;
+    }
   });
 
   it("starts again when the connection is lost halfway", async () => {

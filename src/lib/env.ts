@@ -10,6 +10,8 @@ const envSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),
+  /** Used by itself when the account of the first key has no credit. */
+  OPENAI_API_KEY_BACKUP: z.string().optional(),
   OPENAI_MODEL_STANDARD: z.string().default("gpt-6.1-terra"),
   OPENAI_MODEL_STRONG: z.string().default("gpt-6.2-sol"),
   TAVILY_API_KEY: z.string().optional(),

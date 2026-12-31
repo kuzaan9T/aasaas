@@ -183,7 +183,7 @@ Written to help you explain the code. Each part says what it does, how, why, and
 **You may be asked**
 - *Why does the answer appear while it is written?* OpenAI sends the text in small pieces. The worker saves the unfinished answer in the step (`draftSaver` in `src/engine/engine.ts`), and the browser reads it about three times a second (`draft/route.ts`). The complete answer is still checked before it is saved as a message, and it then replaces the unfinished one.
 - *What else makes it fast?* The question shows at once, the worker looks for new questions four times a second, and conversations use the standard model with little thinking time. Plans and debates still think longer.
-- *What happens when the OpenAI account has no credit?* The founder sees that the AI service is temporarily unavailable, and nothing is counted as spent (`NotChargedError`). After adding credit, "Try again" works.
+- *What happens when the OpenAI account has no credit?* Aasaas uses the second key, of another account, by itself (`OPENAI_API_KEY_BACKUP` in `src/agents/ai.ts`). The daily and monthly limits count both together. When both are empty, the founder sees that the AI service is temporarily unavailable, and nothing is counted as spent (`NotChargedError`). After adding credit, "Try again" works.
 - *Can the agent change my prices in a conversation?* No. It proposes them, `compareFinance` calculates before and after, and only the Approve button saves them.
 - *Can it remember something wrong?* A suggestion is not used before the founder confirms it, and every memory can be deleted.
 - *What if I type a password as a memory?* `looksSecret` refuses text that looks like a password or key. It recognises common patterns, not every secret.
