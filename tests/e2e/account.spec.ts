@@ -1,6 +1,6 @@
 import { expect, type Locator, test } from "@playwright/test";
 import sharp from "sharp";
-import { chooseInMenu, expectNoSidewaysScroll, logIn, openEmailedLink, signUp, visitor } from "./helpers";
+import { expectFirstBusiness, expectNoSidewaysScroll, logIn, openEmailedLink, openSection, signUp, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
@@ -13,8 +13,8 @@ async function staysVisible(message: Locator) {
 
 test("fill in the profile and the preferences, and find them again", async ({ page }) => {
   await signUp(page);
-  await chooseInMenu(page, "My profile");
-  await expect(page.getByRole("heading", { name: "My profile" })).toBeVisible();
+  await openSection(page, "Profile");
+  await expect(page.getByRole("heading", { name: "Your profile" })).toBeVisible();
   const photo = await sharp({ create: { width: 600, height: 400, channels: 3, background: "#004d4d" } }).jpeg().toBuffer();
   await page.getByLabel("Add a photo").setInputFiles({ name: "me.jpg", mimeType: "image/jpeg", buffer: photo });
   await expect(page.getByRole("button", { name: "Remove photo" })).toBeVisible();
@@ -26,7 +26,7 @@ test("fill in the profile and the preferences, and find them again", async ({ pa
   await expect(page.getByText("Your profile has been saved.")).toBeVisible();
   await expectNoSidewaysScroll(page);
 
-  await chooseInMenu(page, "Founder preferences");
+  await openSection(page, "AI preferences");
   await page.getByText("Beginner", { exact: true }).click();
   await page.getByText("Motorcycle", { exact: true }).click();
   await page.getByLabel("Other skills, separated by commas").fill("Sewing, Henna");
@@ -57,7 +57,6 @@ test("fill in the profile and the preferences, and find them again", async ({ pa
   await page.goto("/workspaces/new");
   await page.getByLabel("Business name").fill("Tea stall");
   await page.getByLabel("Describe your business idea").fill("Sell tea and snacks next to the university.");
-  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByLabel("Currency")).toHaveValue("KES");
 });
 
@@ -65,9 +64,9 @@ test("change the email address, log out another device and download the data", a
   const email = await signUp(page);
   const phone = await (await browser.newContext({ extraHTTPHeaders: visitor() })).newPage();
   await logIn(phone, email);
-  await expect(phone.getByRole("heading", { name: "Your businesses" })).toBeVisible();
+  await expectFirstBusiness(phone);
 
-  await chooseInMenu(page, "Security & privacy");
+  await openSection(page, "Security");
   await expect(page.getByText("This device")).toBeVisible();
   await page.getByRole("button", { name: "Log out", exact: true }).click();
   await expect(page.getByRole("button", { name: "Log out all other devices" })).toBeHidden();

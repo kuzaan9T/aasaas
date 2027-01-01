@@ -29,11 +29,11 @@ export default async function ConversationPage({ params, searchParams }: Props) 
   const agent = chat?.agent ?? wanted.data ?? "project_manager";
   const name = nameOf(agent, (await getTeam(user.id))[agent]);
   return (
-    <div className="flex h-[calc(100dvh-12rem)] min-h-[32rem] max-w-3xl flex-col overflow-hidden rounded-lg border bg-background lg:h-[calc(100dvh-10rem)]">
-      <header className="flex flex-wrap items-start gap-x-4 gap-y-3 border-b bg-card px-5 py-4 sm:px-6">
+    <div className="flex mx-auto h-[calc(100dvh-9.75rem)] min-h-[28rem] max-w-3xl flex-col lg:h-[calc(100dvh-10.5rem)]">
+      <header className="flex flex-wrap items-start gap-x-4 gap-y-3 border-b pb-4">
         <AdviserMark id={agent} />
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg leading-snug font-semibold break-words">{name}</h2>
+          <h1 className="text-lg leading-snug font-semibold break-words">{name}</h1>
           <p className="text-sm break-words text-muted-foreground">
             {name !== AGENTS[agent].name && `${AGENTS[agent].name}. `}
             {chat?.topic ? <>About <Link href={chat.topic.href} className="text-primary underline">{chat.topic.label}</Link></> : `About ${workspace.name}`}

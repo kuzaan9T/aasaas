@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearDraft, clearForm, pageAfterLogin, readDraft, readForm, saveDraft, saveForm } from "@/lib/draft";
 
 beforeEach(() => {
-  const items = new Map<string, string>();
-  const storage = {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => items.set(key, value),
-    removeItem: (key: string) => items.delete(key),
-  };
+  // As in a browser, the saved items are properties of the storage itself and its methods are not listed.
+  const storage: Record<string, string> = Object.create({
+    getItem(this: Record<string, string>, key: string) { return this[key] ?? null; },
+    setItem(this: Record<string, string>, key: string, value: string) { this[key] = value; },
+    removeItem(this: Record<string, string>, key: string) { delete this[key]; },
+  });
   vi.stubGlobal("localStorage", storage);
   vi.stubGlobal("sessionStorage", storage);
 });
@@ -18,7 +18,7 @@ afterEach(() => {
 
 describe("the idea from the home page", () => {
   it("is kept until it is cleared, and decides where login leads", () => {
-    expect(pageAfterLogin()).toBe("/workspaces");
+    expect(pageAfterLogin()).toBe("/start");
     expect(saveDraft("A coffee shop")).toBe(true);
     expect(readDraft()).toBe("A coffee shop");
     expect(pageAfterLogin()).toBe("/workspaces/new");

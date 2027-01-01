@@ -94,7 +94,7 @@ export function Simulator({ workspaceId, currency, basedOn, current, scenarios }
         </div>
         {(Object.keys(COST_TYPES) as CostType[]).map((type) => form.costs.some((c) => c.type === type) && (
           <div key={type}>
-            <h3 className="mb-4 border-b border-input pb-2 text-lg font-semibold">{GROUPS[type]}</h3>
+            <h2 className="mb-4 border-b pb-2 text-lg font-semibold">{GROUPS[type]}</h2>
             <div className="space-y-6">
               {form.costs.map((cost, i) => cost.type === type && (
                 <div key={i}>
@@ -112,7 +112,7 @@ export function Simulator({ workspaceId, currency, basedOn, current, scenarios }
 
       <section aria-label="Results" className="space-y-8 xl:sticky xl:top-8 xl:self-start">
         <div>
-          <h3 className="text-xl font-semibold">Comparison</h3>
+          <h2 className="text-xl font-semibold">Comparison</h2>
           <table className="mt-3 w-full text-sm">
             <thead><tr className="border-b text-left text-muted-foreground"><th className="py-2 pr-2 font-medium">Expected scenario</th><th className="py-2 pr-2 text-right font-medium">Now</th><th className="py-2 text-right font-medium">Simulated</th></tr></thead>
             <tbody className="divide-y">
@@ -150,7 +150,7 @@ export function Simulator({ workspaceId, currency, basedOn, current, scenarios }
           <p className="text-sm text-muted-foreground">Applying replaces your current figures. Your approved plan stays as it is.</p>
         </div>
         <div className="border-t pt-6">
-          <h3 className="text-lg font-semibold">Saved scenarios</h3>
+          <h2 className="text-lg font-semibold">Saved scenarios</h2>
           <form
             className="mt-3 flex items-end gap-3"
             onSubmit={async (event) => {

@@ -37,7 +37,7 @@ export function AskMore({ workspaceId, about, topic, className = "" }: { workspa
       <SidePanel agent={opened?.agent} title={opened?.agentName ?? "Ask more"} about={opened?.label ?? about} href={id && `/w/${workspaceId}/conversations/${id}`}>
         {error && <div className="p-5"><Notice>{error}</Notice></div>}
         {!opened && !error && <p role="status" className="p-5 text-muted-foreground">Opening…</p>}
-        {opened && <Chat workspaceId={workspaceId} topic={topic} agent={opened.agent} agentName={opened.agentName} initial={opened.conversation} onStart={setStarted} />}
+        {opened && <Chat workspaceId={workspaceId} topic={topic} agent={opened.agent} agentName={opened.agentName} initial={opened.conversation} onStart={setStarted} inPanel />}
       </SidePanel>
     </Dialog.Root>
   );

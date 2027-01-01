@@ -12,7 +12,7 @@ export function RegisterForm() {
 
   async function sendAgain(email: string) {
     setAgain("busy");
-    const { error } = await authClient.sendVerificationEmail({ email, callbackURL: "/welcome" }).catch(() => ({ error: true }));
+    const { error } = await authClient.sendVerificationEmail({ email, callbackURL: "/start" }).catch(() => ({ error: true }));
     setAgain(error ? "failed" : "sent");
   }
 
@@ -44,7 +44,7 @@ export function RegisterForm() {
           name,
           email,
           password: newPassword,
-          callbackURL: "/welcome",
+          callbackURL: "/start",
         });
         if (error) return authMessage(error, "Your account could not be created. Please try again.");
         setSentTo(email);

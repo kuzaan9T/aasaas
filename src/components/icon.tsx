@@ -26,6 +26,14 @@ const PATHS = {
   check: "M4 10.5l4 4L16 6",
   open: "M6 14L14 6M7.5 6H14v6.5",
   chat: "M3 4h14v10H9l-4 3v-3H3z",
+  spark: "M10 2.5l1.9 5.6 5.6 1.9-5.6 1.9L10 17.5l-1.9-5.6L2.5 10l5.6-1.9z",
+  layers: "M10 3l7 3.5-7 3.5-7-3.5zM3 10l7 3.5 7-3.5M3 13.5L10 17l7-3.5",
+  dots: "M4.5 10h.01M10 10h.01M15.5 10h.01",
+  collapse: "M10 5l-5 5 5 5M15.5 5l-5 5 5 5",
+  menu: "M3 6h14M3 10h14M3 14h14",
+  up: "M10 16V4M5 9l5-5 5 5",
+  right: "M4 10h12M11 5l5 5-5 5",
+  next: "M8 5l5 5-5 5",
 } as const;
 export type IconName = keyof typeof PATHS;
 

@@ -28,8 +28,8 @@ export default async function NotificationsPage({ searchParams }: { searchParams
         <PageTitle title="Notifications" action={unread > 0 && <ReadAll />}>{unread === 0 ? "You are up to date." : `${unread} unread`}</PageTitle>
         <nav aria-label="Filter notifications" className="-mt-4 flex flex-wrap gap-2">
           {filters.map(([value, label]) => (
-            <Link key={value} href={value ? `?show=${value}` : "/account/notifications"} aria-current={show === value ? "page" : undefined}
-              className="rounded-full border border-input bg-card px-4 py-1.5 text-sm hover:border-primary aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">{label}</Link>
+            <Link key={value} href={value ? `?show=${value}` : "/account/notifications"} aria-current={show === value ? "true" : undefined}
+              className="chip">{label}</Link>
           ))}
         </nav>
         {items.length === 0 ? (
@@ -50,7 +50,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
         <p className="mt-4 text-sm text-muted-foreground">Notifications are removed after 90 days.</p>
       </section>
       <section>
-        <h3 className="text-xl font-semibold">What you want to hear about</h3>
+        <h2 className="text-xl font-semibold">What you want to hear about</h2>
         <SettingsForm initial={settings} />
       </section>
     </div>

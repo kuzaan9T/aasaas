@@ -6,8 +6,8 @@ import { useAction } from "@/components/use-action";
 import { THEMES, type Theme } from "@/lib/founder-schema";
 
 // The two sets of colours, drawn small. These stay the same in both themes.
-const LIGHT = "bg-[#ffffff] [--line:#151515] [--mark:#f56b42]";
-const DARK = "bg-[#1b1c1b] [--line:#f1f0ed] [--mark:#f56b42]";
+const LIGHT = "bg-[#ffffff] [--line:#171717] [--mark:#f56b32]";
+const DARK = "bg-[#171717] [--line:#f1f0ed] [--mark:#f56b32]";
 const PREVIEW: Record<Theme, string[]> = { light: [LIGHT], dark: [DARK], system: [LIGHT, DARK] };
 
 export function ThemeForm({ theme }: { theme: Theme }) {
@@ -49,7 +49,7 @@ export function ThemeForm({ theme }: { theme: Theme }) {
         ))}
       </div>
       {error && <div className="mt-4"><Notice>{error}</Notice></div>}
-      <p className="mt-4 text-sm text-muted-foreground">The home page and other public pages always use the light theme.</p>
+      <p className="mt-4 text-sm text-muted-foreground">The home page and the login page follow your last choice on this device.</p>
     </fieldset>
   );
 }

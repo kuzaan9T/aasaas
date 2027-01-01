@@ -1,13 +1,15 @@
 import { createOTP } from "@better-auth/utils/otp";
 import { type Page, expect, test } from "@playwright/test";
-import { addLaundry, chooseInMenu, expectNoSidewaysScroll, logIn, openEmailedLink, openSection, register, signUp, visitor } from "./helpers";
+import { addLaundry, expectFirstBusiness, expectNoSidewaysScroll, logIn, logOut, openSection, signUp, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
 test("a new user answers the welcome questions, and finds the answers in the account", async ({ page }) => {
-  const email = await register(page);
-  await openEmailedLink(page, email, "Confirm");
-  await expect(page.getByRole("heading", { name: "Welcome to Aasaas, Test Founder" })).toBeVisible();
+  await signUp(page);
+  await addLaundry(page);
+  await openSection(page, "Overview");
+  await page.getByRole("link", { name: "Tell your AI team about yourself" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Tell your AI team about yourself" })).toBeVisible();
   await expectNoSidewaysScroll(page);
   await page.getByLabel("City").fill("Hargeisa");
   await page.getByLabel("Preferred currency").selectOption("KES");
@@ -27,29 +29,29 @@ test("a new user answers the welcome questions, and finds the answers in the acc
   await page.getByRole("button", { name: "Skip this step" }).click();
   await page.getByText("Simple", { exact: true }).click();
   await page.getByRole("button", { name: "Finish" }).click();
-  await expect(page.getByRole("heading", { name: "Your businesses" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ask your AI team" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Tell your AI team about yourself" })).toBeHidden(); // asked once
 
-  await chooseInMenu(page, "Founder preferences");
+  await openSection(page, "AI preferences");
   await expect(page.getByRole("radio", { name: "Beginner" })).toBeChecked();
   await expect(page.getByRole("radio", { name: "Simple" })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: "Motorcycle" })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: "Use my preferences" })).toBeChecked();
   await expect(page.getByLabel("Available capital")).toHaveValue("500");
-  await chooseInMenu(page, "My profile");
+  await openSection(page, "Profile");
   await expect(page.getByLabel("City")).toHaveValue("Hargeisa");
   await expect(page.getByLabel("Time zone")).not.toHaveValue("");
 });
 
 const background = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-const PUBLIC = "rgb(255, 255, 255)";
 const LIGHT = "rgb(255, 255, 255)";
-const DARK = "rgb(27, 28, 27)";
+const DARK = "rgb(23, 23, 23)";
 
-test("choose a dark theme, which stays and never reaches the public pages", async ({ page }) => {
+test("choose a dark theme, which stays everywhere in this browser", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" }); // a dark device alone changes nothing
   await signUp(page);
   expect(await background(page)).toBe(LIGHT);
-  await chooseInMenu(page, "Appearance");
+  await openSection(page, "Appearance");
   await page.getByRole("radio", { name: "Dark" }).check();
   await expect.poll(() => background(page)).toBe(DARK);
   await expectNoSidewaysScroll(page);
@@ -60,7 +62,7 @@ test("choose a dark theme, which stays and never reaches the public pages", asyn
   await openSection(page, "Overview");
   expect(await background(page)).toBe(DARK);
 
-  await chooseInMenu(page, "Appearance");
+  await openSection(page, "Appearance");
   const saved = page.waitForResponse((r) => r.url().endsWith("/account/appearance") && r.request().method() === "PUT");
   await page.getByRole("radio", { name: "Same as my device" }).check();
   await saved;
@@ -70,13 +72,22 @@ test("choose a dark theme, which stays and never reaches the public pages", asyn
   expect(await background(page)).toBe(LIGHT);
 
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
-  expect(await background(page)).toBe(PUBLIC);
+  // The public pages and the login page follow the same choice, also after logging out.
+  await openSection(page, "Appearance");
+  await page.getByRole("radio", { name: "Dark" }).check();
+  await expect(page.locator("[data-theme=dark]")).toBeAttached();
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect.poll(async () => (await page.context().cookies()).find((c) => c.name === "theme")?.value).toBe("dark");
+  await logOut(page);
+  for (const path of ["/login", "/", "/demo", "/privacy"]) {
+    await page.goto(path);
+    expect(await background(page), path).toBe(DARK);
+  }
 });
 
 test("switch on two-step login, then log in with a code and with a backup code", async ({ page, browser }) => {
   const email = await signUp(page);
-  await chooseInMenu(page, "Security & privacy");
+  await openSection(page, "Security");
   const section = page.locator("section", { has: page.getByRole("heading", { name: "Two-step login" }) });
   await section.getByLabel("Your password").fill("wrong-password");
   await section.getByRole("button", { name: "Set up two-step login" }).click();
@@ -110,26 +121,25 @@ test("switch on two-step login, then log in with a code and with a backup code",
   await logIn(phone, email);
   await phone.getByLabel("Six-digit code").fill(await code());
   await phone.getByRole("button", { name: "Confirm" }).click();
-  await expect(phone.getByRole("heading", { name: "Your businesses" })).toBeVisible();
+  await expectFirstBusiness(phone);
 
-  await chooseInMenu(phone, "Log out");
-  await expect(phone).toHaveURL(/login/);
+  await logOut(phone);
   await logIn(phone, email);
   await phone.getByRole("button", { name: "Use a backup code" }).click();
   await phone.getByLabel("Backup code").fill(backup);
   await phone.getByRole("button", { name: "Confirm" }).click();
-  await expect(phone.getByRole("heading", { name: "Your businesses" })).toBeVisible();
+  await expectFirstBusiness(phone);
 
   await section.getByLabel("Your password").fill("correct-horse-battery");
   await section.getByRole("button", { name: "Switch off two-step login" }).click();
   await expect(section.getByRole("button", { name: "Set up two-step login" })).toBeVisible();
-  await chooseInMenu(page, "Notifications");
+  await openSection(page, "Notifications");
   await expect(page.getByText("Two-step login was switched off")).toBeVisible();
 });
 
 test("the help page answers questions and leads to the right page", async ({ page }) => {
   await signUp(page);
-  await chooseInMenu(page, "Help & support");
+  await openSection(page, "Help");
   await page.getByText("I reached a limit").click();
   await expect(page.getByText(/ask 40 questions per day/)).toBeVisible();
   await expectNoSidewaysScroll(page);

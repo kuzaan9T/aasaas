@@ -1,5 +1,5 @@
-import { Frame } from "@/components/frame";
+import { AppFrame } from "@/components/app-frame";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <Frame>{children}</Frame>;
+  return <AppFrame workspaceId={null}>{children}</AppFrame>;
 }

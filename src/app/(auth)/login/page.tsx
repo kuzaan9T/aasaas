@@ -15,12 +15,12 @@ type Search = { error?: string; next?: string; ended?: string };
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Search> }) {
   const { error, next: wanted, ended } = await searchParams;
   const next = safePath(wanted);
-  if (await getUser()) redirect(next ?? "/workspaces");
-  // An old confirmation link leads to the welcome page with an error, and from there to this page.
-  const oldLink = next?.startsWith("/welcome?error=");
+  if (await getUser()) redirect(next ?? "/start");
+  // An old confirmation link leads to the start page with an error, and from there to this page.
+  const oldLink = /^\/(start|welcome)\?error=/.test(next ?? "");
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">Log in</h1>
+      <h1 className="text-[2rem] leading-tight font-bold tracking-tight">Log in</h1>
       <p className="mt-2 mb-7 text-muted-foreground">Welcome back. Continue building your business.</p>
       {error ? (
         <div className="mb-6">
@@ -38,7 +38,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
       )}
       {getGoogleKeys() && <GoogleButton next={oldLink ? null : next} />}
-      <LoginForm next={oldLink ? "/welcome" : next} />
+      <LoginForm next={oldLink ? null : next} />
       <p className="mt-6 text-sm">
         New to Aasaas?{" "}
         <Link href="/register" className="text-primary underline">

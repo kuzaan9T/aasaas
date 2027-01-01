@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ManageBusiness } from "@/components/manage-business";
 import { ContinueIdea } from "@/components/saved-idea";
+import { Icon } from "@/components/icon";
+import { PageTitle } from "@/components/page-title";
 import { Select } from "@/components/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,16 +40,11 @@ export default async function WorkspacesPage({ searchParams }: { searchParams: P
     .sort((a, b) => lastActivity(b).getTime() - lastActivity(a).getTime());
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">Your businesses</h1>
-        {all.length > 0 && (
-          <Button asChild>
-            <Link href="/workspaces/new">Add a business</Link>
-          </Button>
-        )}
-      </div>
+      <PageTitle title="Your businesses" action={all.length > 0 && <Button asChild className="w-full sm:w-auto"><Link href="/workspaces/new"><Icon name="add" />Add a business</Link></Button>}>
+        {all.length > 0 ? "Choose one to continue." : "Start with your idea and add the details later."}
+      </PageTitle>
       <ContinueIdea />
-      {all.length > 1 || show || q || all.some((w) => w.archivedAt) ? (
+      {all.length > 5 || show || q || all.some((w) => w.archivedAt) ? (
         <form role="search" className="mb-6 flex flex-wrap gap-3">
           <Input type="search" name="q" aria-label="Search your businesses" placeholder="Search your businesses" defaultValue={q} className="min-w-48 flex-1 sm:max-w-sm" />
           <Select name="show" aria-label="Show" defaultValue={show} className="w-auto">
@@ -60,41 +57,33 @@ export default async function WorkspacesPage({ searchParams }: { searchParams: P
         </form>
       ) : null}
       {all.length === 0 ? (
-        <div className="rounded-md border bg-card p-6">
-          <p>You have not added a business yet. Start with your idea and add the details later.</p>
-          <Button asChild className="mt-4">
-            <Link href="/workspaces/new">Add your first business</Link>
-          </Button>
-          <p className="mt-5 text-sm text-muted-foreground">You can also <Link href="/welcome" className="text-primary underline">tell the AI team about yourself</Link> first, so that its advice fits you.</p>
-        </div>
+        <Button asChild size="lg"><Link href="/workspaces/new">Add your first business</Link></Button>
       ) : workspaces.length === 0 ? (
         <p>{show === "archived" && !q ? "You have no archived businesses." : "No businesses match."} <Link href="/workspaces" className="text-primary underline">Show all active businesses</Link></p>
       ) : (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="divide-y border-y">
           {workspaces.map((w) => {
             const own = tasks.filter((t) => t.workspaceId.equals(w._id));
             const later = postponed.filter((d) => d.workspaceId.equals(w._id)).length;
-            const open = runs.filter((r) => r.workspaceId.equals(w._id));
+            // What waits for the founder first, then what is running. Without either, the progress of the tasks.
+            const news = [
+              ...runs.filter((r) => r.workspaceId.equals(w._id)).map((r) => `${RUN_KINDS[r.kind]}: ${RUN_STATUSES[r.status].toLowerCase()}`),
+              ...(later > 0 ? [later === 1 ? "1 postponed decision" : `${later} postponed decisions`] : []),
+            ];
             return (
-              <li key={w.id} className="flex flex-col rounded-lg border bg-card hover:border-primary">
-                <Link href={`/w/${w.id}`} className="flex flex-1 flex-col p-5 pb-3">
-                  <span className="text-lg font-semibold break-words">{w.name}</span>
-                  <span className="text-sm text-muted-foreground">{[w.city, w.country, STAGES[w.stage]].filter(Boolean).join(", ")}</span>
-                  <span className="mt-3 mb-4 line-clamp-3 break-words">{w.idea}</span>
-                  <span className="mt-auto space-y-1 border-t pt-3 text-sm">
-                    {open.map((r) => (
-                      <span key={String(r._id)} className="block font-medium text-primary">{RUN_KINDS[r.kind]}: {RUN_STATUSES[r.status].toLowerCase()}</span>
-                    ))}
-                    {later > 0 && <span className="block font-medium text-primary">{later === 1 ? "1 postponed decision" : `${later} postponed decisions`}</span>}
-                    <span className="block text-muted-foreground">
-                      {own.length === 0 ? "No tasks yet" : `${own.filter((t) => t.status === "completed").length} of ${own.length} tasks completed`}
-                    </span>
-                  </span>
-                </Link>
-                <div className="flex items-center justify-between gap-3 px-5 pb-4 text-sm text-muted-foreground">
-                  <span>{w.archivedAt ? `Archived ${formatDate(w.archivedAt)}` : `Last activity ${formatDate(lastActivity(w))}`}</span>
-                  <ManageBusiness id={w.id} name={w.name} archived={Boolean(w.archivedAt)} />
+              <li key={w.id} className="relative flex items-center gap-4 py-4 hover:bg-muted sm:px-3">
+                <span aria-hidden="true" className="hidden size-11 shrink-0 place-items-center rounded-md bg-muted text-primary sm:grid"><Icon name="business" /></span>
+                <div className="min-w-0 flex-1 gap-x-6 sm:flex sm:items-center">
+                  <div className="min-w-0 flex-1">
+                    <Link href={`/w/${w.id}`} className="text-lg leading-snug font-semibold break-words after:absolute after:inset-0">{w.name}</Link>
+                    <p className="text-sm text-muted-foreground">{[w.city, STAGES[w.stage], w.archivedAt ? `Archived ${formatDate(w.archivedAt)}` : `Last activity ${formatDate(lastActivity(w))}`].filter(Boolean).join(" · ")}</p>
+                  </div>
+                  <p className="mt-1 text-sm sm:mt-0 sm:text-right">
+                    {news.map((text) => <span key={text} className="block font-medium text-primary">{text}</span>)}
+                    {news.length === 0 && <span className="text-muted-foreground">{own.length === 0 ? "No tasks yet" : `${own.filter((t) => t.status === "completed").length} of ${own.length} tasks completed`}</span>}
+                  </p>
                 </div>
+                <div className="relative z-1"><ManageBusiness id={w.id} name={w.name} archived={Boolean(w.archivedAt)} /></div>
               </li>
             );
           })}

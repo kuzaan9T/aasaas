@@ -6,9 +6,9 @@ Everything here was measured on 30 December 2026, except the automated tests, wh
 
 | Kind | Tests | What they check |
 |---|---|---|
-| Unit (`tests/unit`) | 93 | One set of colours for every page, suggested questions, The idea from the home page, long texts, chart axis, finance calculations, the simulator, net cash flow and cash balance, the debate view, money, source checks, refused placeholder figures, settings, safe return addresses after login |
+| Unit (`tests/unit`) | 100 | One set of colours for every page, the next action and the priorities on the Overview, suggested questions, emails that show HTML as text, the idea from the home page, long texts, chart axis, finance calculations, the simulator, net cash flow and cash balance, the debate view, money, source checks, refused placeholder figures, settings, safe return addresses after login |
 | Database (`tests/integration`) | 116 | Access to every business route, saved scenarios, outdated simulations, preferences, conversations, memory, notifications, library, two-step login, worker crashes and retries, spending limits, approvals, all agent workflows |
-| Browser (`tests/e2e`) | 78 | 39 journeys, each at desktop and phone sizes, on the production build |
+| Browser (`tests/e2e`) | 88 | 44 journeys, including every page through the menu, each at desktop and phone sizes, on the production build |
 
 They use a temporary real MongoDB and stand-ins for OpenAI, Tavily, Google and Resend (the Google login test replaces only Google's own two answers, the rest is the real login), so they cost nothing and give the same answer every time. GitHub runs all of them on every push.
 
@@ -70,7 +70,7 @@ Two invented founders asked for a plan for the same idea with the real AI. The c
 
 ## Colours
 
-The contrast of the visible text was measured on 27 pages in the light and the dark theme, on desktop and phone. All of it met 4.5 to 1, or 3 to 1 for large text (WCAG AA). Text that appears only after a click was mostly not measured.
+The contrast of the visible text was measured again on 1 January 2027 after the new design, on 34 pages: desktop and phone in the light and the dark theme, and a tablet in the light theme. No page scrolled sideways, and each had one main heading. All of it met 4.5 to 1, or 3 to 1 for large text (WCAG AA). Text that appears only after a click was mostly not measured.
 
 ## Deployment tests
 

@@ -15,7 +15,7 @@ import { RunModel } from "@/models/run";
 import { InformationForm } from "./information-form";
 import { UploadForm } from "./upload-form";
 
-export const metadata: Metadata = { title: "Updates" };
+export const metadata: Metadata = { title: "Updates and documents" };
 
 type Props = { params: Promise<{ workspaceId: string }>; searchParams: Promise<{ document?: string }> };
 
@@ -36,15 +36,24 @@ export default async function UpdatesPage({ params, searchParams }: Props) {
   const isReading = reading && !["completed", "cancelled"].includes(reading.status);
 
   return (
-    <div className="max-w-3xl space-y-14">
-      <PageTitle title="Updates">
+    <div className="max-w-3xl space-y-12">
+      <PageTitle title="Updates and documents">
         {hasPlan
           ? "Add a confirmed price, an expense or customer feedback. Only the affected reports are revised, and you approve the result."
           : "Add a confirmed price, an expense or customer feedback. The team will use it when you create your plan."}
       </PageTitle>
+      {!chosen && (
+        <section>
+          <h2 className="text-xl font-semibold">Upload a document</h2>
+          <p className="mt-1 text-muted-foreground">AI reads your quotation, price list or notes and fills in the form for you to check. We store the text, not the original file.</p>
+          {isReading ? <div className="mt-4"><RunProgress run={reading} /></div> : <UploadForm workspaceId={workspace.id} />}
+        </section>
+      )}
+
       <section>
+        <h2 className="text-xl font-semibold">{chosen ? "Check what the AI read" : "Or type it yourself"}</h2>
         {waiting ? (
-          <p className="mt-4 rounded-md border bg-card p-5">
+          <p className="mt-4 rounded-lg bg-muted p-5">
             A plan update is already in progress.{" "}
             <Link href={`${base}/plan`} className="font-medium text-primary underline">View the update</Link>
           </p>
@@ -58,14 +67,10 @@ export default async function UpdatesPage({ params, searchParams }: Props) {
         )}
       </section>
 
-      <section>
-        <h2 className="text-xl font-semibold">Documents</h2>
-        <p className="mt-1 text-muted-foreground">
-          Upload a quotation or notes. AI extracts the details into the form above for you to review. We store the text, not the original file.
-        </p>
-        {isReading ? <div className="mt-4"><RunProgress run={reading} /></div> : <UploadForm workspaceId={workspace.id} />}
-        {documents.length > 0 && (
-          <ul className="mt-6 divide-y border-y">
+      {documents.length > 0 && (
+        <section>
+          <h2 className="text-xl font-semibold">Your documents</h2>
+          <ul className="mt-3 divide-y border-y">
             {documents.map((document) => (
               <li key={document.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                 <div className="min-w-0">
@@ -88,8 +93,8 @@ export default async function UpdatesPage({ params, searchParams }: Props) {
               </li>
             ))}
           </ul>
-        )}
-      </section>
+        </section>
+      )}
 
       {knowledge.length > 0 && (
         <section>

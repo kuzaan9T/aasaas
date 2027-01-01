@@ -1,18 +1,21 @@
-import { FRAME_NAV, Frame } from "@/components/frame";
-import { SectionNav } from "@/components/section-nav";
+import { AppFrame } from "@/components/app-frame";
+import { Tabs } from "@/components/tabs";
 
-/** The same arrangement as a business: sections beside the page, or behind one button on a phone. */
+const SETTINGS: [string, string][] = [
+  ["/account", "Profile"],
+  ["/account/preferences", "AI preferences"],
+  ["/account/notifications", "Notifications"],
+  ["/account/appearance", "Appearance"],
+  ["/account/security", "Security"],
+  ["/account/usage", "Usage"],
+];
+
+/** Settings, memory, library and help. The sidebar keeps the business that was open last. */
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Frame
-      nav={
-        <div className={FRAME_NAV}>
-          <h1 className="mb-4 text-lg leading-snug font-semibold lg:mb-0 lg:px-3 lg:pt-3">Account</h1>
-          <SectionNav area="account" base="/account" />
-        </div>
-      }
-    >
+    <AppFrame workspaceId="last">
+      <Tabs label="Settings" items={SETTINGS} />
       {children}
-    </Frame>
+    </AppFrame>
   );
 }

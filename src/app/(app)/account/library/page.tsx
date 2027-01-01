@@ -9,7 +9,7 @@ import { LIBRARY_KINDS, SORTS, listLibrary } from "@/lib/library";
 import { requireUserPage } from "@/lib/session";
 import { listWorkspaces } from "@/lib/workspaces";
 
-export const metadata: Metadata = { title: "My library" };
+export const metadata: Metadata = { title: "Library" };
 
 const PAGE = 50;
 type Search = { q?: string; kind?: string; business?: string; sort?: string; page?: string };
@@ -26,7 +26,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const to = (n: number) => `?${new URLSearchParams({ ...search, page: String(n) })}`;
   return (
     <div className="max-w-4xl">
-      <PageTitle title="My library">Your plans, reports, decisions, documents and conversations from every business, in one place.</PageTitle>
+      <PageTitle title="Library">Your plans, reports, decisions, documents and conversations from every business, in one place.</PageTitle>
       {/* A normal form, so that a search has an address and the browser's back button works. */}
       <form className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]" role="search">
         <Input type="search" name="q" aria-label="Search the library" placeholder="Search by name" defaultValue={search.q} />

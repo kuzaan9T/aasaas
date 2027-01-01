@@ -18,14 +18,14 @@ const STEPS = [
   ["About you", "This helps us show the right times and currency."],
   ["Your experience and resources", "The AI team plans with what you already have."],
   ["Your goals", "Advice that fits one founder can be wrong for another."],
-  ["How the AI team answers", "You can change all of this later under Account."],
+  ["How the AI team answers", "You can change all of this later under Settings."],
 ] as const;
 const LISTS = ["skills", "resources", "goals"] as const;
 
-type Props = { name: string; profile: ProfileInput; preferences: Preferences; timeZones: string[] };
+type Props = { profile: ProfileInput; preferences: Preferences; timeZones: string[] };
 
 /** Four optional steps. Each one is saved when the user continues, so leaving halfway loses nothing. */
-export function Welcome({ name, profile: savedProfile, preferences: savedPreferences, timeZones }: Props) {
+export function Welcome({ profile: savedProfile, preferences: savedPreferences, timeZones }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [profile, setProfile] = useState(savedProfile);
@@ -49,13 +49,6 @@ export function Welcome({ name, profile: savedProfile, preferences: savedPrefere
     requestAnimationFrame(() => heading.current?.focus());
   }
 
-  /** Skips every question. Only the time zone is kept, because reminders would otherwise come at the wrong hour. */
-  function skip() {
-    const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (!profile.timeZone && timeZones.includes(here)) void callApi("PUT", "/api/v1/account/profile", { ...profile, timeZone: here });
-    open(STEPS.length);
-  }
-
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -74,11 +67,8 @@ export function Welcome({ name, profile: savedProfile, preferences: savedPrefere
   return (
     <div className="mx-auto max-w-2xl">
       <div className="flex items-start justify-between gap-4">
-        <h1 className="text-lg font-semibold break-words">Welcome to Aasaas, {name}</h1>
-        <Button asChild variant="ghost" className="-mt-2 -mr-3">
-          {/* A real link, so that it also works before the page has finished loading. */}
-          <Link href="/workspaces" onClick={(event) => { event.preventDefault(); skip(); }}>Skip setup</Link>
-        </Button>
+        <h1 className="text-[1.6875rem] leading-tight font-bold tracking-tight break-words sm:text-[2rem]">Tell your AI team about yourself</h1>
+        <Button asChild variant="ghost" className="-mr-3"><Link href="/start">Close</Link></Button>
       </div>
       <p className="mt-4 text-sm text-muted-foreground">Step {step + 1} of {STEPS.length}</p>
       <div aria-hidden="true" className="mt-2 flex gap-1.5">

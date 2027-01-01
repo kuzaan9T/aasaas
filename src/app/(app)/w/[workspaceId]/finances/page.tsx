@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { isValidObjectId } from "mongoose";
-import Link from "next/link";
 import { AskMore } from "@/components/ask-more";
 import { Notice } from "@/components/notice";
 import { PageTitle } from "@/components/page-title";
-import { Button } from "@/components/ui/button";
+import { Tabs } from "@/components/tabs";
 import { openProposal } from "@/lib/conversations";
 import { loadWorkspace } from "@/lib/load-workspace";
 import { moneyToInput } from "@/lib/money";
@@ -35,7 +34,8 @@ export default async function FinancesPage({ params, searchParams }: { params: P
     : { unitName: "", price: "", monthlyUnits: { conservative: "", base: "", optimistic: "" }, costs: [] };
   return (
     <>
-      <PageTitle title="Finances" action={current && <div className="flex flex-wrap items-center gap-5"><AskMore workspaceId={workspace.id} about="your finances" topic={{ kind: "finance", id: "", part: "" }} /><Button asChild variant="outline"><Link href={`/w/${workspace.id}/simulator`}>Simulate a change</Link></Button></div>}>
+      <Tabs label="Finances and simulator" items={[[`/w/${workspace.id}/finances`, "Finances"], [`/w/${workspace.id}/simulator`, "Simulator"]]} />
+      <PageTitle title="Finances" action={current && <AskMore workspaceId={workspace.id} about="your finances" topic={{ kind: "finance", id: "", part: "" }} />}>
         {saved ? "Projections based on your prices, sales and costs." : "No figures have been added. Approve a plan to use the Financial Analyst's estimates, or enter your own."}
       </PageTitle>
       {proposed && <div className="mb-8"><Notice tone="success">These are the proposed figures from your conversation. Change what you want below, then save. Your current figures stay as they are until you save.</Notice></div>}

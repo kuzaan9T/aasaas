@@ -1,27 +1,26 @@
 import { expect, test } from "@playwright/test";
-import { addLaundry, chooseInMenu, expectNoSidewaysScroll, openSection, signUp, visitor } from "./helpers";
+import { addLaundry, expectNoSidewaysScroll, logOut, openSection, signUp, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
-test("a new business shows first steps with real progress, and the assistant answers on the same page", async ({ page }) => {
+test("a new business shows one next step, and the assistant answers on the same page", async ({ page }) => {
   await signUp(page);
   await addLaundry(page);
   await openSection(page, "Overview");
-  await expect(page.getByRole("heading", { name: /^Welcome, Test\. Let's build your business/ })).toBeVisible();
-  const steps = page.getByRole("region", { name: "First steps" });
-  await expect(steps.getByText("0 of 5 completed")).toBeVisible();
-  await expect(steps.getByText("Still missing: target customers.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening), Test$/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start planning" })).toHaveCount(1); // one main action
   // Nothing empty and nothing that cannot be done yet.
-  await expect(page.getByRole("heading", { name: "Needs your attention" })).toBeHidden();
-  await expect(page.getByRole("heading", { name: "Your day" })).toBeHidden();
-  await expect(steps.getByRole("link", { name: "Review figures" })).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Today’s priorities" })).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Business snapshot" })).toBeHidden();
   await expectNoSidewaysScroll(page);
 
-  await steps.getByRole("link", { name: "Complete profile" }).click();
+  await page.getByRole("link", { name: "Complete your business profile" }).click();
   await page.getByLabel("Target customers").fill("Families of five or more in Hodan.");
   await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Your changes have been saved.")).toBeVisible();
   await openSection(page, "Overview");
-  await expect(steps.getByText("1 of 5 completed")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ask your AI team" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Complete your business profile" })).toBeHidden();
 
   // A suggestion is sent with one click. Opening the page has sent nothing.
   const asked: string[] = [];
@@ -43,10 +42,48 @@ test("a new business shows first steps with real progress, and the assistant ans
   await page.getByRole("button", { name: "Continue last conversation" }).click();
   await expect(panel.getByRole("article")).toHaveCount(2);
   await page.keyboard.press("Escape");
-  await page.getByLabel("Ask about your business").fill("Is my city a good place?");
+  await page.getByLabel("Your question").fill("Is my city a good place?");
   await page.keyboard.press("Enter");
   await expect(panel.getByRole("article")).toHaveCount(1, { timeout: 20_000 });
   await panel.getByRole("link", { name: "Open full conversation" }).click();
   await expect(page).toHaveURL(/conversations\/[a-f0-9]{24}/);
-  await chooseInMenu(page, "My businesses");
+});
+
+test("the next step starts no AI work, and a completed task can be undone", async ({ page }) => {
+  await signUp(page);
+  await addLaundry(page);
+  const sent: string[] = [];
+  page.on("request", (request) => request.method() === "POST" && sent.push(request.url()));
+  await openSection(page, "Overview");
+  await page.getByRole("link", { name: "Start planning" }).click();
+  await expect(page).toHaveURL(/plan$/);
+  expect(sent).toEqual([]);
+
+  await openSection(page, "Tasks");
+  for (const title of ["Call the supplier", "Visit the market"]) {
+    await page.getByRole("button", { name: "Add a task" }).click();
+    await page.getByLabel("Task", { exact: true }).fill(title);
+    await page.getByRole("button", { name: "Save task" }).click();
+    await expect(page.getByRole("button", { name: `Complete ${title}` })).toBeVisible();
+  }
+  await openSection(page, "Overview");
+  await page.getByRole("button", { name: "Complete Call the supplier" }).click();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("button", { name: "Undo" })).toBeHidden();
+  await page.getByRole("link", { name: "Call the supplier" }).click();
+  await expect(page).toHaveURL(/tasks#task-/);
+  await expect(page.getByText("0 of 2 tasks completed")).toBeVisible();
+});
+
+test("a question that was not sent is still there on another page, but not after logging out", async ({ page }) => {
+  await signUp(page);
+  await addLaundry(page);
+  await openSection(page, "Overview");
+  await page.getByLabel("Your question").fill("Should I open on Fridays?");
+  await openSection(page, "Tasks");
+  await openSection(page, "AI Assistant");
+  await expect(page.getByLabel("Your question")).toHaveValue("Should I open on Fridays?");
+  await logOut(page);
+  const kept = await page.evaluate(() => JSON.stringify({ ...sessionStorage }));
+  expect(kept).not.toContain("Fridays");
 });

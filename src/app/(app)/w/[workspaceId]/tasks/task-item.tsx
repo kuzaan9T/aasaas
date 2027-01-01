@@ -15,15 +15,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/components/use-action";
 import { useUnsaved } from "@/components/use-unsaved";
 import { formatDate } from "@/lib/format-date";
-import { PRIORITIES, TASK_STATUSES, type TaskInput } from "@/lib/task-schema";
+import { PRIORITIES, TASK_STATUSES, type TaskView } from "@/lib/task-schema";
 
-export type TaskView = TaskInput & { id: string; origin: string };
 type Props = { workspaceId: string; tasks: TaskView[] };
 
 export function NewTask({ workspaceId, tasks, startOpen = false }: Props & { startOpen?: boolean }) {
   const [open, setOpen] = useState(startOpen);
   if (!open) return <Button onClick={() => setOpen(true)}>Add a task</Button>;
-  return <TaskForm workspaceId={workspaceId} tasks={tasks} onClose={() => setOpen(false)} />;
+  return <div className="w-full"><TaskForm workspaceId={workspaceId} tasks={tasks} onClose={() => setOpen(false)} /></div>;
 }
 
 export function TaskItem({ workspaceId, tasks, task }: Props & { task: TaskView }) {
@@ -35,39 +34,37 @@ export function TaskItem({ workspaceId, tasks, task }: Props & { task: TaskView 
     return <li className="py-6"><TaskForm workspaceId={workspaceId} tasks={tasks} task={task} onClose={() => setEditing(false)} /></li>;
   }
   const completed = task.status === "completed";
-  const setStatus = (status: string) => run("PUT", url, { ...task, status });
   return (
-    <li className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2 py-5 sm:grid-cols-[2.75rem_minmax(0,1fr)_10rem] sm:gap-x-4">
+    <li id={`task-${task.id}`} className="grid scroll-mt-20 grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2 py-3 target:bg-accent sm:gap-x-3">
       <button
         type="button"
         disabled={busy}
         aria-label={completed ? `Reopen ${task.title}` : `Complete ${task.title}`}
-        onClick={() => setStatus(completed ? "todo" : "completed")}
-        className="group grid size-11 cursor-pointer place-items-center rounded-full"
+        onClick={() => run("PUT", url, { ...task, status: completed ? "todo" : "completed" }, undefined, completed ? "The task is open again." : "Task completed.")}
+        className="group grid size-11 cursor-pointer place-items-center rounded-md"
       >
-        <span className={`grid size-7 place-items-center rounded-full border-2 ${completed ? "border-primary bg-primary text-primary-foreground" : "border-input text-transparent group-hover:border-primary group-hover:text-primary"}`}>
+        <span className={`grid size-5.5 place-items-center rounded-[6px] border-[1.5px] ${completed ? "border-brand bg-brand text-button-foreground" : "border-input text-transparent group-hover:text-muted-foreground"}`}>
           <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8.5l3 3 6-7" /></svg>
         </span>
       </button>
-      <div className="min-w-0 pt-1.5">
-        <p className={`text-lg leading-snug font-semibold break-words ${completed ? "text-muted-foreground line-through" : ""}`}>{task.title}</p>
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+      <div className="min-w-0 pt-2">
+        <p className={`leading-snug font-semibold break-words ${completed ? "text-muted-foreground line-through" : ""}`}>{task.title}</p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          {["in_progress", "blocked"].includes(task.status) && <span className="font-medium text-foreground">{TASK_STATUSES[task.status]}</span>}
           {!completed && <Level level={task.priority} noun="priority" />}
           {task.dueDate && <span>Due {formatDate(new Date(task.dueDate))}</span>}
         </p>
         {waitingFor.length > 0 && !completed && <p className="mt-2 border-l-4 border-brand pl-3 text-sm break-words">Depends on: {waitingFor.map((t) => t.title).join(", ")}</p>}
       </div>
-      <div className="col-start-2 mt-3 sm:col-start-3 sm:row-start-1 sm:mt-0">
-        <StatusSelect className="w-40" tone={TONES[task.status]} aria-label={`Status of ${task.title}`} value={task.status} disabled={busy} onChange={(event) => setStatus(event.target.value)}>
-          {Object.entries(TASK_STATUSES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </StatusSelect>
-      </div>
-      <div className="col-start-2 sm:col-end-4">
+      <div className="col-start-2">
         {error && <div className="mt-3"><Notice>{error}</Notice></div>}
         <Disclosure summary="Details" className="mt-1 text-sm">
           <div className="space-y-3 pb-2 text-base">
             {task.description && <p className="leading-relaxed break-words whitespace-pre-line">{task.description}</p>}
             <p className="text-sm text-muted-foreground">{task.origin}</p>
+            <StatusSelect className="w-40" tone={TONES[task.status]} aria-label={`Status of ${task.title}`} value={task.status} disabled={busy} onChange={(event) => run("PUT", url, { ...task, status: event.target.value })}>
+              {Object.entries(TASK_STATUSES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </StatusSelect>
             <AskMore workspaceId={workspaceId} about={task.title} topic={{ kind: "task", id: task.id, part: "" }} />
             <div className="flex gap-3">
               <Button variant="outline" onClick={() => setEditing(true)}>Edit</Button>

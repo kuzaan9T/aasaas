@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Resend } from "resend";
+import { emailHtml } from "./email-html";
 import { getEnv } from "./env";
 
 type Email = { to: string; subject: string; text: string };
@@ -19,6 +20,6 @@ export async function sendEmail(email: Email) {
     console.info(`[development email] ${email.subject}: see the .mail folder`);
     return;
   }
-  const { error } = await new Resend(env.RESEND_API_KEY).emails.send({ from: env.EMAIL_FROM, ...email });
+  const { error } = await new Resend(env.RESEND_API_KEY).emails.send({ from: env.EMAIL_FROM, ...email, html: emailHtml(email.text, env.APP_URL) });
   if (error) throw new Error(`Email could not be sent: ${error.name}`);
 }

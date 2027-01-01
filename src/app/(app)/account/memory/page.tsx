@@ -9,7 +9,7 @@ import { requireUserPage } from "@/lib/session";
 import { listWorkspaces } from "@/lib/workspaces";
 import { type MemoryView, MemoryList, NewMemory } from "./memory-list";
 
-export const metadata: Metadata = { title: "AI memory" };
+export const metadata: Metadata = { title: "AI Memory" };
 
 export default async function MemoryPage() {
   const user = await requireUserPage();
@@ -26,11 +26,11 @@ export default async function MemoryPage() {
   }));
   return (
     <div className="max-w-3xl space-y-12">
-      <PageTitle title="AI memory">
+      <PageTitle title="AI Memory">
         Short notes that your AI team keeps in mind. Only notes you added or confirmed are used, and a note about one business is never used for another.
       </PageTitle>
       {!preferences.enabled && (
-        <p className="border-l-4 border-brand pl-4">Your AI team does not use these notes now, because personal advice is switched off in your <Link href="/account/preferences" className="text-primary underline">Founder preferences</Link>.</p>
+        <p className="border-l-4 border-brand pl-4">Your AI team does not use these notes now, because personal advice is switched off in your <Link href="/account/preferences" className="text-primary underline">AI preferences</Link>.</p>
       )}
       <NewMemory businesses={[...names]} />
       <MemoryList items={items} />

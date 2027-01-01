@@ -18,3 +18,5 @@ export const taskSchema = z.object({
   dependsOn: z.array(z.string().regex(/^[a-f0-9]{24}$/)).max(20),
 });
 export type TaskInput = z.infer<typeof taskSchema>;
+/** A task as the pages show it. */
+export type TaskView = TaskInput & { id: string; origin: string };

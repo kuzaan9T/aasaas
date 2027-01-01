@@ -86,7 +86,7 @@ export function ProfileForm({ initial, timeZones }: { initial: ProfileInput; tim
 
   return (
     <form onSubmit={save} onChange={() => setSaved(false)} className="space-y-5 border-t pt-8">
-      <h3 className="text-lg font-semibold">About you</h3>
+      <h2 className="text-lg font-semibold">About you</h2>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="city" label="City"><Input name="city" defaultValue={initial.city} maxLength={100} /></Field>
         <Field id="country" label="Country"><Input name="country" defaultValue={initial.country} maxLength={100} autoComplete="country-name" /></Field>

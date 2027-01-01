@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* The dark theme follows the choice saved under Appearance. The layout after login writes it
-   into the page. The public pages do not know the account, so they are light. */
+/* The dark theme follows the choice of the founder. Every layout writes it into the page:
+   after login from the account, on public pages from a cookie of this browser. */
 @custom-variant dark {
   &:is(:root:has([data-theme="dark"]), :root:has([data-theme="dark"]) *) {
     @slot;
@@ -14,42 +14,42 @@
 }
 
 /* The design system. Every page of Aasaas uses these names, before and after login: a black
-   frame, white pages and one orange accent. Change a colour here and it changes everywhere.
+   sidebar or bar, white pages and one orange accent. Change a colour here and it changes everywhere.
    Orange is too light for text on white, so text uses the darker "primary". */
 :root {
   --background: #ffffff;
-  --foreground: #151515;
+  --foreground: #171717;
   --card: #ffffff;
-  --card-foreground: #151515;
+  --card-foreground: #171717;
   --popover: #ffffff;
-  --popover-foreground: #151515;
+  --popover-foreground: #171717;
   --primary: #b8401a;
   --primary-foreground: #ffffff;
   --secondary: #f3f3f1;
-  --secondary-foreground: #151515;
-  --muted: #f8f8f7;
-  --muted-foreground: #686868;
+  --secondary-foreground: #171717;
+  --muted: #fbf6f4;
+  --muted-foreground: #626262;
   --accent: #fdeee8;
   --accent-foreground: #8f3113;
   --destructive: #b3202a;
-  --border: #e8e8e6;
-  --input: #8a8a86;
+  --border: #e8e8e8;
+  --input: #8a8a8a;
   --ring: #b8401a;
-  --brand: #f56b42; /* the base stone of the logo, never for text on white */
+  --brand: #f56b32; /* the base stone of the logo, never for text on white */
   --brand-ink: #b8401a;
-  --frame: #101110; /* around every page, and the shade on the photographs */
-  --panel: #151515; /* large areas with white text */
-  --button: #f56b42;
-  --button-foreground: #151515;
+  --frame: #101010; /* the sidebar, the public bar, and the shade on the photographs */
+  --panel: #171717; /* large areas with white text */
+  --button: #f56b32;
+  --button-foreground: #171717;
   --radius: 0.625rem;
 }
 
 :root:has([data-theme]) {
   @variant dark {
     color-scheme: dark;
-    --background: #1b1c1b;
+    --background: #171717;
     --foreground: #f1f0ed;
-    --card: #242524;
+    --card: #1f1e1d;
     --card-foreground: #f1f0ed;
     --popover: #272827;
     --popover-foreground: #f1f0ed;
@@ -57,7 +57,7 @@
     --primary-foreground: #151515;
     --secondary: #343534;
     --secondary-foreground: #f1f0ed;
-    --muted: #242524;
+    --muted: #242322;
     --muted-foreground: #b3b2ad;
     --accent: #3b2a23;
     --accent-foreground: #ffc3ad;
@@ -98,7 +98,9 @@
   --color-button-foreground: var(--button-foreground);
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
+  --radius-lg: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 4px);
 }
 
 @layer base {
@@ -115,5 +117,12 @@
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+/* One choice of a filter above a list, on every page the same. */
+@layer components {
+  .chip {
+    @apply flex min-h-11 items-center rounded-full border px-4 text-sm font-medium text-muted-foreground hover:bg-accent aria-[current=true]:border-foreground aria-[current=true]:text-foreground sm:min-h-9;
   }
 }

@@ -1,5 +1,5 @@
 import { type Page, expect, test } from "@playwright/test";
-import { addLaundry, chooseInMenu, expectNoSidewaysScroll, openSection, signUp, visitor } from "./helpers";
+import { addLaundry, expectNoSidewaysScroll, openSection, signUp, visitor } from "./helpers";
 
 // Nothing is decided, paid or lost by accident.
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
@@ -38,10 +38,10 @@ test("'Decide later' keeps the decision open until the founder decides", async (
   await expect(page.getByText("Waiting for your decision")).toBeVisible();
   await page.goto("/workspaces");
   await expect(page.getByText("1 postponed decision")).toBeVisible();
-  await page.getByRole("link", { name: /Laundry delivery/ }).click();
-  await expect(page.getByText(/^Postponed on .* Waiting for your decision\.$/)).toBeVisible();
+  await page.getByRole("link", { name: /^Laundry delivery/ }).click();
+  await expect(page.getByText("A Boardroom decision is waiting for you.")).toBeVisible();
   await expectNoSidewaysScroll(page);
-  await page.getByRole("link", { name: "Review and decide" }).click();
+  await page.getByRole("link", { name: "Review decision" }).click();
 
   await expect(page.getByLabel("Notes or follow-up questions")).toHaveValue("Ask my brother first");
   await page.getByRole("button", { name: "Approve" }).click();
@@ -74,6 +74,8 @@ test("a new plan is never started by accident", async ({ page }) => {
   await expect(again).toBeVisible();
   await page.mouse.click(...at);
   await expect(page.getByRole("alertdialog")).toBeHidden();
+  expect(started).toHaveLength(1);
+  await page.keyboard.press("Escape"); // on a phone "Ask more" stands there, which only opens a panel
 
   await again.click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click();
@@ -102,6 +104,7 @@ test("unsaved figures are not lost by a click on a link", async ({ page }) => {
   expect(asked).toEqual(["You have changes that are not saved. Leave this page without saving them?"]);
   await expect(page).toHaveURL(/finances$/);
   await expect(price).toHaveValue("7");
+  await page.keyboard.press("Escape"); // on a phone the menu is still open
   // The Back button asks as well.
   await price.click();
   await page.evaluate(() => history.back());
@@ -145,7 +148,7 @@ test("a cancelled debate leads on, and a missing page keeps one header", async (
 test("actions say what happened, and a form names the field that needs attention", async ({ page }) => {
   await signUp(page);
   await addLaundry(page);
-  await openSection(page, "Updates");
+  await openSection(page, "Updates and documents");
   await page.getByLabel("Title").fill("New supplier");
   await page.getByRole("button", { name: "Save information" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Details: Enter at least 10 characters, or add an amount" })).toBeVisible();
@@ -172,12 +175,12 @@ test("actions say what happened, and a form names the field that needs attention
 
 test("what the founder told us before is filled in for a new business", async ({ page }) => {
   await signUp(page);
-  await chooseInMenu(page, "My profile");
+  await openSection(page, "Profile");
   await page.getByLabel("City").fill("Hargeisa");
   await page.getByLabel("Country").fill("Somaliland");
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByText("Your profile has been saved.")).toBeVisible();
-  await chooseInMenu(page, "Founder preferences");
+  await openSection(page, "AI preferences");
   await page.getByLabel("Available capital").fill("800");
   await page.getByRole("button", { name: "Save preferences" }).click();
   await expect(page.getByText("Your preferences have been saved.")).toBeVisible();
@@ -185,21 +188,20 @@ test("what the founder told us before is filled in for a new business", async ({
   await page.goto("/workspaces/new");
   await page.getByLabel("Business name").fill("Tea stall");
   await page.getByLabel("Describe your business idea").fill("Sell tea and snacks next to the university.");
-  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("We filled in what you told us in your profile.")).toBeVisible();
   await expect(page.getByLabel("City")).toHaveValue("Hargeisa");
   await expect(page.getByLabel("Country")).toHaveValue("Somaliland");
   await expect(page.getByLabel("Startup budget")).toHaveValue("800");
 });
 
-test("on a slow connection, a choice in the account menu shows at once that the page is loading", async ({ page }) => {
+test("on a slow connection, a choice in the menu shows at once that the page is loading", async ({ page }) => {
   await signUp(page);
   await page.route("**/*_rsc*", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 2_500));
     await route.continue().catch(() => undefined); // the page may have cancelled it
   });
-  await chooseInMenu(page, "My library");
-  await expect(page.getByText("Loading…")).toBeVisible({ timeout: 2_000 });
+  await openSection(page, "Library");
+  await expect(page.getByText("Loading…").first()).toBeVisible({ timeout: 2_000 });
   await expect(page).toHaveURL(/\/account\/library$/);
   await expect(page.getByText("Loading…")).toBeHidden();
 });

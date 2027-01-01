@@ -65,7 +65,7 @@ function createAuth() {
         sendInBackground(
           user.email,
           "Confirm your email address for Aasaas",
-          `Confirm this email address for your Aasaas account:\n${url}\n\nThis link expires in 1 hour. If you did not create an account, you can ignore this email.\n\nAasaas`,
+          `Welcome to Aasaas. Your account is almost ready.\n\nConfirm your email address:\n${url}\n\nThis link expires in 1 hour. If you did not create an account, you can ignore this email.\n\nAasaas`,
         ),
     },
     // The secret and the backup codes are stored encrypted. Five wrong codes end a login, ten lock the second step for 15 minutes.

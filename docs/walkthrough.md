@@ -49,7 +49,7 @@ Written to help you explain the code. Each part says what it does, how, why, and
 
 **How:** a save goes through these steps:
 
-1. `NewBusiness` (a new business, in steps) or `WorkspaceForm` (editing) checks the input in the browser.
+1. `NewBusiness` (a new business, on one page) or `WorkspaceForm` (editing) checks the input in the browser.
 2. `apiRoute` checks the request came from our site and that the user is logged in.
 3. `requireWorkspace` loads the business by id **and** owner.
 4. `readBody` checks the input again with the same Zod schema.
@@ -135,7 +135,7 @@ Written to help you explain the code. Each part says what it does, how, why, and
 **You may be asked**
 - *Why alone first?* If they saw each other's answers they would tend to agree. For the same reason they receive only their own report from the plan, not the Project Manager's summary.
 - *Are they told to disagree?* No. They are told to judge by different measures and to name the weakest point of each position. If the facts favour one option, they may all choose it.
-- *How do I see at once who disagrees?* "Where the advisers stand" lists every reply, disagreements first, and leads to the full text. Each adviser has one colour and one sign, always beside the name (`src/components/adviser-mark.tsx`).
+- *How do I see at once who disagrees?* "Where the advisers stand" lists every reply, disagreements first, and leads to the full text. Each adviser has one sign, always beside the name (`src/components/adviser-mark.tsx`).
 - *What happens to long answers?* `splitText` shows the first sentences and folds the rest. Long evidence is folded too, but the page still says how many sources and assumptions it contains.
 - *Is the live activity real?* Yes. `buildDebate` only reads the steps the worker saved. The page asks for them again every 2.5 seconds while the agents work.
 - *Is the debate on the demo page real?* It is an example we wrote, and the page says so. It uses the same components as the app (`src/app/(public)/demo/example.ts`).
@@ -172,7 +172,7 @@ Written to help you explain the code. Each part says what it does, how, why, and
 
 **Main files:** `src/lib/founder-schema.ts` (which questions exist), `src/lib/founder.ts` (saves them and prepares them for the agents), `src/app/(app)/account/`, `src/app/(app)/welcome/`
 
-**What:** the founder says who they are, what they have and how they want to be advised. The four welcome steps after registering ask the same questions, and each can be skipped.
+**What:** the founder says who they are, what they have and how they want to be advised. Four short steps, offered on the Overview until they are used, ask the same questions, and each can be skipped.
 
 **How:** `describeFounder` turns the filled-in answers into a short list. `personalInput` adds the confirmed memories and copies everything into the job.
 
@@ -207,27 +207,37 @@ Written to help you explain the code. Each part says what it does, how, why, and
 - *Can I download my original document?* No. We keep only its text, and the library says so.
 - *Why does the page not show how much money is left for everyone?* That would tell something about other users. It only says when the shared budget is nearly used up.
 
-### The design system
+### The design system and the menu
 
-**Main files:** `src/app/globals.css`, `src/components/frame.tsx`, `src/components/logo.tsx`, `src/components/ui/`, `src/app/(app)/w/[workspaceId]/page.tsx`
+**Main files:** `src/app/globals.css`, `src/components/app-frame.tsx` and `sidebar.tsx` (after login), `src/components/frame.tsx` (before login), `src/components/page-title.tsx`, `tabs.tsx`
 
-**How:** every page, before and after login, uses names of colours, such as `primary`. Their values stand once in `:root` in `globals.css`. `Shell` draws the black frame with the logo, and `Frame` draws the white page inside it. On a phone the sections move into one menu. Before the first approved plan, the Overview shows first steps (`first-steps.tsx`). Afterwards it shows decisions, tasks and money.
+**How:** every page uses names of colours, such as `primary`. Their values stand once in `:root` in `globals.css`. `AppFrame` loads the founder's own businesses on the server and gives them to `Sidebar`, which draws the menu, the business switcher and the header. On a phone the same menu is a drawer. Six pages are always visible, the others stand under "More". Pages that belong together are tabs of one page, for example Tasks and Risks.
 
 **You may be asked**
-- *Why is some orange darker?* White text on the bright orange has a contrast of only 2.97, and 4.5 is needed. Buttons therefore have dark text on orange (6.14), and orange text on white uses a darker tone (5.55).
-- *Are the cards on the Overview real?* Yes. Each one comes from a saved task, session, risk or figure, and opens it. Without any, the page says that nothing is waiting.
-- *How does a new page get the same look?* It uses the colour names, `Shell`, `Frame` and the shared button and input. `tests/unit/design.test.ts` fails when a page brings its own colours, and `tests/e2e/design.spec.ts` compares the pages before and after login.
-- *Is the picture of the product on the home page real?* Yes. It is a screenshot of the Overview with sample data, and the text below it says so. The Boardroom example comes from the same file as the demo page (`demo/example.ts`). There are no invented customers, reviews or statistics.
-- *Why is there a "Show" button in the password field?* Typing mistakes are common on a phone. The text is shown only in the browser of the user, and nothing about the login changes (`password-input.tsx`).
-- *Why are the public pages always light?* They are built once for all visitors and do not know who is logged in. The dark theme is saved with the account.
-- *Does the assistant on the Overview start the AI by itself?* No. Opening the page sends nothing. A click on a suggested question, or on "Send question", sends one question to the Project Manager, and the normal limits apply.
-- *How does the page know which first steps are completed?* Each step checks saved records: the profile, the founder preferences, an approved plan, a change of the figures in the history, and a Boardroom session.
+- *Why is some orange darker?* White text on the bright orange is hard to read (2.97, and 4.5 is needed). Buttons therefore have dark text on orange, and orange text on white uses a darker tone.
+- *Why did pages move under "More"?* A new founder should see at once what to do. Nothing was removed: `tests/e2e/menu.spec.ts` opens every page through the menu, on desktop and phone.
+- *Can the switcher show a business of somebody else?* No. The list comes from `listWorkspaces`, which searches by owner, and every page checks the owner again.
+- *How does a new page get the same look?* It uses the colour names, `PageTitle` and the shared button and input. `tests/unit/design.test.ts` fails when a page brings its own colours, and `tests/e2e/design.spec.ts` compares the pages before and after login.
+- *Is the picture of the product on the home page real?* Yes. It is a screenshot of the Overview with sample data, and the text below it says so. There are no invented customers, reviews or statistics.
+- *How do the emails get the same look?* `emailHtml` in `src/lib/email-html.ts` draws the plain text in our colours. It changes special characters, so HTML in a business name is shown as text and never runs.
+
+### The Overview
+
+**Main files:** `src/app/(app)/w/[workspaceId]/page.tsx`, `priorities.tsx`, `src/lib/dashboard.ts`, `src/components/ask-box.tsx`
+
+**How:** `nextStep` looks at the saved records and returns the one most important action: a problem first, then what waits for a decision, then running work, then new work. `priorities` sorts the open tasks: overdue first, then the next date, then importance. Only tasks that can be done now are shown, at most three.
+
+**You may be asked**
+- *Does the Overview start the AI by itself?* No. The main button only opens a page. One click on a suggested question, or on the send button, sends one question, and the normal limits apply. A browser test checks both.
+- *What if I complete the wrong task?* It stays on the page with "Undo".
+- *What happens to a question I typed but did not send?* `useUnsent` in `src/lib/draft.ts` keeps it in this browser tab, separately for each business. Logging out removes it.
+- *Where are the big figures from?* From the same `calculateFinance` as the Finances page.
 
 ### 13. The dark theme
 
-**Main file:** `src/app/globals.css`
+**Main files:** `src/app/globals.css`, `src/lib/theme.ts`, `src/lib/remember.ts`
 
-**How:** every colour has a name. The dark theme gives the same names other values, so no page has its own dark version. The server writes the saved choice into the page, so it never flashes in the wrong colour.
+**How:** every colour has a name. The dark theme gives the same names other values, so no page has its own dark version. The choice is saved with the account. A cookie repeats it in this browser, so the public pages and the login page have the same colours. The server reads it before it sends the page, so nothing flashes in the wrong colour. Light is the default.
 
 ### 14. Deployment
 

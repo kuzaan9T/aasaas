@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addLaundry, chooseInMenu, confirmEmail, expectNoSidewaysScroll, logIn, openEmailedLink, openSection, register, visitor } from "./helpers";
+import { addLaundry, expectFirstBusiness, expectNoSidewaysScroll, logIn, logOut, openEmailedLink, openSection, register, signUp, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
@@ -8,38 +8,32 @@ test("register, confirm, add a business, log out and find it again", async ({ pa
   await logIn(page, email);
   await expect(page.getByRole("alert").filter({ hasText: "not confirmed" })).toBeVisible();
   await openEmailedLink(page, email, "Confirm");
-  await expect(page.getByRole("link", { name: "tell the AI team about yourself" })).toBeVisible();
-
-  await page.getByRole("link", { name: "Add your first business" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
+  await expectFirstBusiness(page);
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page.getByText("Enter a business name")).toBeVisible();
   await addLaundry(page);
   await openSection(page, "Overview");
-  // The city and the budget were saved, so only the customers are missing.
-  await expect(page.getByText("Still missing: target customers.")).toBeVisible();
+  await expect(page.getByText("Your AI team is ready to research and plan your business.")).toBeVisible();
   const url = page.url();
 
   await expectNoSidewaysScroll(page);
 
-  await chooseInMenu(page, "Log out");
-  await expect(page).toHaveURL(/login/);
+  await logOut(page);
   await page.goto(url);
   await expect(page).toHaveURL(/login/);
   await logIn(page, email);
-  await page.getByRole("link", { name: /Laundry delivery/ }).click();
-  await expect(page.getByText("Still missing: target customers.")).toBeVisible();
+  await expect(page).toHaveURL(url); // the only business opens by itself
 
   // Another user opens the same address.
   const other = await (await browser.newContext({ extraHTTPHeaders: visitor() })).newPage();
-  const otherEmail = await register(other);
-  await confirmEmail(other, otherEmail);
+  await signUp(other);
   await other.goto(url);
   await expect(other.getByRole("heading", { name: "Page not found" })).toBeVisible();
 
-  await openSection(page, "Business profile");
+  await openSection(page, "Business Profile");
   await page.getByRole("button", { name: "Delete business" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete business" }).click();
-  await expect(page.getByText("You have not added a business yet")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Add your first business" })).toBeVisible();
 });
 
 test("continue with Google asks only for the name and email, and explains a failure", async ({ page }) => {
@@ -71,10 +65,8 @@ test("a password never ends up in the address, even without JavaScript", async (
 });
 
 test("reset a forgotten password, then delete the account", async ({ page }) => {
-  const email = await register(page);
-  await confirmEmail(page, email);
-  await chooseInMenu(page, "Log out");
-  await expect(page).toHaveURL(/login/);
+  const email = await signUp(page);
+  await logOut(page);
 
   await page.getByRole("link", { name: "Forgot your password?" }).click();
   await expect(page.getByRole("heading", { name: "Reset your password" })).toBeVisible(); // both pages have an email field
@@ -89,9 +81,9 @@ test("reset a forgotten password, then delete the account", async ({ page }) => 
   await logIn(page, email);
   await expect(page.getByRole("alert").filter({ hasText: "is incorrect" })).toBeVisible();
   await logIn(page, email, "a-different-password");
-  await expect(page.getByRole("heading", { name: "Your businesses" })).toBeVisible();
+  await expectFirstBusiness(page);
 
-  await chooseInMenu(page, "Security & privacy");
+  await openSection(page, "Security");
   await page.getByRole("button", { name: "Delete account" }).click();
   const dialog = page.getByRole("alertdialog");
   await dialog.getByLabel("Password").fill("a-different-password");

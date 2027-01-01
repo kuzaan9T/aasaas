@@ -22,25 +22,16 @@ const errorOf = (form: BusinessForm, name: keyof WorkspaceInput) => form.formSta
 export function IdeaFields({ form }: { form: BusinessForm }) {
   return (
     <>
-      <Field id="name" label="Business name" error={errorOf(form, "name")}>
-        <Input {...form.register("name")} />
-      </Field>
       <Field
         id="idea"
         label="Describe your business idea"
         hint="For example: collect laundry from homes and return it clean the next day."
         error={errorOf(form, "idea")}
       >
-        <Textarea rows={5} {...form.register("idea")} />
+        <Textarea rows={4} {...form.register("idea")} />
       </Field>
-      <Field id="stage" label="Current stage" error={errorOf(form, "stage")}>
-        <Select {...form.register("stage")}>
-          {Object.entries(STAGES).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </Select>
+      <Field id="name" label="Business name" hint="You can change it later." error={errorOf(form, "name")}>
+        <Input {...form.register("name")} />
       </Field>
     </>
   );
@@ -76,6 +67,15 @@ export function MoneyFields({ form }: { form: BusinessForm }) {
 export function DetailFields({ form }: { form: BusinessForm }) {
   return (
     <>
+      <Field id="stage" label="Current stage" error={errorOf(form, "stage")}>
+        <Select {...form.register("stage")}>
+          {Object.entries(STAGES).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </Select>
+      </Field>
       <Field id="industry" label="Industry" error={errorOf(form, "industry")}>
         <Input {...form.register("industry")} />
       </Field>

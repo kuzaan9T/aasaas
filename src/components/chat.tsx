@@ -9,6 +9,8 @@ import { type ChatMessage, type ChatView, MAX_MESSAGE, MEMORY_SCOPES, ROLES, typ
 import { AdviserMark } from "./adviser-mark";
 import { Claims, countBasis } from "./claims";
 import { Disclosure } from "./disclosure";
+import { useUnsent } from "@/lib/draft";
+import { Icon } from "./icon";
 import { Notice } from "./notice";
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
@@ -24,15 +26,17 @@ type Props = {
   draft?: string;
   /** Called with the id of a conversation that was just started. */
   onStart?: (id: string) => void;
+  /** In the panel beside a page. There the question field is ready at once. */
+  inPanel?: boolean;
 };
 
 const QUESTIONS = ["Explain this in simpler words.", "How certain is this?", "What should I do first?"];
 
 /** One conversation with one agent. The answer is written by the worker, so closing the page does not stop it. */
-export function Chat({ workspaceId, agent, agentName, initial, topic, draft: prepared = "", onStart }: Props) {
+export function Chat({ workspaceId, agent, agentName, initial, topic, draft: prepared = "", onStart, inPanel }: Props) {
   const url = `/api/v1/workspaces/${workspaceId}/conversations`;
   const [chat, setChat] = useState(initial);
-  const [text, setText] = useState(prepared.slice(0, MAX_MESSAGE));
+  const [text, setText] = useUnsent(`${workspaceId}:${initial?.id ?? [agent, topic?.id, topic?.part].join(":")}`, prepared.slice(0, MAX_MESSAGE));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const list = useRef<HTMLDivElement>(null);
@@ -187,12 +191,13 @@ export function Chat({ workspaceId, agent, agentName, initial, topic, draft: pre
         {error && <Notice>{error}</Notice>}
         <div className="flex items-end gap-3">
           <Textarea
+            autoFocus={inPanel}
             aria-label="Your question" placeholder="Ask a question" rows={2} maxLength={MAX_MESSAGE} value={text}
             onChange={(event) => setText(event.target.value)}
             onKeyDown={(event) => event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && submit(event)}
             className="max-h-40 min-h-12 resize-none"
           />
-          <Button type="submit" disabled={busy || working || !text.trim()}>Send</Button>
+          <button type="submit" aria-label="Send" disabled={busy || working || !text.trim()} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-foreground text-background disabled:cursor-default disabled:opacity-40"><Icon name="up" /></button>
         </div>
         <p className="text-xs text-muted-foreground">AI can make mistakes. Check important information.</p>
       </form>
@@ -201,7 +206,7 @@ export function Chat({ workspaceId, agent, agentName, initial, topic, draft: pre
 }
 
 const Question = ({ text }: { text: string }) => (
-  <p data-message className="ml-auto w-fit max-w-[85%] rounded-lg bg-primary px-4 py-3 leading-relaxed break-words whitespace-pre-line text-primary-foreground"><span className="sr-only">You: </span>{text}</p>
+  <p data-message className="ml-auto w-fit max-w-[85%] rounded-lg bg-secondary px-4 py-3 leading-relaxed break-words whitespace-pre-line"><span className="sr-only">You: </span>{text}</p>
 );
 
 /** The text arrives in pieces. This shows it evenly, a few letters at a time. */

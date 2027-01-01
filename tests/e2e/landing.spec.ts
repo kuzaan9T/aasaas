@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Page, expect, test } from "@playwright/test";
-import { chooseInMenu, confirmEmail, expectNoSidewaysScroll, logIn, register, skipWelcome, visitor } from "./helpers";
+import { expectNoSidewaysScroll, logIn, logOut, openSection, signUp, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
@@ -38,30 +38,24 @@ test("an idea from the home page is still there after registering, and starts no
   await expect(page).toHaveURL(/register/);
   await expect(page.getByText(IDEA)).toBeVisible();
 
-  const email = await register(page);
-  await confirmEmail(page, email);
+  const email = await signUp(page);
   await expect(page).toHaveURL(/workspaces\/new/);
   await expect(page.getByLabel("Describe your business idea")).toHaveValue(IDEA);
-  await page.getByLabel("Business name").fill("Garowe bakery");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("We filled in these details from your description.")).toBeVisible();
+  await expect(page.getByText("We filled in what we found in your description.")).toBeVisible();
   await expect(page.getByLabel("City")).toHaveValue("Garowe");
   await expect(page.getByLabel("Startup budget")).toHaveValue("2500");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText(IDEA)).toBeVisible();
+  await page.getByLabel("Business name").fill("Garowe bakery");
   await expectNoSidewaysScroll(page);
   await page.getByRole("button", { name: "Create business" }).click();
   // Research waits for the visitor's own click.
   await expect(page.getByRole("button", { name: "Start planning" })).toBeVisible();
 
-  await chooseInMenu(page, "My businesses");
+  await page.goto("/workspaces");
   await expect(page.getByRole("link", { name: /Garowe bakery/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Continue with this idea" })).toHaveCount(0);
 
   // Existing users log in and arrive at their new idea as well.
-  await chooseInMenu(page, "Log out");
-  await expect(page).toHaveURL(/login/);
+  await logOut(page);
   await page.goto("/");
   await field(page).fill("Repair phones at the market in Garowe.");
   await submit(page);
@@ -83,10 +77,9 @@ test("an idea from the home page survives registering with Google", async ({ pag
   await field(page).fill(IDEA);
   await submit(page);
   await page.getByRole("button", { name: "Continue with Google" }).click();
-  await skipWelcome(page);
   await expect(page).toHaveURL(/workspaces\/new/);
   await expect(page.getByLabel("Describe your business idea")).toHaveValue(IDEA);
-  await chooseInMenu(page, "Security & privacy");
+  await openSection(page, "Security");
   await expect(page.getByText(email).first()).toBeVisible();
   await expect(page.getByText("You log in with Google, so this account has no password.")).toBeVisible();
 });
@@ -105,7 +98,7 @@ test("the footer shows the current year and leads to the legal pages", async ({ 
   await page.goto("/");
   const footer = page.getByRole("contentinfo");
   await expect(footer.getByText(`© ${new Date().getFullYear()} Aasaas`)).toBeVisible();
-  await expect(footer.getByText("AI-generated imagery for illustrative purposes.")).toBeVisible();
+  await expect(footer.getByText("The photographs were made with AI.")).toBeVisible();
   for (const name of ["Privacy Policy", "Terms of Service"]) {
     await footer.getByRole("link", { name }).click();
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
@@ -120,11 +113,9 @@ test("the home page leads to every part, and a password can be shown", async ({ 
   await expect(page.getByRole("img", { name: /^The overview of a laundry business/ })).toBeVisible();
   await page.getByText("Can the AI be wrong?").click();
   await expect(page.getByText(/^Yes\. AI can make mistakes/)).toBeVisible();
-  await page.getByRole("link", { name: "Describe your idea" }).click();
-  await expect(field(page)).toBeInViewport();
 
   const footer = page.getByRole("contentinfo");
-  for (const [name, heading] of [["How it works", /actionable plan/], ["Specialists", /^Seven specialists/], ["Questions", /^Questions before/]] as const) {
+  for (const [name, heading] of [["How it works", /a plan you can act on/], ["Questions", /^Questions before/]] as const) {
     await footer.getByRole("link", { name }).click();
     await expect(page.getByRole("heading", { name: heading })).toBeInViewport();
   }

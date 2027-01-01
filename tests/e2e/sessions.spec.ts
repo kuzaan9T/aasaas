@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { type Page, expect, test } from "@playwright/test";
-import { addLaundry, chooseInMenu, expectNoSidewaysScroll, logIn, register, signUp, visitor } from "./helpers";
+import { addLaundry, expectFirstBusiness, expectNoSidewaysScroll, logIn, logOut, register, signUp, visitor } from "./helpers";
 
 // Who is logged in, and what happens to the founder's work when a session ends.
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
@@ -31,20 +31,19 @@ test("every public page knows who is logged in, from the first moment", async ({
   await page.goto("/demo");
   await expectNoSidewaysScroll(page);
   await page.getByRole("banner").getByRole("link", { name: "Open workspace" }).click();
-  await expect(page.getByRole("heading", { name: "Your businesses" })).toBeVisible();
+  await expectFirstBusiness(page);
 
   // Logging out counts everywhere: on public pages, on private pages and with the Back button.
-  await chooseInMenu(page, "Log out");
-  await expect(page).toHaveURL(/login$/);
+  await logOut(page);
   await page.goBack();
-  await expect(page.getByRole("heading", { name: "Your businesses" })).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Add a business" })).toBeHidden();
   for (const path of PUBLIC) {
     await page.goto(path);
     await expect(page.getByRole("banner").getByRole("link", { name: "Log in" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Open workspace" })).toHaveCount(0);
   }
   await logIn(page, email);
-  await expect(page.getByRole("heading", { name: "Your businesses" })).toBeVisible();
+  await expectFirstBusiness(page);
 });
 
 test("logging in leads back to the page that asked for it, and never to another website", async ({ page, context }) => {
@@ -73,10 +72,10 @@ test("logging in leads back to the page that asked for it, and never to another 
   // Once through the form, and the other ways of writing it while logged in: login attempts are limited.
   await page.goto("/login?next=https%3A%2F%2Fevil.example");
   await logInHere(page, email);
-  await expect(page).toHaveURL("http://localhost:3210/workspaces");
+  await expect(page).toHaveURL(/\/w\/[a-f0-9]{24}$/);
   for (const evil of ["//evil.example", "/\\evil.example", "/.//evil.example"]) {
     await page.goto(`/login?next=${encodeURIComponent(evil)}`);
-    await expect(page, evil).toHaveURL("http://localhost:3210/workspaces");
+    await expect(page, evil).toHaveURL(/\/w\/[a-f0-9]{24}$/);
   }
 });
 
@@ -90,7 +89,7 @@ test("logging in with Google leads back as well", async ({ page, context }) => {
   });
   await page.goto("/register");
   await page.getByRole("button", { name: "Continue with Google" }).click();
-  await page.waitForURL(/welcome/);
+  await page.waitForURL(/workspaces\/new/);
   await context.clearCookies();
   await page.goto("/account/usage?from=test");
   await page.getByRole("button", { name: "Continue with Google" }).click();
@@ -131,7 +130,6 @@ test("a business that is half filled in survives a reload and a new login, but n
   await page.goto("/workspaces/new");
   await page.getByLabel("Business name").fill("Tea stall");
   await page.getByLabel("Describe your business idea").fill("Sell tea and snacks next to the university.");
-  await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("City").fill("Burao");
 
   await context.clearCookies();
@@ -139,14 +137,11 @@ test("a business that is half filled in survives a reload and a new login, but n
   await logInHere(page, email);
   await expect(page.getByText("We kept what you entered earlier.")).toBeVisible();
   await expect(page.getByLabel("City")).toHaveValue("Burao");
-  await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByLabel("Business name")).toHaveValue("Tea stall");
   await expectNoSidewaysScroll(page);
 
-  await chooseInMenu(page, "Log out");
-  await expect(page).toHaveURL(/login$/);
+  await logOut(page);
   await logIn(page, email);
-  await page.getByRole("link", { name: "Add your first business" }).click();
   await expect(page.getByLabel("Business name")).toHaveValue("");
   await expect(page.getByText("We kept what you entered earlier.")).toBeHidden();
 });

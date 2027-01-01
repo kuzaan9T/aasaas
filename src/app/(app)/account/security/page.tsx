@@ -12,7 +12,7 @@ import { listDevices, requireUserPage } from "@/lib/session";
 import { DeleteAccount, EmailForm, GoogleConnection, LogOutDevice, LogOutOthers, PasswordForm } from "./security-forms";
 import { TwoStepLogin } from "./two-step";
 
-export const metadata: Metadata = { title: "Security & privacy" };
+export const metadata: Metadata = { title: "Security" };
 
 const link = "font-medium text-primary underline";
 
@@ -31,7 +31,7 @@ export default async function SecurityPage() {
   const devices = [...sessions].sort((a, b) => Number(b.id === current?.session.id) - Number(a.id === current?.session.id) || b.updatedAt.getTime() - a.updatedAt.getTime());
   return (
     <div className="max-w-2xl space-y-14">
-      <PageTitle title="Security & privacy" />
+      <PageTitle title="Security">Your login, your devices and your data.</PageTitle>
       <Section title="Email address">
         <p className="break-words">{user.email} <span className="text-sm text-muted-foreground">{user.emailVerified ? "Confirmed" : "Not confirmed"}</span></p>
         <EmailForm />
@@ -71,7 +71,7 @@ export default async function SecurityPage() {
         {devices.length > 1 && <LogOutOthers />}
       </Section>
       <Section title="Your data">
-        <p className="text-muted-foreground">Download everything you stored in Aasaas as one file, or read how we use it in the <Link href="/privacy" className={link}>Privacy Policy</Link>. You control what the agents know about you under <Link href="/account/preferences" className={link}>Founder preferences</Link>.</p>
+        <p className="text-muted-foreground">Download everything you stored in Aasaas as one file, or read how we use it in the <Link href="/privacy" className={link}>Privacy Policy</Link>. You control what the agents know about you under <Link href="/account/preferences" className={link}>AI preferences</Link>.</p>
         <Button asChild variant="outline"><a href="/api/v1/account/export" download>Download my data</a></Button>
       </Section>
       <Section title="Delete account">
@@ -84,7 +84,7 @@ export default async function SecurityPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-4">
-      <h3 className="text-xl font-semibold">{title}</h3>
+      <h2 className="text-xl font-semibold">{title}</h2>
       {children}
     </section>
   );

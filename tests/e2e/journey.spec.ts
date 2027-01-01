@@ -1,7 +1,15 @@
-import { expect, test } from "@playwright/test";
-import { addLaundry, chooseInMenu, expectNoSidewaysScroll, logIn, openSection, signUp, unfold, visitor } from "./helpers";
+import { type Page, expect, test } from "@playwright/test";
+import { addLaundry, expectNoSidewaysScroll, logIn, logOut, openSection, signUp, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
+
+/** On a phone the list of reports opens on request. */
+async function openReport(page: Page, name: string) {
+  const list = page.getByText("Choose another report");
+  if (await list.isVisible()) await list.click();
+  await page.getByRole("link", { name }).filter({ visible: true }).click();
+  await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+}
 
 // The demonstration from the project plan: idea, plan, debate, decision, real price, updated plan.
 test("a founder plans a business, decides, and updates the plan with a real quotation", async ({ page }) => {
@@ -15,7 +23,8 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   await page.getByLabel("How many hours a day can you work?").fill("Six hours", working);
   await page.getByRole("button", { name: "Continue planning" }).click();
   await expect(page.getByRole("heading", { name: "Your plan is ready for review" })).toBeVisible(working);
-  await page.getByRole("link", { name: "Market research" }).click();
+  await openReport(page, "Market research");
+  for (const part of await page.locator("article details:not([open]) > summary").all()) await part.click();
   await expect(page.getByRole("link", { name: "City laundry prices" }).first()).toHaveAttribute("href", "https://example.com/laundry");
   await expect(page.getByText("Half of all families want delivery.")).toContainText("Unverified assumption");
   await expectNoSidewaysScroll(page);
@@ -48,13 +57,16 @@ test("a founder plans a business, decides, and updates the plan with a real quot
 
   await open("Tasks");
   await expect(page.getByText("0 of 4 tasks completed")).toBeVisible();
-  await page.getByLabel("Status of Run a one-week trial").selectOption("completed");
+  await page.getByRole("button", { name: "Complete Run a one-week trial" }).click();
   await expect(page.getByText('Complete "Interview ten families" first.')).toBeVisible();
-  await page.getByLabel("Status of Interview ten families").selectOption("completed");
+  await page.getByRole("button", { name: "Complete Interview ten families" }).click();
   await expect(page.getByText("1 of 4 tasks completed")).toBeVisible();
+  await expect(page.getByText("Interview ten families", { exact: true })).toBeHidden(); // completed tasks have a list of their own
+  await page.getByRole("link", { name: "Completed" }).click();
+  await expect(page.getByRole("button", { name: "Reopen Interview ten families" })).toBeVisible();
   await expectNoSidewaysScroll(page);
 
-  await open("Updates");
+  await open("Updates and documents");
   await page.getByLabel("File").setInputFiles({ name: "quote.txt", mimeType: "text/plain", buffer: Buffer.from("Two washing machines: USD 750.50") });
   await page.getByRole("button", { name: "Upload document" }).click();
   await page.getByRole("link", { name: "Review and use" }).click(working);
@@ -62,7 +74,7 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   await expectNoSidewaysScroll(page);
   await page.getByRole("button", { name: "Save information" }).click();
   await expect(page.getByRole("heading", { name: "Your plan update is ready for review" })).toBeVisible(working);
-  await page.getByRole("link", { name: "Financial plan" }).click();
+  await openReport(page, "Financial plan");
   await expect(page.getByText("The new price is included.")).toBeVisible();
   await page.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByRole("button", { name: "Create a new version" })).toBeVisible();
@@ -78,26 +90,21 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   await expectNoSidewaysScroll(page);
 
   // Everything is still there after logging in again.
-  await chooseInMenu(page, "Log out");
-  await expect(page).toHaveURL(/login/);
+  await logOut(page);
   await logIn(page, email);
-  await page.getByRole("link", { name: /Laundry delivery/ }).click();
-  await expect(page.getByText("1 of 4 tasks completed")).toBeVisible();
+  await expect(page.getByRole("link", { name: "View next task" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "23 sales" })).toBeVisible(); // the break-even point, as on the Finances page
+  await expectNoSidewaysScroll(page);
 
-  // The dashboard shows the same results as the Finances page.
+  await open("Finances");
   await expect(page.getByRole("heading", { name: /^At 100 sales per month, the estimated profit is USD/ })).toBeVisible();
   await expect(page.getByText("Break-even: 23 sales")).toBeVisible();
-  await unfold(page, "Cash balance in the first year");
   const chart = page.getByRole("slider", { name: "Month" });
   await chart.press("ArrowLeft");
   await expect(page.getByText("Cash balance after 11 months")).toBeVisible();
   await chart.press("ArrowRight");
-  // Both pages must name the same amounts in the same way.
-  const overviewBalance = await page.locator("dt", { hasText: "Expected" }).locator("xpath=../dd").innerText();
-  await open("Finances");
   await page.getByText("View all figures").click();
   const cells = (name: string) => page.getByRole("row", { name }).getByRole("cell");
-  await expect(cells("Cash balance after 12 months").nth(1)).toHaveText(overviewBalance.replace(/^USD\s/, ""));
   const amount = async (name: string) => Number((await cells(name).nth(1).innerText()).replace(/[^\d.-]/g, ""));
   expect(await amount("Cash balance after 12 months")).toBeCloseTo((await amount("Startup budget")) + (await amount("Net cash flow after 12 months")), 2);
   await expectNoSidewaysScroll(page);

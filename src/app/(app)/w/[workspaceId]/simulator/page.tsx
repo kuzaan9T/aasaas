@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageTitle } from "@/components/page-title";
+import { Tabs } from "@/components/tabs";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format-date";
 import { loadWorkspace } from "@/lib/load-workspace";
@@ -16,16 +17,21 @@ export default async function SimulatorPage({ params }: { params: Promise<{ work
     FinanceModel.findOne({ workspaceId: workspace._id }),
     ScenarioModel.find({ workspaceId: workspace._id }).sort({ createdAt: -1 }).lean(),
   ]);
+  const tabs = <Tabs label="Finances and simulator" items={[[`/w/${workspace.id}/finances`, "Finances"], [`/w/${workspace.id}/simulator`, "Simulator"]]} />;
   if (!saved) {
     return (
+      <>
+      {tabs}
       <PageTitle title="Simulator" action={<Button asChild><Link href={`/w/${workspace.id}/finances`}>Add your figures</Link></Button>}>
         The simulator needs your prices, sales and costs. Approve a plan to use the Financial Analyst&apos;s estimates, or enter your own.
       </PageTitle>
+      </>
     );
   }
   const basedOn = saved.updatedAt.toISOString();
   return (
     <>
+      {tabs}
       <PageTitle title="Simulator">Try another price, more sales or a new cost and see the result at once. Nothing changes in your business until you apply it.</PageTitle>
       <Simulator
         key={`${basedOn}${workspace.budgetCents}`}

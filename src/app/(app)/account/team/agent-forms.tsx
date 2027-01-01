@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import type { AgentId } from "@/agents/agents";
 import { Disclosure } from "@/components/disclosure";
 import { Field } from "@/components/field";
@@ -14,7 +14,7 @@ import { useAction } from "@/components/use-action";
 import { type AgentSettingInput, NO_SETTING } from "@/lib/chat-schema";
 import { ANSWER_LENGTH } from "@/lib/founder-schema";
 
-export function AgentForm({ agent, role, setting }: { agent: AgentId; role: string; setting: AgentSettingInput }) {
+export function AgentForm({ agent, role, setting, children }: { agent: AgentId; role: string; setting: AgentSettingInput; children: ReactNode }) {
   const { busy, error, run } = useAction();
   const [saved, setSaved] = useState(false);
   // The form keeps what the user typed after saving. Only "Restore defaults" draws it again, empty.
@@ -31,8 +31,9 @@ export function AgentForm({ agent, role, setting }: { agent: AgentId; role: stri
     if (await run("DELETE", url)) setForm({ initial: NO_SETTING, round: round + 1 });
   }
   return (
-    <Disclosure open={changed} summary={changed ? "Your settings" : `Adjust the ${role}`}>
-      <form key={round} onSubmit={save} onChange={() => setSaved(false)} className="space-y-5 pt-2">
+    <Disclosure summary={changed ? `Your settings for the ${role}` : `Adjust the ${role}`}>
+      <div className="space-y-4 pt-1 pb-5">{children}</div>
+      <form key={round} onSubmit={save} onChange={() => setSaved(false)} className="space-y-5 border-t pt-5 pb-3">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field id={`name-${agent}`} label="Display name" hint="Shown in conversations. Reports and debates keep the professional title.">
             <Input name="displayName" maxLength={40} defaultValue={initial.displayName} placeholder={role} />

@@ -23,7 +23,7 @@ export function Hero({ loggedIn }: { loggedIn: boolean }) {
   }
 
   return (
-    <section id="idea" className="relative isolate flex min-h-[calc(100svh-4rem)] lg:min-h-[calc(100svh-5.25rem)] flex-col overflow-hidden bg-frame text-white">
+    <section id="idea" className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-frame text-white">
       <div className="absolute inset-0 -z-10">
         {opened.map((index) => (
           <Photograph
@@ -44,7 +44,7 @@ export function Hero({ loggedIn }: { loggedIn: boolean }) {
 
       <div className="mx-auto flex w-full max-w-[90rem] flex-1 flex-col px-4 pt-[34svh] pb-6 sm:px-6 lg:px-16 lg:pb-10 xl:px-20 md:pt-12">
         <div className="mt-auto max-w-xl md:my-auto xl:max-w-2xl">
-          <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight sm:text-5xl lg:text-7xl lg:leading-[1.04]">What business would you start?</h1>
+          <h1 className="text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl lg:text-7xl lg:leading-[1.04]">What business would you start?</h1>
           <p className="mt-3 text-lg text-white/90 lg:mt-5 lg:text-xl">Build a plan with seven AI specialists.</p>
           <Composer example={scene.idea} loggedIn={loggedIn} />
         </div>
@@ -132,7 +132,7 @@ function Composer({ example, loggedIn }: { example: string; loggedIn: boolean })
 
   return (
     <form onSubmit={submit} className="mt-6 lg:mt-9">
-      <div className="flex items-end gap-2 rounded-2xl bg-background p-2 pl-4 text-foreground focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-brand">
+      <div className="flex items-end gap-2 rounded-lg bg-background p-2 pl-4 text-foreground focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-brand">
         <textarea
           ref={field}
           rows={3}
@@ -158,7 +158,7 @@ function Composer({ example, loggedIn }: { example: string; loggedIn: boolean })
           type="submit"
           disabled={!ready}
           aria-label="Continue with this idea"
-          className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-xl bg-button text-button-foreground hover:bg-button/90"
+          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-foreground text-background"
         >
           <svg viewBox="0 0 16 16" aria-hidden="true" className="size-5 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" />

@@ -2,7 +2,7 @@ import { type Adviser, type Debate, type Stage, type Turn, describeReplies, find
 import type { Conclusion } from "@/agents/agents";
 import { splitText } from "@/lib/split-text";
 import { AskMore } from "./ask-more";
-import { AdviserMark, adviserInk } from "./adviser-mark";
+import { AdviserMark } from "./adviser-mark";
 import { Claims, type SourceLinks, TextList, countBasis } from "./claims";
 import { Disclosure } from "./disclosure";
 
@@ -23,7 +23,7 @@ const card = "min-w-0 rounded-lg border bg-card p-5 sm:p-6";
 
 function Speaker({ id, name }: Pick<Adviser, "id" | "name">) {
   return (
-    <h4 className={`flex items-center gap-3 text-lg font-semibold ${adviserInk(id)}`}>
+    <h4 className="flex items-center gap-3 text-lg font-semibold">
       <AdviserMark id={id} />
       {name}
     </h4>
@@ -274,7 +274,7 @@ export function Recommendation({ conclusion }: { conclusion: Pick<Conclusion, "r
   return (
     <div>
       <div className="rounded-t-lg border-b-8 border-brand bg-panel p-6 text-white sm:p-8">
-        <h3 className="font-medium text-white/85">The team recommends</h3>
+        <h2 className="font-medium text-white/85">The team recommends</h2>
         <p className={`mt-2 leading-snug font-semibold text-pretty break-words ${conclusion.recommendation.length > 140 ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl sm:leading-tight"}`}>{conclusion.recommendation}</p>
         <p className="mt-4 max-w-prose leading-relaxed break-words whitespace-pre-line text-white/90">{conclusion.summary}</p>
       </div>

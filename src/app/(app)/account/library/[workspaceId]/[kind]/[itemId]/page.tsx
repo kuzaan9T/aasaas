@@ -26,7 +26,7 @@ export default async function LibraryItemPage({ params }: Props) {
   const editable = kind === "conversation" ? `${api}/conversations/${itemId}` : kind === "document" ? `${api}/documents/${itemId}` : null;
   return (
     <article className="max-w-3xl">
-      <Link href="/account/library" className="mb-4 inline-block text-sm font-medium text-primary underline">My library</Link>
+      <Link href="/account/library" className="mb-4 inline-block text-sm font-medium text-primary underline">Library</Link>
       <p className="font-medium text-brand-ink">{LIBRARY_KINDS[kind as LibraryKind]}</p>
       <PageTitle title={item.title}>{item.about.join(". ")}.</PageTitle>
       <div className="-mt-4 mb-10 space-y-4">
@@ -40,7 +40,7 @@ export default async function LibraryItemPage({ params }: Props) {
       <div className="space-y-8 border-t pt-8">
         {filledParts(item).map((part, i) => (
           <section key={i}>
-            <h3 className="text-lg font-semibold break-words">{part.heading}</h3>
+            <h2 className="text-lg font-semibold break-words">{part.heading}</h2>
             <div className="mt-2 space-y-3 leading-relaxed">{part.lines.map((line, j) => <p key={j} className="break-words whitespace-pre-line">{line}</p>)}</div>
           </section>
         ))}

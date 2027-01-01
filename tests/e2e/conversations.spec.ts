@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addLaundry, chooseInMenu, expectNoSidewaysScroll, openSection, signUp, visitor } from "./helpers";
+import { addLaundry, expectNoSidewaysScroll, openSection, signUp, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
@@ -36,20 +36,20 @@ test("ask a what-if question about the finances and approve the new figures", as
   await expectNoSidewaysScroll(page);
   await page.getByRole("button", { name: "Delete conversation" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete conversation" }).click();
-  await expect(page.getByRole("heading", { name: "Start a conversation" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI Assistant" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Earlier conversations" })).toBeHidden();
 });
 
 test("rename an agent, talk to it and decide what it remembers", async ({ page }) => {
   await signUp(page);
   await addLaundry(page);
-  await chooseInMenu(page, "My AI team");
-  const card = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Market Researcher" }) });
+  await page.goto("/account/team");
+  const card = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: /Market Researcher/ }) });
   await card.getByText("Adjust the Market Researcher").click();
   await card.getByLabel("Display name").fill("Hodan");
   await card.getByLabel("Instructions").fill("Always name the city.");
   await card.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("heading", { name: "Hodan" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Hodan/ })).toBeVisible();
   await expectNoSidewaysScroll(page);
 
   await page.getByRole("link", { name: "Start a conversation with Hodan" }).click();
@@ -60,7 +60,7 @@ test("rename an agent, talk to it and decide what it remembers", async ({ page }
   await page.getByRole("button", { name: "Remember" }).click();
   await expect(page.getByText("Should your AI team remember this?")).toBeHidden();
 
-  await chooseInMenu(page, "AI memory");
+  await openSection(page, "AI Memory");
   await expect(page.getByText("Works alone on weekdays.")).toBeVisible();
   await page.getByLabel("What should your AI team remember?").fill("My password is hunter22");
   await page.getByRole("button", { name: "Save note" }).click();
@@ -81,7 +81,7 @@ test("a question shows at once, and the answer appears while it is written", asy
   await signUp(page);
   await addLaundry(page);
   await openSection(page, "Overview");
-  await page.getByLabel("Ask about your business").fill("Explain it slowly");
+  await page.getByLabel("Your question").fill("Explain it slowly");
   await page.keyboard.press("Enter");
   const panel = page.getByRole("dialog", { name: "Project Manager" });
   await expect(panel.getByText(/^A lower price/)).toBeVisible();

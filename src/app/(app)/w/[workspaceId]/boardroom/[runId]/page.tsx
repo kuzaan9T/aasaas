@@ -41,17 +41,17 @@ export default async function SessionPage({ params }: { params: Promise<{ worksp
   const finished = ["completed", "awaiting_approval"].includes(run.status);
 
   return (
-    <div className="space-y-14">
+    <div className="space-y-12">
       <header className="max-w-3xl">
         <p className="text-muted-foreground">Boardroom, {formatDate(run.createdAt)}</p>
-        <h2 className="mt-1 text-3xl leading-tight font-semibold tracking-tight break-words sm:text-4xl">{run.input.question}</h2>
+        <h1 className="mt-1 text-[1.6875rem] leading-tight font-bold tracking-tight break-words sm:text-[2rem]">{run.input.question}</h1>
         {run.input.note && <p className="mt-3 break-words">Your note: {run.input.note}</p>}
       </header>
 
       {!finished && <Activity run={run} debate={debate} />}
 
       {conclusion && (
-        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <section aria-label="Result" className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="space-y-6">
             <Recommendation conclusion={conclusion} />
             <AskMore workspaceId={workspace.id} about="this recommendation" topic={{ kind: "statement", id: run.id, part: "conclusion" }} />
@@ -61,27 +61,12 @@ export default async function SessionPage({ params }: { params: Promise<{ worksp
             {(postponed || (run.status === "awaiting_approval" && !decided)) && !workspace.archivedAt && <DecisionForm workspaceId={workspace.id} runId={run.id} postponed={postponed} />}
             {decided && (
               <section className="rounded-lg border-2 border-primary bg-card p-5">
-                <h3 className="text-xl font-semibold">Your decision: {CHOICES[decision.choice].toLowerCase()}</h3>
+                <h2 className="text-xl font-semibold">Your decision: {CHOICES[decision.choice].toLowerCase()}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{formatDate(decision.updatedAt)}</p>
                 {decision.note && <p className="mt-3 break-words">{decision.note}</p>}
               </section>
             )}
           </div>
-        </div>
-      )}
-
-      {debate.advisers.length > 0 && (
-        <section>
-          <div className="mb-10 max-w-3xl">
-            <h2 className="text-2xl font-semibold">The debate</h2>
-            {debate.chair.said && <p className="mt-2 leading-relaxed break-words">{run.input.advisers ? "You" : "The Project Manager"} selected {list(debate.advisers.map((a) => `the ${a.name}`))}. {debate.chair.said.reason}</p>}
-            {debate.searches?.said && debate.searches.said.searches.length > 0 && (
-              <div className="mt-4">
-                <TextList title={`The ${AGENTS.market_researcher.name} searched the web before the debate`} items={debate.searches.said.searches.map((s) => `“${s.query}”, ${s.found} ${s.found === 1 ? "result" : "results"}`)} />
-              </div>
-            )}
-          </div>
-          <DebateRounds debate={debate} sources={sources} ask={{ workspaceId: workspace.id, runId: run.id }} />
         </section>
       )}
 
@@ -101,6 +86,21 @@ export default async function SessionPage({ params }: { params: Promise<{ worksp
             <TextList title="Financial impact" items={conclusion.financialImplications} limit={3} />
             <TextList title="Operational impact" items={conclusion.operationalImplications} limit={3} />
           </div>
+        </section>
+      )}
+
+      {debate.advisers.length > 0 && (
+        <section>
+          <div className="mb-10 max-w-3xl">
+            <h2 className="text-2xl font-semibold">The debate</h2>
+            {debate.chair.said && <p className="mt-2 leading-relaxed break-words">{run.input.advisers ? "You" : "The Project Manager"} selected {list(debate.advisers.map((a) => `the ${a.name}`))}. {debate.chair.said.reason}</p>}
+            {debate.searches?.said && debate.searches.said.searches.length > 0 && (
+              <div className="mt-4">
+                <TextList title={`The ${AGENTS.market_researcher.name} searched the web before the debate`} items={debate.searches.said.searches.map((s) => `“${s.query}”, ${s.found} ${s.found === 1 ? "result" : "results"}`)} />
+              </div>
+            )}
+          </div>
+          <DebateRounds debate={debate} sources={sources} ask={{ workspaceId: workspace.id, runId: run.id }} />
         </section>
       )}
     </div>

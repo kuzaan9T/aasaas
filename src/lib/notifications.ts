@@ -39,7 +39,7 @@ export async function notify({ userId, workspaceId = undefined, ...event }: Even
     await sendEmail({
       to: user.email as string,
       subject: event.title,
-      text: `${[event.title, event.body].filter(Boolean).join("\n\n")}\n\nOpen in Aasaas:\n${getEnv().APP_URL}${event.href}\n\nYou can switch off these emails under Notifications in your account.\n\nAasaas`,
+      text: `${[event.title, event.body].filter(Boolean).join("\n\n")}\n\nOpen in Aasaas:\n${getEnv().APP_URL}${event.href}\n\nYou can switch off these emails under Settings, Notifications.\n\nAasaas`,
     });
   } catch (error) {
     if ((error as { code?: number }).code !== 11000) console.error("[notifications]", event.key, error);
@@ -85,7 +85,8 @@ export async function checkFinances(workspace: WorkspaceDoc) {
   }
 }
 
-const dayIn = (timeZone: string, date: Date) => date.toLocaleDateString("en-CA", { timeZone }); // 2027-01-02
+/** The date on the calendar of that place. */
+export const dayIn = (timeZone: string, date: Date) => date.toLocaleDateString("en-CA", { timeZone }); // 2027-01-02
 
 /** Finds tasks that are due by tomorrow or overdue, in the time zone of their owner. The worker repeats it. */
 export async function checkTasks(now = new Date()) {

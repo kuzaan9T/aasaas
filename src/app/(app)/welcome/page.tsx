@@ -4,11 +4,11 @@ import { TIME_ZONES } from "@/lib/founder-schema";
 import { requireUserPage } from "@/lib/session";
 import { Welcome } from "./welcome";
 
-export const metadata: Metadata = { title: "Welcome" };
+export const metadata: Metadata = { title: "About you" };
 
-/** Opens once, after registering. Nothing here is required, and all of it can be changed under Account. */
+/** Optional questions, opened from the overview. All of it can be changed under Settings. */
 export default async function WelcomePage() {
   const user = await requireUserPage();
   const { profile, preferences } = await getFounder(user.id);
-  return <Welcome name={user.name} profile={profile} preferences={preferences} timeZones={TIME_ZONES} />;
+  return <Welcome profile={profile} preferences={preferences} timeZones={TIME_ZONES} />;
 }

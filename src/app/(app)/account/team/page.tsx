@@ -9,7 +9,7 @@ import { getTeam, nameOf, teamActivity } from "@/lib/team";
 import { listWorkspaces } from "@/lib/workspaces";
 import { AgentForm, StartConversation } from "./agent-forms";
 
-export const metadata: Metadata = { title: "My AI team" };
+export const metadata: Metadata = { title: "Your AI team" };
 
 export default async function TeamPage() {
   const user = await requireUserPage();
@@ -17,33 +17,25 @@ export default async function TeamPage() {
   const businesses = workspaces.map((w) => ({ id: w.id as string, name: w.name }));
   return (
     <div className="max-w-3xl">
-      <PageTitle title="My AI team">Seven specialists work on your businesses. Tell each one how you like to work together, or ask a question directly.</PageTitle>
-      <ul className="space-y-5">
+      <PageTitle title="Your AI team">Seven specialists work on your businesses. Give each one a name, or tell it how you like to work together.</PageTitle>
+      <ul className="divide-y border-y">
         {AGENT_IDS.map((id) => {
           const done = activity[id];
           return (
-            <li key={id} className="rounded-lg border bg-card p-5 sm:p-6">
-              <div className="flex items-start gap-4">
-                <AdviserMark id={id} />
-                <div className="min-w-0">
-                  <h3 className="text-lg font-semibold break-words">{nameOf(id, team[id])}</h3>
-                  {team[id].displayName && <p className="text-sm font-medium">{AGENTS[id].name}</p>}
-                  <p className="mt-0.5 text-muted-foreground">{ROLES[id]}</p>
-                </div>
+            <li key={id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 py-4">
+              <AdviserMark id={id} />
+              <div>
+                <h2 className="leading-snug font-semibold break-words">{nameOf(id, team[id])}{team[id].displayName && <span className="font-normal text-muted-foreground">, {AGENTS[id].name}</span>}</h2>
+                <p className="text-sm text-muted-foreground">{ROLES[id]}</p>
               </div>
-              <dl className="mt-5 grid gap-x-6 gap-y-3 border-t pt-4 text-sm sm:grid-cols-2">
-                <div>
-                  <dt className="text-muted-foreground">Last completed assignment</dt>
-                  <dd className="mt-0.5 break-words">{done ? `${done.work}, ${done.business}, ${formatDate(done.last)}` : "Nothing yet"}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Last 30 days</dt>
-                  <dd className="mt-0.5">{done?.count ?? 0} {done?.count === 1 ? "assignment" : "assignments"} completed</dd>
-                </div>
-              </dl>
-              <div className="mt-4 space-y-2">
-                <StartConversation agent={id} name={nameOf(id, team[id])} businesses={businesses} />
-                <AgentForm agent={id} role={AGENTS[id].name} setting={team[id]} />
+              <div className="col-span-2 mt-1 sm:col-span-1 sm:col-start-2">
+                <AgentForm agent={id} role={AGENTS[id].name} setting={team[id]}>
+                  <p className="text-sm break-words text-muted-foreground">
+                    {done ? `Last completed assignment: ${done.work}, ${done.business}, ${formatDate(done.last)}. ` : "No assignments completed yet. "}
+                    {(done?.count ?? 0) > 0 && `${done?.count} in the last 30 days.`}
+                  </p>
+                  <StartConversation agent={id} name={nameOf(id, team[id])} businesses={businesses} />
+                </AgentForm>
               </div>
             </li>
           );

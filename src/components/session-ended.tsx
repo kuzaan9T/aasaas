@@ -24,7 +24,7 @@ export function SessionEnded({ userId }: { userId: string }) {
       const { data } = await authClient.getSession().catch(() => ({ data: null }));
       if (!data) return;
       // Somebody else logged in: this page is not theirs.
-      if (data.user.id !== userId) return window.location.replace("/workspaces");
+      if (data.user.id !== userId) return window.location.replace("/start");
       setEnded(false);
       showMessage("You are logged in again. Your text is still here, so you can save it now.");
     }

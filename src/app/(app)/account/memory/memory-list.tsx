@@ -24,7 +24,7 @@ export function NewMemory({ businesses }: { businesses: [string, string][] }) {
   }
   return (
     <form onSubmit={add} className="space-y-4">
-      <h3 className="text-xl font-semibold">Add a note</h3>
+      <h2 className="text-xl font-semibold">Add a note</h2>
       <Field id="text" label="What should your AI team remember?" hint="For example: I do not work on Fridays. Never save passwords, account numbers or details of other people.">
         <Textarea name="text" rows={2} required maxLength={300} />
       </Field>
@@ -51,13 +51,13 @@ export function MemoryList({ items }: { items: MemoryView[] }) {
     <>
       {suggested.length > 0 && (
         <section>
-          <h3 className="text-xl font-semibold">Suggestions to review</h3>
+          <h2 className="text-xl font-semibold">Suggestions to review</h2>
           <p className="mt-1 text-muted-foreground">These notes are not used until you confirm them.</p>
           <ul className="mt-4 divide-y border-y">{suggested.map((m) => <Item key={m.id} memory={m} />)}</ul>
         </section>
       )}
       <section>
-        <h3 className="text-xl font-semibold">What your AI team remembers</h3>
+        <h2 className="text-xl font-semibold">What your AI team remembers</h2>
         {confirmed.length === 0 ? (
           <p className="mt-2 text-muted-foreground">Nothing yet. Add a note above, or confirm a suggestion in a conversation.</p>
         ) : (

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { addLaundry, chooseInMenu, expectNoSidewaysScroll, openSection, signUp, visitor } from "./helpers";
+import { addLaundry, expectNoSidewaysScroll, openSection, signUp, visitor } from "./helpers";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders(visitor()));
 
@@ -8,7 +8,7 @@ test("follow a notification, find the plan in the library and see the usage", as
   test.setTimeout(90_000); // a complete plan and three more pages
   await signUp(page);
   await addLaundry(page);
-  await openSection(page, "Plan");
+  await openSection(page, "Business Plan");
   await page.getByRole("button", { name: "Start planning" }).click();
   await expect(page.getByLabel("How many hours a day can you work?")).toBeVisible({ timeout: 20_000 });
   await page.reload();
@@ -31,7 +31,7 @@ test("follow a notification, find the plan in the library and see the usage", as
   await page.getByRole("button", { name: "Save settings" }).click();
   await expect(page.getByText("Your notification settings have been saved.")).toBeVisible();
 
-  await chooseInMenu(page, "My library");
+  await openSection(page, "Library");
   await page.getByLabel("Type").selectOption({ label: "Business plan" });
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByRole("status")).toHaveText("1 item");
@@ -43,7 +43,7 @@ test("follow a notification, find the plan in the library and see the usage", as
   await page.getByRole("link", { name: "Download" }).click();
   expect(await readFile(await (await download).path(), "utf8")).toContain("Market research: Competitors");
 
-  await chooseInMenu(page, "Usage");
+  await openSection(page, "Usage");
   await expect(page.getByRole("row", { name: /Plans and plan updates/ })).toContainText("1");
   await expect(page.getByText("1 of 15")).toBeVisible();
   await expectNoSidewaysScroll(page);
@@ -65,9 +65,10 @@ test("archive, restore and duplicate a business", async ({ page }) => {
   await expect(page.getByText("This business is archived.")).toBeVisible();
   await page.getByRole("button", { name: "Restore business" }).click();
   await expect(page.getByText("This business is archived.")).toBeHidden();
-  await page.goto("/workspaces");
+  await page.goto("/workspaces?q=laundry"); // with few businesses the list needs no search field
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(2);
   await page.getByLabel("Search your businesses").fill("copy");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
   await expectNoSidewaysScroll(page);
 });

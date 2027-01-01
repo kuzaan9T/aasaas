@@ -40,60 +40,59 @@ export async function logIn(page: Page, email: string, pass = password) {
   await page.getByRole("button", { name: "Log in" }).click();
 }
 
-/** Confirms the address and leaves the optional welcome steps. */
-export async function confirmEmail(page: Page, email: string) {
-  await openEmailedLink(page, email, "Confirm");
-  await skipWelcome(page);
-}
+/** A new user has no business yet, so the form for the first one opens. */
+export const expectFirstBusiness = (page: Page) => expect(page.getByRole("heading", { name: "Add a business" })).toBeVisible();
 
-export async function skipWelcome(page: Page) {
-  await page.waitForURL(/welcome/);
-  await page.waitForLoadState("networkidle");
-  await page.getByRole("link", { name: "Skip setup" }).click();
-}
-
-/** A new user with a confirmed address, on the page that lists their businesses. */
+/** A new user with a confirmed address. */
 export async function signUp(page: Page) {
   const email = await register(page);
-  await confirmEmail(page, email);
-  await expect(page.getByRole("heading", { name: "Your businesses" })).toBeVisible();
+  await openEmailedLink(page, email, "Confirm");
+  await expectFirstBusiness(page);
   return email;
 }
 
-/** Fills in the guided form, up to and including "Create business". */
 export async function addLaundry(page: Page) {
-  const next = () => page.getByRole("button", { name: "Continue" }).click();
   await page.goto("/workspaces/new");
-  await page.getByLabel("Business name").fill("Laundry delivery");
   await page.getByLabel("Describe your business idea").fill("Collect laundry from homes and return it clean the next day.");
-  await next();
+  await page.getByLabel("Business name").fill("Laundry delivery");
   await page.getByLabel("City").fill("Mogadishu");
   await page.getByLabel("Startup budget").fill("1000");
-  await next();
-  await next();
-  await expect(page.getByText("USD 1,000.00")).toBeVisible();
   await page.getByRole("button", { name: "Create business" }).click();
-  await expect(page.getByRole("heading", { name: "Laundry delivery" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Business Plan" })).toBeVisible();
 }
 
-/** Chooses an item of the menu behind the user's name. */
-export async function chooseInMenu(page: Page, name: string) {
-  await page.getByRole("button", { name: /^Account menu/ }).click();
-  await page.getByRole("menuitem", { name }).click();
-}
+/** Pages that are a tab of another page. */
+const TABS: Record<string, string> = {
+  Risks: "Tasks", Simulator: "Finances",
+  Profile: "Settings", "AI preferences": "Settings", Notifications: "Settings", Appearance: "Settings", Security: "Settings", Usage: "Settings",
+};
 
-/** Opens a page of the business. On a phone the sections are behind one button. */
-export async function openSection(page: Page, name: string) {
-  const nav = page.getByRole("navigation", { name: "Business pages" });
-  const menu = nav.getByRole("button", { name: "All sections" });
-  if (await menu.isVisible()) await menu.click();
-  await nav.getByRole("link", { name, exact: true }).click();
-}
-
-/** Opens a panel that is closed on a phone. On a larger screen it is always open. */
-export async function unfold(page: Page, title: string) {
-  const button = page.getByRole("button", { name: title });
+/** On a phone the menu is a drawer. */
+async function openMenu(page: Page) {
+  const button = page.getByRole("button", { name: "Open menu" });
   if (await button.isVisible()) await button.click();
+}
+
+/** Opens a page with the menu, as a founder does: directly, behind "More" or as a tab. */
+export async function openSection(page: Page, name: string) {
+  const parent = TABS[name];
+  await openMenu(page);
+  const menu = page.getByRole("navigation", { name: /^(Business|Account) pages$/ });
+  const link = menu.getByRole("link", { name: parent ?? name, exact: true });
+  await expect(menu).toBeVisible();
+  if (!(await link.isVisible())) await menu.getByRole("button", { name: "More" }).click();
+  const path = await link.getAttribute("href");
+  await link.click();
+  if (!parent) return;
+  await page.waitForURL((url) => url.pathname === path);
+  await page.getByRole("navigation", { name: /^(Settings|Tasks and risks|Finances and simulator)$/ }).getByRole("link", { name, exact: true }).click();
+}
+
+export async function logOut(page: Page) {
+  await openMenu(page);
+  await page.getByRole("button", { name: /^Account menu/ }).click();
+  await page.getByRole("menuitem", { name: "Log out" }).click();
+  await expect(page).toHaveURL(/login$/);
 }
 
 export async function expectNoSidewaysScroll(page: Page) {

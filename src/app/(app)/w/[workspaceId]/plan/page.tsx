@@ -4,6 +4,7 @@ import { AGENTS, AGENT_IDS, type AgentId, type ReportContent } from "@/agents/ag
 import { describeFinance } from "@/agents/context";
 import { ActionButton } from "@/components/action-button";
 import { AskMore } from "@/components/ask-more";
+import { Disclosure } from "@/components/disclosure";
 import { Claims, TextList } from "@/components/claims";
 import { PageTitle } from "@/components/page-title";
 import { RunProgress } from "@/components/run-progress";
@@ -15,7 +16,7 @@ import { ReportModel } from "@/models/report";
 import { RunModel } from "@/models/run";
 import { QuestionsForm } from "./questions-form";
 
-export const metadata: Metadata = { title: "Plan" };
+export const metadata: Metadata = { title: "Business Plan" };
 
 const STATUS = { draft: "Draft, awaiting approval", approved: "Current", superseded: "Previous version", rejected: "Rejected" };
 
@@ -29,7 +30,8 @@ export default async function PlanPage({ params, searchParams }: Props) {
 
   const run = await RunModel.findOne({ workspaceId: workspace._id, kind: { $in: ["plan", "update"] } }).sort({ createdAt: -1 });
   const reports = await ReportModel.find({ workspaceId: workspace._id }).sort({ version: -1 });
-  const written = AGENT_IDS.filter((id) => reports.some((r) => r.agent === id));
+  // The summary of the Project Manager comes first, then the reports behind it.
+  const written = (["project_manager", ...AGENT_IDS.filter((id) => id !== "project_manager")] as AgentId[]).filter((id) => reports.some((r) => r.agent === id));
   const linked = reports.find((r) => r.id === query.report);
   const selected = linked?.agent ?? written.find((id) => id === query.agent) ?? (written.includes("project_manager") ? "project_manager" : written[0]);
   const versions = reports.filter((r) => r.agent === selected);
@@ -42,11 +44,27 @@ export default async function PlanPage({ params, searchParams }: Props) {
   const open = run && !["completed", "cancelled"].includes(run.status);
   const hasPlan = reports.some((r) => r.status === "approved");
 
+  const menu = (
+    <ul className="space-y-0.5">
+      {written.map((id) => (
+        <li key={id}>
+          <Link
+            href={`${base}?agent=${id}`}
+            aria-current={id === selected ? "page" : undefined}
+            className="flex min-h-11 items-center rounded-md px-3 text-[0.9375rem] text-muted-foreground hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-foreground lg:min-h-10"
+          >
+            {AGENTS[id].report}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <div className="space-y-8">
-      <PageTitle title="Plan" />
+      <PageTitle title="Business Plan">{hasPlan ? "Start with the summary. Open a part to read more." : "Your plan, written by seven AI specialists and approved by you."}</PageTitle>
       {!open && !hasPlan && (
-        <section className="rounded-md border bg-card p-5">
+        <section className="rounded-lg bg-muted p-5 sm:p-6">
           <p>Seven AI specialists will research your market, prepare your plan and challenge each other&apos;s work. This usually takes about two minutes. Nothing is added to your plan without your approval.</p>
           <div className="mt-4">
             <ActionButton url={api} label="Start planning" busyLabel="Starting…" />
@@ -70,18 +88,9 @@ export default async function PlanPage({ params, searchParams }: Props) {
 
       {report && selected && (
         <div className="grid gap-8 lg:grid-cols-[13rem_1fr]">
-          <nav aria-label="Reports" className="flex flex-wrap gap-1 lg:flex-col">
-            {written.map((id) => (
-              <Link
-                key={id}
-                href={`${base}?agent=${id}`}
-                aria-current={id === selected ? "page" : undefined}
-                className="rounded-md px-2 py-1.5 text-sm whitespace-nowrap text-muted-foreground aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-foreground"
-              >
-                {AGENTS[id].report}
-              </Link>
-            ))}
-          </nav>
+          {/* On a phone the other reports open on request, so the page begins with the report itself. */}
+          <Disclosure key={selected} summary="Choose another report" className="lg:hidden">{menu}</Disclosure>
+          <nav aria-label="Reports" className="hidden lg:block">{menu}</nav>
           <article className="min-w-0 space-y-8">
             <header>
               <h2 className="text-2xl font-semibold tracking-tight">{AGENTS[selected].report}</h2>
@@ -109,9 +118,9 @@ export default async function PlanPage({ params, searchParams }: Props) {
       )}
       {/* At the end, far away from "Approve": a new plan is paid AI work. */}
       {!open && hasPlan && (
-        <section className="rounded-md border bg-card p-5">
+        <section className="border-t pt-8">
           <h2 className="text-lg font-semibold">Start again with a new plan</h2>
-          <p className="mt-1">All seven specialists research and write again. To add a single fact, such as a new price, use <Link href={`/w/${workspace.id}/updates`} className="font-medium text-primary underline">Updates</Link> instead: only the affected reports are revised.</p>
+          <p className="mt-1">All seven specialists research and write again. To add a single fact, such as a new price, use <Link href={`/w/${workspace.id}/updates`} className="font-medium text-primary underline">Updates and documents</Link> instead: only the affected reports are revised.</p>
           <div className="mt-4">
             <ActionButton
               url={api}
@@ -139,7 +148,7 @@ function ReportBody({ workspaceId, reportId, agent, content, currency, sources }
   return (
     <>
       {content.changes.length > 0 && (
-        <div className="rounded-md bg-accent p-4">
+        <div className="rounded-lg bg-muted p-4">
           <TextList title="What changed in this version" items={content.changes} />
         </div>
       )}
@@ -161,18 +170,30 @@ function ReportBody({ workspaceId, reportId, agent, content, currency, sources }
           </ul>
         </section>
       )}
-      {Object.entries(AGENTS[agent].sections).map(([key, label]) => (
-        <section key={key}>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <h3 className="text-lg font-semibold">{label}</h3>
-            {(content.sections[key]?.length ?? 0) > 0 && <AskMore workspaceId={workspaceId} about={label} topic={{ kind: "report", id: reportId, part: key }} />}
-          </div>
-          <Claims items={content.sections[key] ?? []} sources={sources} limit={4} />
-        </section>
-      ))}
-      {content.risks && <TextList title="Identified risks" items={content.risks.map((r) => `${r.title} (${r.severity}): ${r.description} Recommended action: ${r.mitigation}`)} />}
-      {content.tasks && <TextList title="Proposed tasks" items={content.tasks.map((t) => `${t.title} (${t.milestone}). ${t.description}`)} />}
-      <TextList title="Missing information" items={content.missingInformation} />
+      <div className="divide-y border-y">
+        {Object.entries(AGENTS[agent].sections).map(([key, label], i) => {
+          const items = content.sections[key] ?? [];
+          return items.length > 0 && (
+            <Disclosure key={key} open={i === 0} summary={<h3 className="text-lg font-semibold text-foreground">{label}</h3>} className="py-2">
+              <div className="pb-5">
+                <Claims items={items} sources={sources} limit={4} />
+                <AskMore workspaceId={workspaceId} about={label} topic={{ kind: "report", id: reportId, part: key }} className="mt-3" />
+              </div>
+            </Disclosure>
+          );
+        })}
+        {content.risks && content.risks.length > 0 && <Part title={`Identified risks (${content.risks.length})`} items={content.risks.map((r) => `${r.title} (${r.severity}): ${r.description} Recommended action: ${r.mitigation}`)} />}
+        {content.tasks && content.tasks.length > 0 && <Part title={`Proposed tasks (${content.tasks.length})`} items={content.tasks.map((t) => `${t.title} (${t.milestone}). ${t.description}`)} />}
+        {content.missingInformation.length > 0 && <Part title={`Missing information (${content.missingInformation.length})`} items={content.missingInformation} />}
+      </div>
     </>
+  );
+}
+
+function Part({ title, items }: { title: string; items: string[] }) {
+  return (
+    <Disclosure summary={<h3 className="text-lg font-semibold text-foreground">{title}</h3>} className="py-2">
+      <ul className="list-disc space-y-1.5 pb-5 pl-5 leading-relaxed">{items.map((text, i) => <li key={i} className="break-words">{text}</li>)}</ul>
+    </Disclosure>
   );
 }

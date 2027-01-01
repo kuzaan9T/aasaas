@@ -1,7 +1,13 @@
 import { isValidObjectId, type Types } from "mongoose";
 import { type TaskDoc, TaskModel } from "@/models/task";
 import { AppError } from "./errors";
-import type { TaskInput } from "./task-schema";
+import type { TaskInput, TaskView } from "./task-schema";
+
+export async function listTasks(workspaceId: Types.ObjectId): Promise<TaskView[]> {
+  return (await TaskModel.find({ workspaceId }).sort({ _id: 1 })).map(({ id, title, description, priority, status, milestone, dueDate, dependsOn, origin }) => ({
+    id, title, description, priority, status, milestone, dueDate, dependsOn: dependsOn.map(String), origin,
+  }));
+}
 
 export async function requireTask(workspaceId: Types.ObjectId, taskId: string) {
   const task = isValidObjectId(taskId) ? await TaskModel.findOne({ _id: taskId, workspaceId }) : null;

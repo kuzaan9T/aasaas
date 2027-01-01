@@ -16,7 +16,7 @@ test("simulate a price, save it, take it to the Boardroom and apply it", async (
   await expect(page.getByText("Your figures have been saved.")).toBeVisible();
 
   // Moving a value calculates in the browser. Nothing is sent, so nothing can cost money.
-  await page.getByRole("link", { name: "Simulate a change" }).click();
+  await openSection(page, "Simulator");
   const apply = page.getByRole("button", { name: "Apply to my business" });
   await expect(apply).toBeDisabled();
   await page.waitForLoadState("networkidle");

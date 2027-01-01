@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageTitle } from "@/components/page-title";
 import { getFounder } from "@/lib/founder";
 import { requireUserPage } from "@/lib/session";
 import { NewBusiness } from "./new-business";
@@ -13,7 +14,7 @@ export default async function NewWorkspacePage() {
   const known = { city: profile.city, country: profile.country, currency, budget: preferences.capitalCurrency === currency ? preferences.capital : "" };
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-6 text-lg font-semibold">Add a business</h1>
+      <PageTitle title="Add a business">Your idea and a name are enough to begin.</PageTitle>
       <NewBusiness userId={user.id} known={known} />
     </div>
   );

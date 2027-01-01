@@ -21,7 +21,7 @@ export default function PrivacyPage() {
           [
             "Account information: your name, your email address and a securely hashed version of your password. If you use Google to log in, we also receive your profile picture address and store encrypted Google access tokens.",
             "Optional profile information: a profile photo, your country, city, profession, short biography, time zone and preferred currency. Photos are resized, and hidden data such as the location is removed.",
-            "Founder preferences: if you fill them in, your business experience, risk tolerance, available capital and time, skills, resources, goals and instructions for the AI team.",
+            "AI preferences: if you fill them in, your business experience, risk tolerance, available capital and time, skills, resources, goals and instructions for the AI team.",
             "Business information: the ideas, answers, figures, saved simulations, notes, questions and decisions you enter. When you upload a document, we store its name and the extracted text, not the original file.",
             "Generated content: the reports, debates, tasks and risks prepared for your business, the web sources found for them, and a record of activity and AI costs.",
             "Conversations and memory: the questions you ask an AI specialist, its answers, and short notes that you ask your AI team to remember. A note suggested by an AI specialist is used only after you confirm it.",
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           "AI Processing",
           [
             "AI processing begins only when you start it, for example by creating a plan, opening a Boardroom session, uploading a document or adding information to an existing plan or asking a question in a conversation. The information relevant to that task is then sent to our AI provider. This can include your business profile, answers, figures, notes, decisions, earlier reports and document text.",
-            "If you saved Founder preferences, they are sent together with your profession and short biography, so that the advice fits you. Confirmed memories and your instructions for each AI specialist are sent in the same way. A memory about one business is never used for another. You can switch off preferences and memories at any time, and change or delete each of them. Your name, email address, photo, country and city from your profile are not added to these requests.",
+            "If you saved AI preferences, they are sent together with your profession and short biography, so that the advice fits you. Confirmed memories and your instructions for each AI specialist are sent in the same way. A memory about one business is never used for another. You can switch off preferences and memories at any time, and change or delete each of them. Your name, email address, photo, country and city from your profile are not added to these requests.",
             "Please do not enter personal information about other people, such as phone numbers or identity documents.",
           ],
         ],
@@ -60,7 +60,7 @@ export default function PrivacyPage() {
         ],
         [
           "Cookies and Browser Storage",
-          ["Aasaas uses only the cookies required to log you in and keep your session secure. This includes a cookie that remembers a device for 30 days if you choose this during two-step login. Browser storage is used only to keep the home page draft described above."],
+          ["Aasaas uses only the cookies required to log you in and keep your session secure. This includes a cookie that remembers a device for 30 days if you choose this during two-step login. Three more cookies remember how you use the pages: light or dark colours, a small or wide sidebar, and the business you opened last. Browser storage keeps the home page draft described above, and a question you typed but did not send, until you send it, log out or close the tab. None of this is used for advertising or tracking."],
         ],
         [
           "Security",

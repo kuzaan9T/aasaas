@@ -23,7 +23,7 @@ export default async function UsagePage() {
     <div className="max-w-3xl space-y-14">
       <PageTitle title="Usage">What you and your AI team have done in Aasaas. Aasaas pays the AI costs. You are not charged for them.</PageTitle>
       <section>
-        <h3 className="text-xl font-semibold">Today</h3>
+        <h2 className="text-xl font-semibold">Today</h2>
         {sharedLimitReached && <p className="mt-3 border-l-4 border-brand pl-4">Aasaas has almost reached its AI limit for today, so new AI work may have to wait until tomorrow.</p>}
         <div className="mt-4 grid gap-6 sm:grid-cols-2">
           <Meter label="Plans, debates and documents started" used={today.jobs} limit={today.jobLimit} />
@@ -32,7 +32,7 @@ export default async function UsagePage() {
         <p className="mt-3 text-sm text-muted-foreground">These limits start again every day at midnight UTC.</p>
       </section>
       <section>
-        <h3 className="text-xl font-semibold">Your activity</h3>
+        <h2 className="text-xl font-semibold">Your activity</h2>
         <p className="mt-1 text-muted-foreground">From the {businesses === 1 ? "business" : `${businesses} businesses`} in your account. Deleted items are not included.</p>
         <table className="mt-4 w-full">
           <thead>
@@ -47,7 +47,7 @@ export default async function UsagePage() {
       </section>
       {activity.length > 0 && (
         <section>
-          <h3 className="text-xl font-semibold">Recent activity</h3>
+          <h2 className="text-xl font-semibold">Recent activity</h2>
           <ul className="mt-3 divide-y border-y text-[0.9375rem]">
             {activity.map((a) => (
               <li key={a.id} className="flex justify-between gap-4 py-3">

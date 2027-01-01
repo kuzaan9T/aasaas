@@ -18,7 +18,7 @@ export function DecisionForm({ workspaceId, runId, postponed }: { workspaceId: s
   return (
     <section className="space-y-4 rounded-lg border-2 border-primary bg-card p-5">
       <div>
-        <h3 className="text-xl font-semibold">Make your decision</h3>
+        <h2 className="text-xl font-semibold">Make your decision</h2>
         {postponed && <p className="mt-1 font-medium">You postponed this decision on {postponed.date}. It is still open.</p>}
         <p className="mt-1">If you approve, the next steps become tasks. If you request more research, a new session begins with a web search based on your question and note.</p>
       </div>

@@ -30,6 +30,10 @@ export async function resetAgent(userId: string, agent: AgentId) {
 
 export const nameOf = (agent: AgentId, setting: AgentSettingInput) => setting.displayName || AGENTS[agent].name;
 
+/** All names for a list to choose from. The Project Manager comes first, because that is the usual choice. */
+export const teamNames = (team: Record<AgentId, AgentSettingInput>) =>
+  Object.fromEntries((["project_manager", ...AGENT_IDS.filter((id) => id !== "project_manager")] as AgentId[]).map((id) => [id, nameOf(id, team[id])])) as Record<AgentId, string>;
+
 /** What each agent reads on top of the founder's general preferences. Only what was filled in. */
 export async function teamContext(userId: string): Promise<Partial<Record<AgentId, FounderContext>> | undefined> {
   const team = await getTeam(userId);

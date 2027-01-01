@@ -11,4 +11,4 @@ export function proxy(request: NextRequest) {
 }
 
 /** Only pages that need a login. */
-export const config = { matcher: ["/workspaces/:path*", "/w/:path*", "/account/:path*", "/welcome"] };
+export const config = { matcher: ["/start", "/workspaces/:path*", "/w/:path*", "/account/:path*", "/welcome"] };
