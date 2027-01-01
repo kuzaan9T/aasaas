@@ -45,7 +45,7 @@ jobs:
     needs: [check, browser]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60 # the upload takes half an hour when the route to the server is slow
     # One deployment at a time. A running one is never interrupted.
     concurrency: { group: production, cancel-in-progress: false }
     env:
@@ -82,7 +82,10 @@ jobs:
 
       - name: Deploy, or go back if the new version fails
         if: steps.newest.outputs.yes
-        run: ssh production "deploy $GITHUB_SHA $(sha256sum < compose.yml | cut -d' ' -f1)" < "$RUNNER_TEMP/image.tar.gz"
+        run: |
+          # BBR keeps its speed when packets are lost or arrive late. Without it the upload still works, only slower.
+          sudo modprobe tcp_bbr && sudo sysctl -w net.ipv4.tcp_congestion_control=bbr || true
+          ssh production "deploy $GITHUB_SHA $(sha256sum < compose.yml | cut -d' ' -f1)" < "$RUNNER_TEMP/image.tar.gz"
 
       - name: Check the site from the internet
         if: steps.newest.outputs.yes
