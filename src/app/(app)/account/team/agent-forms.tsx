@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { type FormEvent, type ReactNode, useState } from "react";
 import type { AgentId } from "@/agents/agents";
 import { Disclosure } from "@/components/disclosure";
@@ -28,7 +27,7 @@ export function AgentForm({ agent, role, setting, children }: { agent: AgentId; 
   }
   async function restore() {
     setSaved(false);
-    if (await run("DELETE", url)) setForm({ initial: NO_SETTING, round: round + 1 });
+    if (await run("DELETE", url, undefined, undefined, "The default settings are back.")) setForm({ initial: NO_SETTING, round: round + 1 });
   }
   return (
     <Disclosure summary={changed ? `Your settings for the ${role}` : `Adjust the ${role}`}>
@@ -56,21 +55,5 @@ export function AgentForm({ agent, role, setting, children }: { agent: AgentId; 
         </div>
       </form>
     </Disclosure>
-  );
-}
-
-/** A conversation is always about one business. */
-export function StartConversation({ agent, name, businesses }: { agent: AgentId; name: string; businesses: { id: string; name: string }[] }) {
-  const [business, setBusiness] = useState(businesses[0]?.id);
-  if (!business) return <p className="text-sm text-muted-foreground">Add a business to start a conversation.</p>;
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button asChild variant="outline"><Link href={`/w/${business}/conversations/new?agent=${agent}`} aria-label={`Start a conversation with ${name}`}>Start a conversation</Link></Button>
-      {businesses.length > 1 && (
-        <Select aria-label={`Business for the conversation with ${name}`} className="w-auto max-w-full" value={business} onChange={(event) => setBusiness(event.target.value)}>
-          {businesses.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-        </Select>
-      )}
-    </div>
   );
 }

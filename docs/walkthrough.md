@@ -201,7 +201,7 @@ Written to help you explain the code. Each part says what it does, how, why, and
 
 **Main files:** `src/lib/notifications.ts`, `src/lib/library.ts`, `src/lib/usage.ts`
 
-**How:** `notify` saves one message per event. Its `key` is unique, so an event that is seen twice gives one message. The library reads the saved results and copies nothing. Usage counts the records of this user only.
+**How:** `notify` saves one message per event. Its `key` is unique, so an event that is seen twice gives one message. The library reads the saved results and copies nothing. Usage counts the records of this user only. On the notifications page, All and Unread are always visible. The kinds of messages are behind Filter, and marking one message as read is in its menu with three dots (`src/components/drop-menu.tsx`).
 
 **You may be asked**
 - *Can I download my original document?* No. We keep only its text, and the library says so.
@@ -216,6 +216,7 @@ Written to help you explain the code. Each part says what it does, how, why, and
 **You may be asked**
 - *Why is some orange darker?* White text on the bright orange is hard to read (2.97, and 4.5 is needed). Buttons therefore have dark text on orange, and orange text on white uses a darker tone.
 - *Why did pages move under "More"?* A new founder should see at once what to do. Nothing was removed: `tests/e2e/menu.spec.ts` opens every page through the menu, on desktop and phone.
+- *How do you decide which buttons are visible?* Each section has one main action. An action that is needed less often is in a menu or under Details, and the same link does not stand twice in the content of one page. "Ask more" appears several times on purpose, because each one asks about another part of the plan or debate.
 - *Can the switcher show a business of somebody else?* No. The list comes from `listWorkspaces`, which searches by owner, and every page checks the owner again.
 - *How does a new page get the same look?* It uses the colour names, `PageTitle` and the shared button and input. `tests/unit/design.test.ts` fails when a page brings its own colours, and `tests/e2e/design.spec.ts` compares the pages before and after login.
 - *Is the picture of the product on the home page real?* Yes. It is a screenshot of the Overview with sample data, and the text below it says so. There are no invented customers, reviews or statistics.

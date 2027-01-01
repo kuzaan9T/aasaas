@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { Field } from "@/components/field";
@@ -35,13 +34,13 @@ export function PhotoForm({ name, photoUrl }: { name: string; photoUrl: string |
                   if (!photo) return;
                   const form = new FormData();
                   form.set("photo", photo);
-                  run("POST", url, form);
+                  run("POST", url, form, undefined, "Your photo has been saved.");
                   event.target.value = "";
                 }}
               />
             </label>
           </Button>
-          {photoUrl && <Button variant="ghost" disabled={busy} onClick={() => run("DELETE", url)}>Remove photo</Button>}
+          {photoUrl && <Button variant="ghost" disabled={busy} onClick={() => run("DELETE", url, undefined, undefined, "Your photo has been removed.")}>Remove photo</Button>}
         </div>
         <p className="text-sm text-muted-foreground">JPG, PNG or WebP, up to 5 MB.</p>
         {error && <Notice>{error}</Notice>}
@@ -50,43 +49,30 @@ export function PhotoForm({ name, photoUrl }: { name: string; photoUrl: string |
   );
 }
 
-export function NameForm({ name }: { name: string }) {
-  const router = useRouter();
+/** The name belongs to the login, the other answers to the profile. The founder saves both with one button. */
+export function ProfileForm({ name, initial, timeZones }: { name: string; initial: ProfileInput; timeZones: string[] }) {
+  const { busy, error, run } = useAction();
+  const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ tone: "error" | "success"; text: string }>();
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = String(new FormData(event.currentTarget).get("name")).trim();
-    if (!value) return setNotice({ tone: "error", text: "Enter your name." });
-    const { error } = await authClient.updateUser({ name: value });
-    setNotice(error ? { tone: "error", text: authMessage(error, "Your name could not be saved. Please try again.") } : { tone: "success", text: "Your name has been saved." });
-    if (!error) router.refresh();
+    const { name: entered, ...profile } = Object.fromEntries(new FormData(event.currentTarget));
+    const newName = String(entered).trim();
+    if (!newName) return setNotice({ tone: "error", text: "Enter your name." });
+    setNotice(undefined);
+    setSaving(true);
+    const failed = newName === name ? null : (await authClient.updateUser({ name: newName }).catch(() => ({ error: {} }))).error;
+    if (failed) setNotice({ tone: "error", text: authMessage(failed, "Your name could not be saved. Please try again.") });
+    else if (await run("PUT", "/api/v1/account/profile", profile)) setNotice({ tone: "success", text: "Your profile has been saved." });
+    setSaving(false);
   }
 
   return (
-    <form method="post" onSubmit={save} className="space-y-4">
+    <form method="post" onSubmit={save} onChange={() => setNotice(undefined)} className="space-y-5">
       <Field id="name" label="Your name">
         <Input name="name" defaultValue={name} autoComplete="name" required maxLength={100} />
       </Field>
-      {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
-      <Button type="submit">Save name</Button>
-    </form>
-  );
-}
-
-export function ProfileForm({ initial, timeZones }: { initial: ProfileInput; timeZones: string[] }) {
-  const { busy, error, run } = useAction();
-  const [saved, setSaved] = useState(false);
-
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSaved(false);
-    setSaved(await run("PUT", "/api/v1/account/profile", Object.fromEntries(new FormData(event.currentTarget))));
-  }
-
-  return (
-    <form onSubmit={save} onChange={() => setSaved(false)} className="space-y-5 border-t pt-8">
-      <h2 className="text-lg font-semibold">About you</h2>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="city" label="City"><Input name="city" defaultValue={initial.city} maxLength={100} /></Field>
         <Field id="country" label="Country"><Input name="country" defaultValue={initial.country} maxLength={100} autoComplete="country-name" /></Field>
@@ -112,8 +98,8 @@ export function ProfileForm({ initial, timeZones }: { initial: ProfileInput; tim
         </Field>
       </div>
       {error && <Notice>{error}</Notice>}
-      {saved && <Notice tone="success">Your profile has been saved.</Notice>}
-      <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save profile"}</Button>
+      {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
+      <Button type="submit" disabled={saving || busy}>{saving || busy ? "Saving…" : "Save profile"}</Button>
     </form>
   );
 }

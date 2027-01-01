@@ -16,7 +16,7 @@ export function ItemActions({ url, name, what }: { url: string; name: string; wh
   const [editing, setEditing] = useState(false);
   async function rename(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (await run("PUT", url, { title: new FormData(event.currentTarget).get("title") })) setEditing(false);
+    if (await run("PUT", url, { title: new FormData(event.currentTarget).get("title") }, undefined, "The new name has been saved.")) setEditing(false);
   }
   if (editing) {
     return (

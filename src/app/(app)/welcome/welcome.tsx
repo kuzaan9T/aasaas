@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Choice, Several, chosen } from "@/components/choices";
@@ -66,10 +65,7 @@ export function Welcome({ profile: savedProfile, preferences: savedPreferences, 
 
   return (
     <div className="mx-auto max-w-2xl">
-      <div className="flex items-start justify-between gap-4">
-        <h1 className="text-[1.6875rem] leading-tight font-bold tracking-tight break-words sm:text-[2rem]">Tell your AI team about yourself</h1>
-        <Button asChild variant="ghost" className="-mr-3"><Link href="/start">Close</Link></Button>
-      </div>
+      <h1 className="text-[1.6875rem] leading-tight font-bold tracking-tight break-words sm:text-[2rem]">Tell your AI team about yourself</h1>
       <p className="mt-4 text-sm text-muted-foreground">Step {step + 1} of {STEPS.length}</p>
       <div aria-hidden="true" className="mt-2 flex gap-1.5">
         {STEPS.map(([title], i) => <span key={title} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-primary" : "bg-secondary"}`} />)}
@@ -137,7 +133,7 @@ export function Welcome({ profile: savedProfile, preferences: savedPreferences, 
         {error && <Notice>{error}</Notice>}
         <div className="flex flex-wrap gap-3">
           <Button type="submit" size="lg" disabled={busy}>{busy ? "Saving…" : last ? "Finish" : "Save and continue"}</Button>
-          {!last && <Button type="button" size="lg" variant="outline" disabled={busy} onClick={() => open(step + 1)}>Skip this step</Button>}
+          <Button type="button" size="lg" variant="outline" disabled={busy} onClick={() => open(step + 1)}>Skip this step</Button>
           {step > 0 && <Button type="button" size="lg" variant="ghost" disabled={busy} onClick={() => open(step - 1)}>Back</Button>}
         </div>
       </form>

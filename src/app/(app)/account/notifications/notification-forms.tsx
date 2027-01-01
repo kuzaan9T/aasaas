@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useState } from "react";
+import { DropItem, DropMenu } from "@/components/drop-menu";
+import { Icon } from "@/components/icon";
 import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { useAction } from "@/components/use-action";
@@ -11,17 +13,46 @@ import { NOTIFICATION_TYPES, type NotificationSettings, type NotificationType, O
 
 const URL = "/api/v1/account/notifications";
 
-/** Opens the related page and marks the message as read. */
-export function NotificationLink({ id, href, unread, children }: { id: string; href: string; unread: boolean; children: ReactNode }) {
+const KINDS: [NotificationType, string][] = [["approval", "Decisions"], ["failure", "Errors"], ["task", "Tasks"], ["risk", "Risks"], ["finance", "Finances"], ["security", "Security"]];
+
+/** All and Unread are always visible. The kinds of messages are behind one button. */
+export function Filters({ show }: { show: string }) {
+  const kind = KINDS.find(([value]) => value === show)?.[1];
+  return (
+    <nav aria-label="Filter notifications" className="-mt-4 flex flex-wrap gap-2">
+      {[["", "All"], ["unread", "Unread"]].map(([value, label]) => (
+        <Link key={value} href={value ? `?show=${value}` : "/account/notifications"} scroll={false} aria-current={show === value ? "true" : undefined} className="chip">{label}</Link>
+      ))}
+      <DropMenu aria-current={kind ? "true" : undefined} className="chip cursor-pointer gap-2" trigger={<>{kind ? `Filter: ${kind}` : "Filter"}<Icon name="chevron" className="size-4" /></>}>
+        {KINDS.map(([value, label]) => (
+          <DropItem key={value} asChild>
+            <Link href={`?show=${value}`} scroll={false} aria-current={show === value ? "true" : undefined}>{label}{show === value && <Icon name="check" className="size-4 text-primary" />}</Link>
+          </DropItem>
+        ))}
+      </DropMenu>
+    </nav>
+  );
+}
+
+/** Opens the related page and marks the message as read. The menu marks it without opening it. */
+export function NotificationLink({ id, title, href, unread, children }: { id: string; title: string; href: string; unread: boolean; children: ReactNode }) {
   const router = useRouter();
+  const { busy, error, run } = useAction();
   const read = async () => {
     if (unread && (await callApi("POST", URL, { id })).ok) router.refresh();
   };
   return (
     <div className="flex items-start gap-3 py-4 hover:bg-accent sm:px-3">
       <span aria-hidden="true" className={`mt-2 size-2.5 shrink-0 rounded-full ${unread ? "bg-brand" : ""}`} />
-      <Link href={href} onClick={read} className="min-w-0 flex-1">{children}</Link>
-      {unread && <Button size="sm" variant="ghost" onClick={read}>Mark as read</Button>}
+      <div className="min-w-0 flex-1">
+        <Link href={href} onClick={read} className="block">{children}</Link>
+        {error && <Notice>{error}</Notice>}
+      </div>
+      {unread && (
+        <DropMenu disabled={busy} aria-label={`Actions for ${title}`} className="-my-1.5 grid size-11 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground hover:bg-background" trigger={<Icon name="dots" />}>
+          <DropItem onSelect={() => run("POST", URL, { id }, undefined, "Marked as read.")}>Mark as read</DropItem>
+        </DropMenu>
+      )}
     </div>
   );
 }
@@ -30,7 +61,7 @@ export function ReadAll() {
   const { busy, error, run } = useAction();
   return (
     <div>
-      <Button variant="outline" disabled={busy} onClick={() => run("POST", URL, {})}>Mark all as read</Button>
+      <Button variant="outline" disabled={busy} onClick={() => run("POST", URL, {}, undefined, "All notifications are marked as read.")}>Mark all as read</Button>
       {error && <Notice>{error}</Notice>}
     </div>
   );

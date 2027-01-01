@@ -6,18 +6,16 @@ import { ROLES } from "@/lib/chat-schema";
 import { formatDate } from "@/lib/format-date";
 import { requireUserPage } from "@/lib/session";
 import { getTeam, nameOf, teamActivity } from "@/lib/team";
-import { listWorkspaces } from "@/lib/workspaces";
-import { AgentForm, StartConversation } from "./agent-forms";
+import { AgentForm } from "./agent-forms";
 
 export const metadata: Metadata = { title: "Your AI team" };
 
 export default async function TeamPage() {
   const user = await requireUserPage();
-  const [team, activity, workspaces] = await Promise.all([getTeam(user.id), teamActivity(user.id), listWorkspaces(user.id)]);
-  const businesses = workspaces.map((w) => ({ id: w.id as string, name: w.name }));
+  const [team, activity] = await Promise.all([getTeam(user.id), teamActivity(user.id)]);
   return (
     <div className="max-w-3xl">
-      <PageTitle title="Your AI team">Seven specialists work on your businesses. Give each one a name, or tell it how you like to work together.</PageTitle>
+      <PageTitle title="Your AI team">Seven specialists work on your businesses. Give each one a name, or tell it how you like to work together. To ask one a question, open AI Assistant in a business.</PageTitle>
       <ul className="divide-y border-y">
         {AGENT_IDS.map((id) => {
           const done = activity[id];
@@ -34,7 +32,6 @@ export default async function TeamPage() {
                     {done ? `Last completed assignment: ${done.work}, ${done.business}, ${formatDate(done.last)}. ` : "No assignments completed yet. "}
                     {(done?.count ?? 0) > 0 && `${done?.count} in the last 30 days.`}
                   </p>
-                  <StartConversation agent={id} name={nameOf(id, team[id])} businesses={businesses} />
                 </AgentForm>
               </div>
             </li>

@@ -27,6 +27,7 @@ test("a new user answers the welcome questions, and finds the answers in the acc
   await page.getByRole("button", { name: "Save and continue" }).click();
 
   await page.getByRole("button", { name: "Skip this step" }).click();
+  await expect(page.getByRole("button", { name: "Skip this step" })).toBeVisible(); // also on the last step
   await page.getByText("Simple", { exact: true }).click();
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(page.getByRole("heading", { name: "Ask your AI team" })).toBeVisible();

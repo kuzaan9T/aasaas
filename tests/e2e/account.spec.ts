@@ -22,9 +22,17 @@ test("fill in the profile and the preferences, and find them again", async ({ pa
   await expect(page.getByText("This photo could not be read")).toBeVisible();
   await page.getByLabel("Profession").fill("Nurse");
   await page.getByLabel("Preferred currency").selectOption("KES");
+  await page.getByLabel("Your name").fill("Amina Yusuf");
+  await page.context().setOffline(true); // the connection is lost while saving, and the button works again
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByText("Your name could not be saved. Please try again.")).toBeVisible();
+  await page.context().setOffline(false);
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByText("Your profile has been saved.")).toBeVisible();
   await expectNoSidewaysScroll(page);
+  await page.reload(); // one button saves the name and the other answers
+  await expect(page.getByLabel("Your name")).toHaveValue("Amina Yusuf");
+  await expect(page.getByLabel("Profession")).toHaveValue("Nurse");
 
   await openSection(page, "AI preferences");
   await page.getByText("Beginner", { exact: true }).click();

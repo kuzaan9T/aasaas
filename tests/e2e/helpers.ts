@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
-import { type Page, expect } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 
 const MAIL = "test-results/mail";
 const password = "correct-horse-battery";
@@ -67,9 +67,18 @@ const TABS: Record<string, string> = {
   Profile: "Settings", "AI preferences": "Settings", Notifications: "Settings", Appearance: "Settings", Security: "Settings", Usage: "Settings",
 };
 
-/** On a phone the menu is a drawer. The click waits until an earlier drawer has closed. */
+/** Right after a login the page can be visible before its script is ready. Then a founder clicks again. */
+async function clickUntil(button: Locator, opened: Locator) {
+  await expect(button).toBeVisible();
+  await expect(async () => {
+    if (await button.isVisible()) await button.click({ timeout: 2000 });
+    await expect(opened).toBeVisible({ timeout: 2000 });
+  }).toPass();
+}
+
+/** On a phone the menu is a drawer. An earlier drawer hides the button until it has closed. */
 async function openMenu(page: Page) {
-  if (page.viewportSize()!.width < 1024) await page.getByRole("button", { name: "Open menu" }).click();
+  if (page.viewportSize()!.width < 1024) await clickUntil(page.getByRole("button", { name: "Open menu" }), page.getByRole("dialog", { name: "Menu" }));
 }
 
 /** Opens a page with the menu, as a founder does: directly, behind "More" or as a tab. */
@@ -89,8 +98,9 @@ export async function openSection(page: Page, name: string) {
 
 export async function logOut(page: Page) {
   await openMenu(page);
-  await page.getByRole("button", { name: /^Account menu/ }).click();
-  await page.getByRole("menuitem", { name: "Log out" }).click();
+  const item = page.getByRole("menuitem", { name: "Log out" });
+  await clickUntil(page.getByRole("button", { name: /^Account menu/ }), item);
+  await item.click();
   await expect(page).toHaveURL(/login$/);
 }
 

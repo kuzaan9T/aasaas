@@ -25,6 +25,15 @@ test("'Decide later' keeps the decision open until the founder decides", async (
   await expect(page.getByRole("heading", { name: "Make your decision" })).toBeVisible(working);
   expect(started).toHaveLength(1);
 
+  // The open debate is shown once, not again in the list of previous debates.
+  await openSection(page, "Boardroom");
+  await expect(page.getByRole("link", { name: "Review and decide" })).toBeVisible();
+  await expect(page.getByText(QUESTION)).toHaveCount(1);
+  await page.goto("/account/notifications");
+  await page.getByRole("button", { name: "Mark all as read" }).click();
+  await expect(page.getByText("You are up to date.")).toBeVisible();
+  await openSection(page, "Boardroom");
+  await page.getByRole("link", { name: "Review and decide" }).click();
   await page.getByLabel("Notes or follow-up questions").fill("Ask my brother first");
   await page.getByRole("button", { name: "Decide later" }).click();
   await expect(page.getByText("You can decide at any time")).toBeVisible();

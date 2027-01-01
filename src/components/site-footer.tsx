@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const LINKS = [["/#how", "How it works"], ["/demo", "Demo"], ["/#questions", "Questions"], ["/privacy", "Privacy Policy"], ["/terms", "Terms of Service"]] as const;
+const LINKS = [["/#how", "How it works"], ["/#questions", "Questions"], ["/privacy", "Privacy Policy"], ["/terms", "Terms of Service"]] as const;
 
 /** The end of every page before login. */
 export function SiteFooter() {

@@ -18,6 +18,7 @@ export default async function BoardroomPage({ params, searchParams }: { params: 
   const sessions = await RunModel.find({ ...filter, kind: "boardroom" }).sort({ createdAt: -1 }).limit(50);
   const decisions = new Map((await DecisionModel.find(filter)).map((d) => [String(d.runId), d.choice]));
   const open = sessions.find((s) => OPEN_STATUSES.includes(s.status));
+  const previous = sessions.filter((s) => s !== open);
   return (
     <div className="max-w-3xl space-y-12">
       <PageTitle title="Boardroom">Two or three advisers present independent positions and respond to each other while the Critic examines their reasoning. The final decision is yours.</PageTitle>
@@ -32,11 +33,11 @@ export default async function BoardroomPage({ params, searchParams }: { params: 
       ) : (
         <QuestionForm key={question} workspaceId={workspace.id} initial={question.slice(0, 500)} advisers={ADVISERS.map((id) => [id, AGENTS[id].name])} />
       )}
-      {sessions.length > 0 && (
+      {previous.length > 0 && (
         <section>
           <h2 className="text-xl font-semibold">Previous debates</h2>
           <ul className="mt-3 divide-y border-y">
-            {sessions.map((session) => {
+            {previous.map((session) => {
               const choice = decisions.get(session.id);
               return (
                 <li key={session.id}>

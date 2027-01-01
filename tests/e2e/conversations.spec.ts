@@ -52,7 +52,9 @@ test("rename an agent, talk to it and decide what it remembers", async ({ page }
   await expect(page.getByRole("heading", { name: /^Hodan/ })).toBeVisible();
   await expectNoSidewaysScroll(page);
 
-  await page.getByRole("link", { name: "Start a conversation with Hodan" }).click();
+  await openSection(page, "AI Assistant");
+  await page.getByText("Meet your seven specialists").click();
+  await page.getByRole("link", { name: /^Hodan/ }).click();
   await page.getByLabel("Your question").fill("Remember that I work alone");
   await page.keyboard.press("Enter");
   await expect(page.getByText("Should your AI team remember this?")).toBeVisible({ timeout: 20_000 });

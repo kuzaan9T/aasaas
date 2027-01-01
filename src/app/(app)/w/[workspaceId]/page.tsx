@@ -115,7 +115,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
           <dl className="grid grid-cols-3 divide-x rounded-lg bg-muted py-4">
             <Figure href={`${base}/finances`} name={monthly < 0 ? "Est. monthly loss" : "Est. monthly profit"} value={formatMoney(Math.abs(monthly), workspace.currency)} bad={monthly < 0} />
             <Figure href={`${base}/finances`} name="Break-even" value={finance.breakEvenUnits === null ? "Not reached" : `${finance.breakEvenUnits} sales`} bad={finance.breakEvenUnits === null} />
-            <Figure href={`${base}/tasks`} name="Open tasks" value={String(open)} />
+            <Figure name="Open tasks" value={String(open)} />
           </dl>
           <p className="mt-2 text-sm text-muted-foreground">Estimates for one month, from the figures under Finances.</p>
         </section>
@@ -124,11 +124,11 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
   );
 }
 
-function Figure({ href, name, value, bad }: { href: string; name: string; value: string; bad?: boolean }) {
+function Figure({ href, name, value, bad }: { href?: string; name: string; value: string; bad?: boolean }) {
   return (
-    <div className="relative min-w-0 px-3 py-1 hover:text-primary sm:px-8">
+    <div className={`relative min-w-0 px-3 py-1 sm:px-8 ${href ? "hover:text-primary" : ""}`}>
       <dt className="text-sm text-muted-foreground">{name}</dt>
-      <dd className={`mt-0.5 text-lg leading-tight font-bold tracking-tight break-words sm:text-2xl ${bad ? "text-destructive" : ""}`}><Link href={href} className="after:absolute after:inset-0">{value}</Link></dd>
+      <dd className={`mt-0.5 text-lg leading-tight font-bold tracking-tight break-words sm:text-2xl ${bad ? "text-destructive" : ""}`}>{href ? <Link href={href} className="after:absolute after:inset-0">{value}</Link> : value}</dd>
     </div>
   );
 }

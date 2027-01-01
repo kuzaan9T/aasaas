@@ -25,7 +25,16 @@ test("follow a notification, find the plan in the library and see the usage", as
   await page.goto("/account/notifications");
   await expect(page.getByText("Your plan has a high risk")).toBeVisible();
   await expectNoSidewaysScroll(page);
-  await page.getByRole("button", { name: "Mark all as read" }).click();
+  await page.getByRole("button", { name: "Filter" }).click();
+  await page.getByRole("menuitem", { name: "Risks" }).click();
+  await expect(page.getByRole("button", { name: "Filter: Risks" })).toBeVisible();
+  await expect(page.getByText("Your business plan is ready for review")).toBeHidden();
+  await page.getByRole("button", { name: "Actions for Your plan has a high risk" }).click();
+  await page.getByRole("menuitem", { name: "Mark as read" }).click();
+  await expect(page.getByText("Marked as read.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Actions for/ })).toBeHidden();
+  await page.getByRole("link", { name: "All", exact: true }).click();
+  await expect(page.getByText("Your business plan is ready for review")).toBeVisible();
   await expect(page.getByText("You are up to date.")).toBeVisible();
   await page.getByLabel("New high risks by email").check();
   await page.getByRole("button", { name: "Save settings" }).click();
