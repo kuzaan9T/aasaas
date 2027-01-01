@@ -67,10 +67,9 @@ const TABS: Record<string, string> = {
   Profile: "Settings", "AI preferences": "Settings", Notifications: "Settings", Appearance: "Settings", Security: "Settings", Usage: "Settings",
 };
 
-/** On a phone the menu is a drawer. */
+/** On a phone the menu is a drawer. The click waits until an earlier drawer has closed. */
 async function openMenu(page: Page) {
-  const button = page.getByRole("button", { name: "Open menu" });
-  if (await button.isVisible()) await button.click();
+  if (page.viewportSize()!.width < 1024) await page.getByRole("button", { name: "Open menu" }).click();
 }
 
 /** Opens a page with the menu, as a founder does: directly, behind "More" or as a tab. */
