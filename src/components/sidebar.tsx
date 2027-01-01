@@ -27,8 +27,8 @@ type Item = { href: string; label: string; icon: IconName; also?: string[] };
 
 const mainItems = (base: string): Item[] => [
   { href: base, label: "Overview", icon: "overview" },
-  { href: `${base}/conversations`, label: "AI Assistant", icon: "spark", also: ["/account/team"] },
-  { href: `${base}/plan`, label: "Business Plan", icon: "layers" },
+  { href: `${base}/conversations`, label: "AI Assistant", icon: "chat", also: ["/account/team"] },
+  { href: `${base}/plan`, label: "Business Plan", icon: "plan" },
   { href: `${base}/boardroom`, label: "Boardroom", icon: "boardroom" },
   { href: `${base}/finances`, label: "Finances", icon: "usage", also: [`${base}/simulator`] },
   { href: `${base}/tasks`, label: "Tasks", icon: "tasks", also: [`${base}/risks`] },
@@ -40,7 +40,7 @@ const moreItems = (base: string): Item[] => [
   MEMORY,
   LIBRARY,
   { href: `${base}/profile`, label: "Business Profile", icon: "business" },
-  { href: `${base}/updates`, label: "Updates and documents", icon: "add" },
+  { href: `${base}/updates`, label: "Updates and documents", icon: "upload" },
   { href: `${base}/history`, label: "History", icon: "history" },
   HELP,
 ];
@@ -124,7 +124,7 @@ function Menu({ businesses, current, user, closed = false, onSamePage }: Props &
   const base = current && `/w/${current.id}`;
   const more = base ? moreItems(base) : [];
   const [open, setOpen] = useState(more.some((item) => isOn(item, pathname)));
-  const text = closed ? "sr-only" : "min-w-0 truncate";
+  const text = closed ? "sr-only" : "min-w-0 leading-snug";
 
   const link = (item: Item, inner = "") => (
     <li key={item.href}>

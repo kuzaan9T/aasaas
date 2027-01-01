@@ -29,6 +29,7 @@ test("every public page knows who is logged in, from the first moment", async ({
     expect(html, path).not.toContain('href="/register"');
   }
   await page.goto("/demo");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Demo" })).toHaveCount(0); // only for visitors
   await expectNoSidewaysScroll(page);
   await page.getByRole("banner").getByRole("link", { name: "Open workspace" }).click();
   await expectFirstBusiness(page);

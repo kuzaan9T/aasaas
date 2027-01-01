@@ -78,7 +78,7 @@ export function AskBox({ workspaceId, names, suggestions, last, asPage }: Props)
       {agent !== "project_manager" && <p className="mt-2 text-sm text-muted-foreground">{ROLES[agent]}</p>}
       <div className="mt-1.5 flex flex-wrap gap-x-7 text-[0.9375rem] text-muted-foreground">
         {suggestions.map((question) => (
-          <button key={question} type="button" disabled={busy} onClick={() => open({ question })} className="flex min-h-11 cursor-pointer items-center gap-2 text-left hover:text-foreground disabled:opacity-60 lg:min-h-9">{question}<Icon name="open" className="size-4" /></button>
+          <button key={question} type="button" disabled={busy} onClick={() => open({ question })} className="flex min-h-11 cursor-pointer items-center gap-2 text-left hover:text-foreground disabled:opacity-60 lg:min-h-9">{question}</button>
         ))}
         {last && <button type="button" disabled={busy} onClick={() => open(last)} className="flex min-h-11 cursor-pointer items-center gap-2 font-medium text-primary hover:underline disabled:opacity-60 lg:ml-auto lg:min-h-9">Continue last conversation</button>}
       </div>

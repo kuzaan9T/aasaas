@@ -26,7 +26,7 @@ export function ThemeButton({ theme, loggedIn }: { theme: Theme; loggedIn?: bool
       }
       className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-md hover:bg-white/10 focus-visible:outline-white"
     >
-      <Icon name="appearance" />
+      <Icon name={theme === "dark" ? "sun" : "moon"} />
     </button>
   );
 }

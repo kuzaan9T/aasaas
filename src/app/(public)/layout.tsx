@@ -12,7 +12,7 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <Shell
       bar={<>
-        <Link href="/demo" className={`hidden sm:block ${BAR_LINK}`}>Demo</Link>
+        {!user && <Link href="/demo" className={`hidden sm:block ${BAR_LINK}`}>Demo</Link>}
         {!user && <Link href="/login" className={BAR_LINK}>Log in</Link>}
         <ThemeButton theme={theme} loggedIn={Boolean(user)} />
         <Button asChild className="ml-1"><Link href={user ? "/start" : "/register"}>{user ? "Open workspace" : "Create account"}</Link></Button>

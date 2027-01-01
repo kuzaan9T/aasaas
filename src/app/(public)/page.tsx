@@ -38,7 +38,7 @@ export default async function LandingPage() {
         <figure className="mt-9">
           <picture>
             <source media="(max-width: 639px)" srcSet={overviewTall.src} width={overviewTall.width} height={overviewTall.height} />
-            <img src={overview.src} width={overview.width} height={overview.height} loading="lazy" alt="The overview of a laundry business in Aasaas: a plan that is ready to review, a question box for the AI team, three tasks and three figures." className="h-auto w-full rounded-lg border" />
+            <img src={overview.src} width={overview.width} height={overview.height} loading="lazy" alt="The overview of a laundry business in Aasaas: a Boardroom decision that is waiting, a question box for the AI team, three tasks and three figures." className="h-auto w-full rounded-lg border" />
           </picture>
           <figcaption className="mt-3 text-sm text-muted-foreground">The Aasaas overview with sample data.</figcaption>
         </figure>

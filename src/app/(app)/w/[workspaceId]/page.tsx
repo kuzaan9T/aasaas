@@ -87,7 +87,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
         <section>
           <div className="mb-1 flex items-center justify-between gap-4">
             <h2 className="text-xl font-bold tracking-tight">Today’s priorities</h2>
-            <Link href={`${base}/tasks`} className="flex min-h-11 items-center gap-2 text-[0.9375rem] text-muted-foreground hover:text-foreground">View tasks<Icon name="open" className="size-4" /></Link>
+            <Link href={`${base}/tasks`} className="flex min-h-11 items-center gap-2 text-[0.9375rem] text-muted-foreground hover:text-foreground">View tasks<Icon name="next" className="size-4" /></Link>
           </div>
           <Priorities workspaceId={workspace.id} tasks={first.slice(0, 6)} today={dayIn(profile.timeZone || "UTC", new Date())} />
         </section>
