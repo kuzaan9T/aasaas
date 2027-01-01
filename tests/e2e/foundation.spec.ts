@@ -59,9 +59,15 @@ test("continue with Google asks only for the name and email, and explains a fail
 
 test("a password never ends up in the address, even without JavaScript", async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false, extraHTTPHeaders: visitor() })).newPage();
-  await logIn(page, "someone@example.com");
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("someone@example.com");
+  await page.getByLabel("Password").fill("correct-horse-battery");
+  // The button waits for the script, and Enter sends nothing. If a form is sent anyway, it is not with the address.
+  await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeDisabled();
+  await page.getByLabel("Password").press("Enter");
   await page.waitForLoadState();
-  expect(page.url()).not.toContain("password");
+  expect(page.url()).toBe("http://localhost:3210/login");
+  await expect(page.locator("form")).toHaveAttribute("method", "post");
 });
 
 test("reset a forgotten password, then delete the account", async ({ page }) => {
