@@ -11,7 +11,7 @@ export function UploadForm({ workspaceId }: { workspaceId: string }) {
   const { busy, error, run } = useAction();
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    run("POST", `/api/v1/workspaces/${workspaceId}/documents`, new FormData(event.currentTarget));
+    run("POST", `/api/v1/workspaces/${workspaceId}/documents`, new FormData(event.currentTarget), undefined, "Your document has been uploaded. AI is reading it now.");
   }
   return (
     <form onSubmit={submit} className="mt-4 space-y-4">

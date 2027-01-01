@@ -10,6 +10,10 @@ Written to help you explain the code. Each part says what it does, how, why, and
 
 **How:** Better Auth provides the routes under `/api/auth`. After login the browser holds a session cookie that JavaScript cannot read. `getUser()` asks Better Auth who owns that cookie. Pages use `requireUserPage()`, which sends visitors to the login page.
 
+**Coming back after the login:** a page does not know its own address, so `src/proxy.ts` writes it into a header. `requireUserPage()` sends it along as `/login?next=...`. After the login (password, second step or Google) the founder returns there. `safePath` in `src/lib/return-to.ts` accepts only pages of our own website.
+
+**When a session ends while the founder is typing:** the API answers 401 and `callApi` announces it. `session-ended.tsx` shows a bar with a link that opens the login in a second tab, so the first tab keeps its text. A half-finished business is also kept in the tab (`saveForm` in `src/lib/draft.ts`) until it is saved or the founder logs out.
+
 **Why:** login code is easy to get wrong, so we use a tested library and only configure it.
 
 **You may be asked**
@@ -19,6 +23,8 @@ Written to help you explain the code. Each part says what it does, how, why, and
 - *How does two-step login work?* The phone and our server share a secret. Both calculate a six-digit code from the secret and the time, so the phone needs no internet. The password alone opens no session.
 - *What if the phone is lost?* Each of the ten backup codes works once.
 - *How are passwords stored?* As a hash, which cannot be turned back into the password.
+- *Why must the return address be checked?* Anyone can write a link such as `/login?next=https://evil.example`. Without the check, our real login page would lead on to a dangerous website. `tests/unit/return-to.test.ts` tries many such addresses.
+- *How do the public pages know that I am logged in?* The server checks the session before it sends the page (`getVisitor`), so the wrong button never appears, not even for a moment. A visitor without a login cookie costs no database request.
 
 ### The idea on the home page
 
@@ -116,6 +122,9 @@ Written to help you explain the code. Each part says what it does, how, why, and
 
 **You may be asked**
 - *What if someone clicks Approve twice?* Each task has a unique `originKey` (job and position). The second click finds it and creates nothing.
+- *What does "Decide later" do?* Every Boardroom decision is first saved as "deferred" and gets its final choice last. So a postponed decision stays open, appears on the Overview, and can be approved or rejected at any time. It works only once: the database changes the choice only while it is still "deferred".
+- *What if more research is requested but cannot start, for example because of the daily limit?* The choice is saved only after the new debate has started. Until then the decision stays open.
+- *How do you prevent paying twice?* In three places. `useAction` ignores a second click while the first request is on its way and keeps the button busy until the new page is there. A complete new plan asks for confirmation first. And the database allows only one open job of each kind per business.
 
 ### 7. The Boardroom
 

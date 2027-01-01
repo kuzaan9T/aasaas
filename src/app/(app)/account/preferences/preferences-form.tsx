@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/components/use-action";
+import { useUnsaved } from "@/components/use-unsaved";
 import { ANSWER_LENGTH, ARRANGEMENT, EXPERIENCE, EXPLANATION, GOALS, NO_PREFERENCES, type Preferences, RESOURCES, RISK, SKILLS } from "@/lib/founder-schema";
 import { CURRENCIES } from "@/lib/workspace-schema";
 
@@ -17,6 +18,8 @@ const URL = "/api/v1/account/preferences";
 export function PreferencesForm({ saved: preferences, currency }: { saved: Preferences; currency: string }) {
   const { busy, error, run } = useAction();
   const [saved, setSaved] = useState(false);
+  const [changed, setChanged] = useState(false);
+  useUnsaved(changed && !busy);
   // The form keeps what the user typed after saving. Only "Clear all" draws it again, empty.
   const [{ initial, round }, setForm] = useState({ initial: preferences, round: 0 });
 
@@ -24,24 +27,26 @@ export function PreferencesForm({ saved: preferences, currency }: { saved: Prefe
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setSaved(false);
-    setSaved(
-      await run("PUT", URL, {
-        ...Object.fromEntries(form),
-        enabled: form.has("enabled"),
-        skills: chosen(form, "skills"),
-        resources: chosen(form, "resources"),
-        goals: chosen(form, "goals"),
-      }),
-    );
+    const done = await run("PUT", URL, {
+      ...Object.fromEntries(form),
+      enabled: form.has("enabled"),
+      skills: chosen(form, "skills"),
+      resources: chosen(form, "resources"),
+      goals: chosen(form, "goals"),
+    });
+    setSaved(done);
+    if (done) setChanged(false);
   }
 
   async function clear() {
     setSaved(false);
-    if (await run("DELETE", URL)) setForm({ initial: NO_PREFERENCES, round: round + 1 });
+    if (!(await run("DELETE", URL, undefined, undefined, "Your preferences have been cleared."))) return;
+    setForm({ initial: NO_PREFERENCES, round: round + 1 });
+    setChanged(false);
   }
 
   return (
-    <form key={round} onSubmit={save} onChange={() => setSaved(false)} className="space-y-12">
+    <form key={round} onSubmit={save} onChange={() => { setSaved(false); setChanged(true); }} className="space-y-12">
       <label className="flex items-start gap-3 rounded-lg border bg-card p-4">
         <input type="checkbox" name="enabled" defaultChecked={initial.enabled} className="mt-1 size-4 accent-primary" />
         <span>

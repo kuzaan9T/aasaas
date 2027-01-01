@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/components/use-action";
+import { useUnsaved } from "@/components/use-unsaved";
 import { COST_TYPES, type CostType } from "@/lib/finance";
 import { INFORMATION_KINDS } from "@/lib/information-schema";
 
@@ -21,8 +22,10 @@ type Props = {
 
 export function InformationForm({ workspaceId, currency, document }: Props) {
   const found = document?.extracted;
-  const { busy, error, run } = useAction();
+  const { busy, error, fields, run } = useAction();
   const [saved, setSaved] = useState(false);
+  const [changed, setChanged] = useState(false);
+  useUnsaved(changed && !busy);
   const [costs, setCosts] = useState(found?.costs.map((c) => ({ ...c, amount: c.amount.toFixed(2) })) ?? []);
   const change = (index: number, value: Partial<(typeof costs)[number]>) =>
     setCosts(costs.map((c, i) => (i === index ? { ...c, ...value } : c)));
@@ -39,12 +42,13 @@ export function InformationForm({ workspaceId, currency, document }: Props) {
     );
     if (!ok) return;
     form.reset();
+    setChanged(false);
     setCosts([]);
     setSaved(true);
   }
 
   return (
-    <form onSubmit={submit} className="mt-5 space-y-5">
+    <form onSubmit={submit} onInput={() => { setChanged(true); setSaved(false); }} className="mt-5 space-y-5">
       {document && <Notice tone="success">The form has been filled in from “{document.name}”. Please review every value before saving.</Notice>}
       {found?.currency && found.currency.toUpperCase() !== currency && (
         <Notice>This document uses {found.currency}, but your business uses {currency}. Please convert the amounts before saving.</Notice>
@@ -55,11 +59,11 @@ export function InformationForm({ workspaceId, currency, document }: Props) {
             {Object.entries(INFORMATION_KINDS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </Select>
         </Field>
-        <Field id="title" label="Title">
+        <Field id="title" label="Title" error={fields.title}>
           <Input name="title" required minLength={3} maxLength={150} defaultValue={found?.title} />
         </Field>
       </div>
-      <Field id="details" label="Details">
+      <Field id="details" label="Details" hint="Describe it in at least 10 characters, or add a confirmed amount below." error={fields.details}>
         <Textarea name="details" rows={4} maxLength={3000} defaultValue={found?.details} />
       </Field>
       <fieldset className="space-y-3">
@@ -75,11 +79,12 @@ export function InformationForm({ workspaceId, currency, document }: Props) {
             <Button type="button" variant="outline" onClick={() => setCosts(costs.filter((_, at) => at !== i))}>Remove</Button>
           </div>
         ))}
+        {fields.costs && <p className="text-sm text-destructive">{fields.costs}</p>}
         <Button type="button" variant="outline" onClick={() => setCosts([...costs, { label: "", type: "startup", amount: "" }])}>Add an amount</Button>
       </fieldset>
-      {error && <Notice>{error}</Notice>}
+      {error && <Notice>{fields.title ? "Title: " : fields.details ? "Details: " : fields.costs ? "Confirmed amounts: " : ""}{error}</Notice>}
       {saved && <Notice tone="success">Your information has been saved.</Notice>}
-      <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Confirm and save"}</Button>
+      <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save information"}</Button>
     </form>
   );
 }

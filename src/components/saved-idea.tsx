@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useDraft } from "@/lib/draft";
 
 /** Shows a visitor that the idea from the home page is still there while they log in. */
 export function SavedIdea() {
   const idea = useDraft();
+  const registering = usePathname() === "/register";
   if (!idea) return null;
   return (
     <section aria-label="Your idea" className="mt-8 border-l-4 border-brand pl-4 text-sm">
       <p className="line-clamp-3 break-words">“{idea}”</p>
-      <p className="mt-1 text-muted-foreground">Your idea is saved in this browser. To continue with it, open the confirmation email on this device.</p>
+      <p className="mt-1 text-muted-foreground">Your idea is saved in this browser. {registering ? "To continue with it, open the confirmation email on this device." : "You can continue with it after you log in."}</p>
     </section>
   );
 }

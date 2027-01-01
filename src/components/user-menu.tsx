@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DropdownMenu } from "radix-ui";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { authClient } from "@/lib/auth-client";
+import { clearForm } from "@/lib/draft";
 import { Avatar } from "./avatar";
 import { Icon, type IconName } from "./icon";
 
@@ -19,21 +20,25 @@ const GROUPS: { name: string; items: [string, string, IconName][] }[] = [
 const item = "flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-[0.9375rem] outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground";
 
 export function UserMenu({ name, email, photoUrl }: { name: string; email: string; photoUrl: string | null }) {
+  const [state, setState] = useState<"ready" | "busy" | "failed">("ready");
   const router = useRouter();
-  const [failed, setFailed] = useState(false);
+  const [loading, startLoading] = useTransition();
 
   async function logOut() {
-    const { error } = await authClient.signOut();
-    if (error) return setFailed(true);
-    router.replace("/login");
-    router.refresh(); // also clears private pages kept in the browser's memory
+    if (state === "busy") return;
+    setState("busy");
+    const { error } = await authClient.signOut().catch(() => ({ error: true }));
+    if (error) return setState("failed");
+    clearForm();
+    // Loads the page completely. This also clears private pages kept in the browser's memory.
+    window.location.replace("/login");
   }
 
   return (
     <DropdownMenu.Root modal={false}>
-      <DropdownMenu.Trigger aria-label={`Account menu for ${name}`} className="flex cursor-pointer items-center gap-2.5 rounded-full py-1 pr-1 sm:pr-2">
+      <DropdownMenu.Trigger aria-label={`Account menu for ${name}`} aria-busy={loading} className="flex cursor-pointer items-center gap-2.5 rounded-full py-1 pr-1 sm:pr-2">
         <Avatar name={name} photoUrl={photoUrl} />
-        <span className="hidden max-w-40 truncate sm:block">{name}</span>
+        <span className={`max-w-40 truncate ${loading ? "" : "hidden sm:block"}`}>{loading ? "Loading…" : name}</span>
         <Icon name="chevron" className="size-4" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
@@ -46,7 +51,16 @@ export function UserMenu({ name, email, photoUrl }: { name: string; email: strin
             <DropdownMenu.Group key={group.name} aria-label={group.name} className="border-t py-1.5">
               {group.items.map(([href, label, icon]) => (
                 <DropdownMenu.Item key={href} asChild>
-                  <Link href={href} className={item}><Icon name={icon} />{label}</Link>
+                  <Link
+                    href={href}
+                    className={item}
+                    onNavigate={(event) => {
+                      event.preventDefault(); // the same navigation, but this menu knows when it is finished
+                      startLoading(() => router.push(href));
+                    }}
+                  >
+                    <Icon name={icon} />{label}
+                  </Link>
                 </DropdownMenu.Item>
               ))}
             </DropdownMenu.Group>
@@ -58,7 +72,7 @@ export function UserMenu({ name, email, photoUrl }: { name: string; email: strin
               logOut();
             }}
           >
-            <Icon name="logout" />{failed ? "Log out failed. Try again" : "Log out"}
+            <Icon name="logout" />{{ ready: "Log out", busy: "Logging out…", failed: "Log out failed. Try again" }[state]}
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

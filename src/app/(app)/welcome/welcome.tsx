@@ -49,6 +49,13 @@ export function Welcome({ name, profile: savedProfile, preferences: savedPrefere
     requestAnimationFrame(() => heading.current?.focus());
   }
 
+  /** Skips every question. Only the time zone is kept, because reminders would otherwise come at the wrong hour. */
+  function skip() {
+    const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!profile.timeZone && timeZones.includes(here)) void callApi("PUT", "/api/v1/account/profile", { ...profile, timeZone: here });
+    open(STEPS.length);
+  }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -70,7 +77,7 @@ export function Welcome({ name, profile: savedProfile, preferences: savedPrefere
         <h1 className="text-lg font-semibold break-words">Welcome to Aasaas, {name}</h1>
         <Button asChild variant="ghost" className="-mt-2 -mr-3">
           {/* A real link, so that it also works before the page has finished loading. */}
-          <Link href="/workspaces" onClick={(event) => { event.preventDefault(); open(STEPS.length); }}>Skip setup</Link>
+          <Link href="/workspaces" onClick={(event) => { event.preventDefault(); skip(); }}>Skip setup</Link>
         </Button>
       </div>
       <p className="mt-4 text-sm text-muted-foreground">Step {step + 1} of {STEPS.length}</p>

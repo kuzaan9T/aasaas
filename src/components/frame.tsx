@@ -4,6 +4,7 @@ import { Logo } from "./logo";
 export function Shell({ home, bar, theme, children }: { home: string; bar?: React.ReactNode; theme?: string; children: React.ReactNode }) {
   return (
     <div data-theme={theme} className="flex min-h-dvh flex-col bg-frame">
+      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:font-medium focus:text-foreground">Skip to content</a>
       <header className="flex h-16 shrink-0 items-center gap-1 px-4 text-sm font-medium text-white sm:gap-2 sm:px-6 lg:h-18">
         <span className="mr-auto"><Logo href={home} /></span>
         {bar}
@@ -21,7 +22,7 @@ export function Frame({ nav, children }: { nav?: React.ReactNode; children: Reac
   return (
     <div className={`min-h-[calc(100dvh-4rem)] rounded-t-3xl bg-background px-4 pt-5 pb-10 sm:px-6 lg:min-h-[calc(100dvh-4.5rem)] lg:rounded-none lg:bg-transparent lg:px-3 lg:pt-0 lg:pb-3 ${nav ? "lg:grid lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:gap-3" : "lg:flex"}`}>
       {nav}
-      <main className="min-w-0 lg:flex-1 lg:rounded-3xl lg:bg-background lg:p-10">
+      <main id="content" tabIndex={-1} className="min-w-0 outline-none lg:flex-1 lg:rounded-3xl lg:bg-background lg:p-10">
         <div className="mx-auto max-w-[80rem]">{children}</div>
       </main>
     </div>

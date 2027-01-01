@@ -279,10 +279,35 @@ describe("the Boardroom", () => {
     expect(await TaskModel.countDocuments()).toBe(2);
   });
 
-  it.each(["rejected", "deferred"])("creates no tasks when %s", async (choice) => {
-    await act(await debate(), { action: "decide", choice, note: "" });
+  it("creates no tasks when rejected", async () => {
+    await act(await debate(), { action: "decide", choice: "rejected", note: "" });
     expect(await TaskModel.countDocuments()).toBe(0);
-    expect((await DecisionModel.findOne())?.choice).toBe(choice);
+    expect((await DecisionModel.findOne())?.choice).toBe("rejected");
+  });
+
+  it.each([["approved", 2], ["rejected", 0]] as const)("can still be %s after 'Decide later', and only once", async (choice, tasks) => {
+    const runId = await debate();
+    await act(runId, { action: "decide", choice: "deferred", note: "Ask my brother" });
+    expect(await TaskModel.countDocuments()).toBe(0);
+    expect(await DecisionModel.find()).toMatchObject([{ choice: "deferred", note: "Ask my brother" }]);
+    // A waiting decision does not block the next question.
+    const other = await debate();
+    expect(other).not.toBe(runId);
+
+    expect((await act(runId, { action: "decide", choice, note: "He agrees" })).status).toBe(200);
+    expect(await DecisionModel.findOne({ runId })).toMatchObject({ choice, note: "He agrees" });
+    expect(await TaskModel.countDocuments()).toBe(tasks);
+    expect((await act(runId, { action: "decide", choice: "approved", note: "" })).status).toBe(409);
+    expect(await TaskModel.countDocuments()).toBe(tasks);
+  });
+
+  it("keeps the decision open when more research cannot start", async () => {
+    const runId = await debate();
+    await act(runId, { action: "decide", choice: "deferred", note: "" });
+    await debate(); // this session is open, so a second one cannot start
+    expect((await act(runId, { action: "decide", choice: "more_research", note: "Prices?" })).status).toBe(409);
+    expect((await DecisionModel.findOne({ runId }))?.choice).toBe("deferred");
+    expect((await act(runId, { action: "decide", choice: "approved", note: "" })).status).toBe(200);
   });
 
   it("opens a researched follow-up session with the founder's note", async () => {

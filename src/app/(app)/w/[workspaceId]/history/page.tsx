@@ -37,7 +37,7 @@ export default async function HistoryPage({ params }: { params: Promise<{ worksp
           {decisions.map((d) => (
             <li key={d.id} className="py-3">
               <Link href={`/w/${workspace.id}/boardroom/${d.runId}`} className="font-medium break-words text-primary underline">{d.question}</Link>
-              <p className="text-sm text-muted-foreground">{CHOICES[d.choice]}, {formatDate(d.createdAt)}</p>
+              <p className="text-sm text-muted-foreground">{CHOICES[d.choice]}, {formatDate(d.updatedAt)}</p>
               <p className="mt-1 break-words">Recommendation at the time: {d.recommendation}</p>
               {d.note && <p className="mt-1 break-words">Your note: {d.note}</p>}
             </li>

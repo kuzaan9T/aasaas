@@ -19,7 +19,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <p className="mt-3 max-w-md text-white/90">Seven AI specialists research, calculate and question each other. You make every decision.</p>
           </div>
         </div>
-        <main className="flex rounded-t-3xl bg-background px-4 py-10 lg:rounded-3xl">
+        <main id="content" tabIndex={-1} className="flex rounded-t-3xl bg-background px-4 py-10 lg:rounded-3xl">
           <div className="mx-auto w-full max-w-md lg:my-auto">
             {children}
             <SavedIdea />

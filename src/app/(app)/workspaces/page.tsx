@@ -10,6 +10,7 @@ import { requireUserPage } from "@/lib/session";
 import { STAGES } from "@/lib/workspace-schema";
 import { listWorkspaces } from "@/lib/workspaces";
 import { AuditLogModel } from "@/models/audit-log";
+import { DecisionModel } from "@/models/decision";
 import { OPEN_STATUSES, RUN_KINDS, RUN_STATUSES, RunModel, WORK_KINDS } from "@/models/run";
 import { TaskModel } from "@/models/task";
 
@@ -22,13 +23,14 @@ export default async function WorkspacesPage({ searchParams }: { searchParams: P
   const { q = "", show = "" } = await searchParams;
   const all = await listWorkspaces(user.id);
   const mine = { workspaceId: { $in: all.map((w) => w._id) } };
-  const [runs, tasks, activity] = await Promise.all([
+  const [runs, tasks, activity, postponed] = await Promise.all([
     RunModel.find({ ...mine, kind: { $in: WORK_KINDS }, status: { $in: OPEN_STATUSES } }).select("workspaceId kind status").lean(),
     TaskModel.find(mine).select("workspaceId status").lean(),
     AuditLogModel.aggregate<{ _id: unknown; last: Date }>([{ $match: mine }, { $group: { _id: "$workspaceId", last: { $max: "$createdAt" } } }]),
+    DecisionModel.find({ ...mine, choice: "deferred" }).select("workspaceId").lean(),
   ]);
   const lastActivity = (w: (typeof all)[number]) => activity.find((a) => w._id.equals(String(a._id)))?.last ?? w.updatedAt;
-  const waits = (w: (typeof all)[number]) => runs.some((r) => r.workspaceId.equals(w._id) && r.status === "awaiting_approval");
+  const waits = (w: (typeof all)[number]) => runs.some((r) => r.workspaceId.equals(w._id) && r.status === "awaiting_approval") || postponed.some((d) => d.workspaceId.equals(w._id));
   const workspaces = all
     .filter((w) => (show === "archived" ? w.archivedAt : !w.archivedAt))
     .filter((w) => (show === "waiting" ? waits(w) : !(show in STAGES) || w.stage === show))
@@ -54,7 +56,7 @@ export default async function WorkspacesPage({ searchParams }: { searchParams: P
             {Object.entries(STAGES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             <option value="archived">Archived</option>
           </Select>
-          <Button type="submit" variant="outline">Show</Button>
+          <Button type="submit" variant="outline">Apply</Button>
         </form>
       ) : null}
       {all.length === 0 ? (
@@ -71,6 +73,7 @@ export default async function WorkspacesPage({ searchParams }: { searchParams: P
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {workspaces.map((w) => {
             const own = tasks.filter((t) => t.workspaceId.equals(w._id));
+            const later = postponed.filter((d) => d.workspaceId.equals(w._id)).length;
             const open = runs.filter((r) => r.workspaceId.equals(w._id));
             return (
               <li key={w.id} className="flex flex-col rounded-lg border bg-card hover:border-primary">
@@ -82,6 +85,7 @@ export default async function WorkspacesPage({ searchParams }: { searchParams: P
                     {open.map((r) => (
                       <span key={String(r._id)} className="block font-medium text-primary">{RUN_KINDS[r.kind]}: {RUN_STATUSES[r.status].toLowerCase()}</span>
                     ))}
+                    {later > 0 && <span className="block font-medium text-primary">{later === 1 ? "1 postponed decision" : `${later} postponed decisions`}</span>}
                     <span className="block text-muted-foreground">
                       {own.length === 0 ? "No tasks yet" : `${own.filter((t) => t.status === "completed").length} of ${own.length} tasks completed`}
                     </span>

@@ -11,6 +11,7 @@ import { Select } from "@/components/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAction } from "@/components/use-action";
+import { useUnsaved } from "@/components/use-unsaved";
 import { COST_TYPES, type CostItem, type CostType, SCENARIOS, SCENARIO_NAMES, type Scenario, calculateFinance, cashOutlook, scenarioLines } from "@/lib/finance";
 import { formatMoney, parseMoney } from "@/lib/money";
 
@@ -25,6 +26,7 @@ export function FinanceEditor({ workspaceId, currency, budgetCents, initial, sou
   const [saved, setSaved] = useState(false);
   const [changed, setChanged] = useState(false);
   const { busy, error, run } = useAction();
+  useUnsaved(changed && !busy);
   // Figures approved in a conversation or an update appear here at once, unless the founder is editing.
   const version = JSON.stringify(initial);
   const [shown, setShown] = useState(version);

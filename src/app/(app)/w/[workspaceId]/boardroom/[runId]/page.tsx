@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { isValidObjectId } from "mongoose";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AGENTS } from "@/agents/agents";
 import { ActionButton } from "@/components/action-button";
@@ -7,6 +8,7 @@ import { AskMore } from "@/components/ask-more";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { TextList } from "@/components/claims";
 import { DebateRounds, DebateStages, Recommendation } from "@/components/debate";
+import { Button } from "@/components/ui/button";
 import { type Debate, buildDebate } from "@/lib/debate";
 import { loadWorkspace } from "@/lib/load-workspace";
 import { formatDate } from "@/lib/format-date";
@@ -33,6 +35,9 @@ export default async function SessionPage({ params }: { params: Promise<{ worksp
   ]);
   const debate = buildDebate(steps);
   const conclusion = debate.conclusion.said;
+  // "Decide later" keeps the decision open, however long ago the debate was.
+  const postponed = decision?.choice === "deferred" ? { date: formatDate(decision.updatedAt), note: decision.note } : undefined;
+  const decided = decision && !postponed;
   const finished = ["completed", "awaiting_approval"].includes(run.status);
 
   return (
@@ -50,14 +55,14 @@ export default async function SessionPage({ params }: { params: Promise<{ worksp
           <div className="space-y-6">
             <Recommendation conclusion={conclusion} />
             <AskMore workspaceId={workspace.id} about="this recommendation" topic={{ kind: "statement", id: run.id, part: "conclusion" }} />
-            <TextList title={decision ? "Proposed next steps" : "Proposed next steps (added to your tasks if you approve)"} items={conclusion.nextSteps.map((s) => `${s.title}. ${s.description}`)} limit={4} />
+            <TextList title={decided ? "Proposed next steps" : "Proposed next steps (added to your tasks if you approve)"} items={conclusion.nextSteps.map((s) => `${s.title}. ${s.description}`)} limit={4} />
           </div>
           <div className="xl:sticky xl:top-8 xl:self-start">
-            {run.status === "awaiting_approval" && <DecisionForm workspaceId={workspace.id} runId={run.id} />}
-            {decision && (
+            {(postponed || (run.status === "awaiting_approval" && !decided)) && !workspace.archivedAt && <DecisionForm workspaceId={workspace.id} runId={run.id} postponed={postponed} />}
+            {decided && (
               <section className="rounded-lg border-2 border-primary bg-card p-5">
                 <h3 className="text-xl font-semibold">Your decision: {CHOICES[decision.choice].toLowerCase()}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{formatDate(decision.createdAt)}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{formatDate(decision.updatedAt)}</p>
                 {decision.note && <p className="mt-3 break-words">{decision.note}</p>}
               </section>
             )}
@@ -116,12 +121,14 @@ function Activity({ run, debate }: { run: RunDoc; debate: Debate }) {
         <div>
           <p role="status" className="text-lg font-semibold">{working && now ? now.name : RUN_STATUSES[run.status]}</p>
           {working && <p className="mt-1 text-muted-foreground">You can leave this page. The work will continue.</p>}
+          {run.status === "cancelled" && <p className="mt-1 text-muted-foreground">You stopped this debate. No decision is needed.</p>}
           {errors.map((error, i) => <p key={i} className="mt-1 text-destructive">{error}</p>)}
         </div>
-        {working && <ActionButton url={url} body={{ action: "cancel" }} label="Cancel" variant="outline" />}
+        {working && <ActionButton url={url} body={{ action: "cancel" }} label="Cancel debate" done="The debate was cancelled." variant="outline" />}
+        {run.status === "cancelled" && <Button asChild variant="outline"><Link href={`/w/${run.workspaceId}/boardroom?question=${encodeURIComponent(run.input.question ?? "")}`}>Ask this question again</Link></Button>}
         {run.status === "failed" && <ActionButton url={url} body={{ action: "retry" }} label="Try again" />}
       </div>
-      <DebateStages stages={debate.stages} />
+      <DebateStages stages={run.status === "cancelled" ? debate.stages.map((s) => (s.status === "completed" ? s : { ...s, status: "cancelled" })) : debate.stages} />
     </section>
   );
 }

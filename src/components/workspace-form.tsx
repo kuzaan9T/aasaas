@@ -12,6 +12,7 @@ import { CURRENCIES, STAGES, type WorkspaceInput, workspaceSchema } from "@/lib/
 import { Field } from "./field";
 import { Notice } from "./notice";
 import { Select } from "./select";
+import { useUnsaved } from "./use-unsaved";
 
 export type BusinessForm = UseFormReturn<WorkspaceInput>;
 
@@ -101,7 +102,8 @@ export function WorkspaceForm({ workspaceId, initial }: { workspaceId: string; i
   const router = useRouter();
   const [notice, setNotice] = useState<{ tone: "error" | "success"; text: string }>();
   const form = useForm<WorkspaceInput>({ resolver: zodResolver(workspaceSchema), defaultValues: initial });
-  const { isSubmitting } = form.formState;
+  const { isSubmitting, isDirty } = form.formState;
+  useUnsaved(isDirty && !isSubmitting);
 
   async function save(values: WorkspaceInput) {
     setNotice(undefined);

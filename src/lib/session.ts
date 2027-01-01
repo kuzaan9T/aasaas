@@ -1,6 +1,8 @@
+import { getSessionCookie } from "better-auth/cookies";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuth } from "./auth";
+import { loginPath, safePath } from "./return-to";
 
 export async function getUser() {
   // Reading the headers first tells Next.js to render the page on each request, never at build time.
@@ -15,7 +17,20 @@ export async function listDevices(userId: string) {
   return (await internalAdapter.listSessions(userId)).filter((session) => session.expiresAt > new Date());
 }
 
-/** For pages: sends visitors who are not logged in to the login page. */
+/**
+ * For public pages, which change only their buttons for a user. Visitors without a login cookie cost no
+ * database request, and a problem with the database never stops a public page.
+ */
+export async function getVisitor() {
+  if (!getSessionCookie(await headers())) return null;
+  return getUser().catch(() => null);
+}
+
+/** For pages: sends visitors who are not logged in to the login page, which leads them back afterwards. */
 export async function requireUserPage() {
-  return (await getUser()) ?? redirect("/login");
+  const user = await getUser();
+  if (user) return user;
+  const requestHeaders = await headers();
+  // A login cookie without a valid session: the session has ended.
+  redirect(loginPath(safePath(requestHeaders.get("x-page")), Boolean(getSessionCookie(requestHeaders))));
 }

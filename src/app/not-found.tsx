@@ -1,10 +1,6 @@
-import Link from "next/link";
-import { MessagePage } from "@/components/frame";
+import { Frame, Shell } from "@/components/frame";
+import { NotFoundText } from "@/components/not-found-text";
 
 export default function NotFound() {
-  return (
-    <MessagePage title="Page not found" text="This page may have been removed, or you may not have access to it.">
-      <Link href="/workspaces" className="font-medium text-primary underline">Go to your businesses</Link>
-    </MessagePage>
-  );
+  return <Shell home="/"><Frame><NotFoundText /></Frame></Shell>;
 }

@@ -20,7 +20,7 @@ export function NewMemory({ businesses }: { businesses: [string, string][] }) {
   async function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    if (await run("POST", API, Object.fromEntries(new FormData(form)))) form.reset();
+    if (await run("POST", API, Object.fromEntries(new FormData(form)), undefined, "Your note has been saved.")) form.reset();
   }
   return (
     <form onSubmit={add} className="space-y-4">
@@ -88,7 +88,7 @@ function Item({ memory }: { memory: MemoryView }) {
       <li className="py-5">
         <form className="space-y-3" onSubmit={async (event) => {
           event.preventDefault();
-          if (await run("PUT", url, { text: new FormData(event.currentTarget).get("text"), confirm: isSuggestion || undefined })) setEditing(false);
+          if (await run("PUT", url, { text: new FormData(event.currentTarget).get("text"), confirm: isSuggestion || undefined }, undefined, "Your note has been saved.")) setEditing(false);
         }}>
           <Field id={`text-${memory.id}`} label="Note"><Textarea name="text" rows={2} required maxLength={300} defaultValue={memory.text} /></Field>
           {error && <Notice>{error}</Notice>}
@@ -109,7 +109,7 @@ function Item({ memory }: { memory: MemoryView }) {
       </p>
       {error && <div className="mt-3"><Notice>{error}</Notice></div>}
       <div className="mt-3 flex flex-wrap gap-3">
-        {isSuggestion && <Button disabled={busy} onClick={() => run("PUT", url, { confirm: true })}>Confirm</Button>}
+        {isSuggestion && <Button disabled={busy} onClick={() => run("PUT", url, { confirm: true }, undefined, "Confirmed. Your AI team will remember this.")}>Confirm</Button>}
         <Button variant="outline" disabled={busy} onClick={() => setEditing(true)}>Edit</Button>
         <ConfirmDeleteItem url={url} title="Delete this note?" description="Your AI team will no longer use it. Plans that already used it do not change." />
       </div>

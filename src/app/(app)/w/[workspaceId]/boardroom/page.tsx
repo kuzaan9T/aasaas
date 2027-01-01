@@ -34,7 +34,7 @@ export default async function BoardroomPage({ params, searchParams }: { params: 
       )}
       {sessions.length > 0 && (
         <section>
-          <h2 className="text-xl font-semibold">Previous sessions</h2>
+          <h2 className="text-xl font-semibold">Previous debates</h2>
           <ul className="mt-3 divide-y border-y">
             {sessions.map((session) => {
               const choice = decisions.get(session.id);
@@ -42,7 +42,7 @@ export default async function BoardroomPage({ params, searchParams }: { params: 
                 <li key={session.id}>
                   <Link href={`/w/${workspace.id}/boardroom/${session.id}`} className="block py-4 hover:bg-accent sm:px-3">
                     <span className="font-medium break-words">{session.input.question}</span>
-                    <span className="block text-sm text-muted-foreground">
+                    <span className={`block text-sm ${choice === "deferred" ? "font-medium text-primary" : "text-muted-foreground"}`}>
                       {formatDate(session.createdAt)}, {choice ? CHOICES[choice] : RUN_STATUSES[session.status]}
                     </span>
                   </Link>

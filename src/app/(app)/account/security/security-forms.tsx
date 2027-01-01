@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { Field } from "@/components/field";
+import { showMessage } from "@/components/messages";
 import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,7 +66,7 @@ export function LogOutDevice({ id }: { id: string }) {
   const { busy, error, run } = useAction();
   return (
     <div>
-      <Button variant="outline" disabled={busy} onClick={() => run("DELETE", `/api/v1/account/sessions/${id}`)}>Log out</Button>
+      <Button variant="outline" disabled={busy} onClick={() => run("DELETE", `/api/v1/account/sessions/${id}`, undefined, undefined, "The device has been logged out.")}>Log out</Button>
       {error && <Notice>{error}</Notice>}
     </div>
   );
@@ -74,13 +75,18 @@ export function LogOutDevice({ id }: { id: string }) {
 export function LogOutOthers() {
   const router = useRouter();
   const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
   return (
     <div className="space-y-3">
       <Button
         variant="outline"
+        disabled={busy}
         onClick={async () => {
-          const { error } = await authClient.revokeOtherSessions();
+          setBusy(true);
+          const { error } = await authClient.revokeOtherSessions().catch(() => ({ error: true }));
+          setBusy(false);
           setFailed(Boolean(error));
+          if (!error) showMessage("All other devices have been logged out.");
           router.refresh();
         }}
       >

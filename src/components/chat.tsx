@@ -39,6 +39,7 @@ export function Chat({ workspaceId, agent, agentName, initial, topic, draft: pre
   const router = useRouter();
   const id = chat?.id;
   const working = chat?.run?.working ?? false;
+  const sending = useRef(false); // a question is paid AI work, so a second click must not send it twice
   /** A question that is on its way. It shows at once, like a message in any other chat. */
   const [asked, setAsked] = useState<string>();
   const [draft, setDraft] = useState("");
@@ -74,16 +75,23 @@ export function Chat({ workspaceId, agent, agentName, initial, topic, draft: pre
   useEffect(() => {
     // A new message shows from its first line. The page around the conversation does not move.
     const last = [...(list.current?.querySelectorAll("[data-message]") ?? [])].at(-1);
-    if (list.current && last) list.current.scrollTop += last.getBoundingClientRect().top - list.current.getBoundingClientRect().top - 20;
+    if (!list.current || !last) return;
+    list.current.scrollTop += last.getBoundingClientRect().top - list.current.getBoundingClientRect().top - 20;
+    // Figures that wait for a decision: the buttons below them must be in view.
+    const waiting = last.querySelector("[data-waiting]");
+    if (waiting) list.current.scrollTop += Math.max(0, waiting.getBoundingClientRect().bottom - list.current.getBoundingClientRect().bottom + 20);
   }, [count, working, writing]);
 
   /** Does one action, then shows the conversation as the server has it. */
   async function act(request: () => ReturnType<typeof callApi<{ id: string } | null>>) {
+    if (sending.current) return;
+    sending.current = true;
     setBusy(true);
     setError(undefined);
     const result = await request();
     if (result.ok) await load(result.data?.id ?? id ?? "");
     else setError(Object.values(result.fields ?? {}).flat()[0] ?? result.error);
+    sending.current = false;
     setBusy(false);
     return result.ok ? result.data : undefined;
   }
@@ -98,7 +106,7 @@ export function Chat({ workspaceId, agent, agentName, initial, topic, draft: pre
   }
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (text.trim() && !busy && !working) send(text);
+    if (text.trim() && !busy && !working && !sending.current) send(text);
   };
 
   return (
@@ -110,7 +118,7 @@ export function Chat({ workspaceId, agent, agentName, initial, topic, draft: pre
             {topic && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {QUESTIONS.map((question) => (
-                  <button key={question} type="button" disabled={busy} onClick={() => send(question)} className="cursor-pointer rounded-full border border-input bg-card px-4 py-2 text-sm hover:border-primary disabled:opacity-60">{question}</button>
+                  <button key={question} type="button" disabled={busy} onClick={() => !sending.current && send(question)} className="cursor-pointer rounded-full border border-input bg-card px-4 py-2 text-sm hover:border-primary disabled:opacity-60">{question}</button>
                 ))}
               </div>
             )}
@@ -222,7 +230,7 @@ function Proposal({ proposal, workspaceId, messageId, busy, onDecide }: {
 }) {
   const question = `Should we change our figures? The question was: ${proposal.reason}`.slice(0, 480);
   return (
-    <section className="rounded-lg border-2 border-primary bg-card">
+    <section data-waiting={proposal.status === "open" || undefined} className="rounded-lg border-2 border-primary bg-card">
       <h4 className="px-4 pt-4 font-semibold">Calculated comparison</h4>
       <div className="overflow-x-auto px-3 sm:px-4">
         <table className="mt-2 w-full text-xs sm:text-sm">

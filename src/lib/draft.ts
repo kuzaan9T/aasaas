@@ -34,8 +34,36 @@ export function clearDraft() {
   }
 }
 
-/** Where to go after logging in: on with the idea, if there is one. */
-export const pageAfterLogin = () => (readDraft() ? "/workspaces/new" : "/workspaces");
+/** Where to go after logging in: back to the page that asked for the login, on with the idea, or to the businesses. */
+export const pageAfterLogin = (next?: string | null) => next ?? (readDraft() ? "/workspaces/new" : "/workspaces");
+
+// A business that is half filled in. It stays in this tab only, belongs to one user and is removed when they log out.
+const FORM = "aasaas-new-business";
+
+export function saveForm(userId: string, form: unknown) {
+  try {
+    sessionStorage.setItem(FORM, JSON.stringify({ userId, form }));
+  } catch {
+    // Without storage the form works as before, only without a copy.
+  }
+}
+
+export function readForm(userId: string): unknown {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(FORM) ?? "null");
+    return saved?.userId === userId ? saved.form : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearForm() {
+  try {
+    sessionStorage.removeItem(FORM);
+  } catch {
+    // Nothing was saved in this tab.
+  }
+}
 
 const subscribe = (onChange: () => void) => {
   window.addEventListener("storage", onChange);

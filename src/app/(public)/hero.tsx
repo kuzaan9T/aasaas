@@ -9,7 +9,7 @@ const MIN = 20; // the same limits as the business form
 const MAX = 3000;
 
 /** The first screen: a photograph, one question and a place to answer it. */
-export function Hero() {
+export function Hero({ loggedIn }: { loggedIn: boolean }) {
   const [wanted, setWanted] = useState(0);
   const [visible, setVisible] = useState(0); // follows `wanted` when the photograph has arrived
   const [opened, setOpened] = useState([0]); // only these photographs are downloaded
@@ -46,7 +46,7 @@ export function Hero() {
         <div className="mt-auto max-w-xl md:my-auto xl:max-w-2xl">
           <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight sm:text-5xl lg:text-7xl lg:leading-[1.04]">What business would you start?</h1>
           <p className="mt-3 text-lg text-white/90 lg:mt-5 lg:text-xl">Build a plan with seven AI specialists.</p>
-          <Composer example={scene.idea} />
+          <Composer example={scene.idea} loggedIn={loggedIn} />
         </div>
         <div className="mt-6 flex items-center justify-between gap-4 md:justify-end">
           <p aria-live="polite" className="rounded-full bg-frame/80 py-1.5 text-sm font-medium md:px-4">
@@ -101,7 +101,7 @@ function Arrow({ label, path, onClick }: { label: string; path: string; onClick:
 }
 
 /** The visitor's idea. It is kept in the browser while they create an account. */
-function Composer({ example }: { example: string }) {
+function Composer({ example, loggedIn }: { example: string; loggedIn: boolean }) {
   const router = useRouter();
   const field = useRef<HTMLTextAreaElement>(null);
   const [ready, setReady] = useState(false);
@@ -124,7 +124,7 @@ function Composer({ example }: { example: string }) {
       setError(idea ? "Please describe your idea in at least 20 characters." : "Enter your business idea, or try an example.");
       field.current?.focus();
     } else if (saveDraft(idea)) {
-      router.push("/register?idea=1");
+      router.push(loggedIn ? "/workspaces/new" : "/register?idea=1");
     } else {
       setError("Your browser is blocking local storage, so your idea cannot be saved. Copy the text, then create an account.");
     }
@@ -169,7 +169,7 @@ function Composer({ example }: { example: string }) {
         {error ? (
           <p id="idea-error" role="alert" className="font-medium">{error}</p>
         ) : own ? (
-          <p className="text-sm text-white/85">Next, create an account. Your idea will be saved in this browser.</p>
+          <p className="text-sm text-white/85">{loggedIn ? "Next, add the details of this business. Nothing starts without your click." : "Next, create an account. Your idea will be saved in this browser."}</p>
         ) : null}
         {!own && (
           <button

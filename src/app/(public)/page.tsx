@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import overview from "@/images/product/overview.webp";
 import overviewTall from "@/images/product/overview-tall.webp";
 import { advisers, conclusion, question } from "./demo/example";
+import { getVisitor } from "@/lib/session";
 import { Hero } from "./hero";
 
 const STEPS = [
@@ -41,10 +42,11 @@ const QUESTIONS = [
 const title = "text-3xl leading-tight font-semibold tracking-tight sm:text-4xl";
 const width = "mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-16 xl:px-20";
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const loggedIn = Boolean(await getVisitor());
   return (
     <>
-      <Hero />
+      <Hero loggedIn={loggedIn} />
       <section className={`${width} pt-16 sm:pt-24`}>
         <div className="grid gap-x-12 gap-y-4 lg:grid-cols-2 lg:items-end">
           <h2 className={title}>See what needs your decision today</h2>

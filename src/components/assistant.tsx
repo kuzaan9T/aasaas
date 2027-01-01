@@ -29,10 +29,12 @@ export function Assistant({ workspaceId, agent, agentName, suggestions, last }: 
   const [error, setError] = useState<string>();
   const [chat, setChat] = useState<ChatView | null>(null);
   const field = useRef<HTMLInputElement>(null);
+  const sending = useRef(false); // a second click must not send, and pay, twice
 
   /** Shows an existing conversation, or starts one with a question. */
   async function open(request: { id: string } | { question: string }) {
-    if (busy) return;
+    if (sending.current) return;
+    sending.current = true;
     setBusy(true);
     setError(undefined);
     const started = "id" in request ? { ok: true as const, data: { id: request.id } } : await callApi<{ id: string }>("POST", url, { agent, topic: null, text: request.question });
@@ -41,6 +43,7 @@ export function Assistant({ workspaceId, agent, agentName, suggestions, last }: 
       setChat(view.data);
       setText("");
     } else setError(Object.values(view.fields ?? {}).flat()[0] ?? view.error);
+    sending.current = false;
     setBusy(false);
   }
 

@@ -31,6 +31,7 @@ export const POST = workspaceRoute<{ workspaceId: string; runId: string }>(async
     throw new AppError(409, "This action does not fit this job.");
   }
 
+  let message: string | undefined; // what happened, in words for the founder
   switch (body.action) {
     case "answer": {
       const answers = run.questions.map((question, i) => ({ question, answer: body.answers[i] || "The founder does not know yet" }));
@@ -46,17 +47,17 @@ export const POST = workspaceRoute<{ workspaceId: string; runId: string }>(async
       await logAction(workspace._id, user.id, "Cancelled a job");
       break;
     case "approve":
-      await approveReports(workspace, run, user.id);
+      message = await approveReports(workspace, run, user.id);
       break;
     case "reject":
-      await rejectReports(workspace, run, user.id);
+      message = await rejectReports(workspace, run, user.id);
       break;
     case "decide": {
-      const next = await decide(workspace, run, user.id, body);
+      const decided = await decide(workspace, run, user.id, body);
       await settleRunNotices(run.id);
-      return Response.json({ id: next?.id ?? run.id });
+      return Response.json({ id: decided.next?.id ?? run.id, message: decided.message });
     }
   }
   await settleRunNotices(run.id);
-  return Response.json({ id: run.id });
+  return Response.json({ id: run.id, message });
 });

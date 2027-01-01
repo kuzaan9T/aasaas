@@ -56,6 +56,8 @@ export async function approveReports(workspace: WorkspaceDoc, run: RunDoc, userI
     });
   }
   await checkFinances(workspace);
+  const count = (key: "tasks" | "risks") => reports.reduce((sum, r) => sum + (r.content[key]?.length ?? 0), 0);
+  return `${run.kind === "update" ? "Plan update" : "Plan"} approved. ${added([count("tasks"), "task"], [count("risks"), "risk"])}`;
 }
 
 /** Uses the figures as they are now, so changes the founder made while waiting are kept. */
@@ -72,30 +74,55 @@ export async function rejectReports(workspace: WorkspaceDoc, run: RunDoc, userId
   await ReportModel.updateMany({ runId: run._id, status: "draft" }, { $set: { status: "rejected" } });
   await close(run);
   await logAction(workspace._id, userId, run.kind === "update" ? "Rejected the plan update" : "Rejected the business plan");
+  return run.kind === "update" ? "Plan update rejected. Your current plan stays as it was." : "Plan rejected. Nothing was added to your business.";
 }
 
-/** Saves the founder's Boardroom decision. Returns the new session when more research was asked for. */
+/**
+ * Saves the founder's Boardroom decision. Every decision starts as "deferred" and gets its
+ * final choice last. So "Decide later" can always be decided afterwards, and when something
+ * goes wrong halfway the founder can simply choose again.
+ * Returns the new session when more research was asked for, and a message about what happened.
+ */
 export async function decide(
   workspace: WorkspaceDoc,
   run: RunDoc,
   userId: string,
   { choice, note }: { choice: keyof typeof CHOICES; note: string },
 ) {
-  await requireWaiting(run);
   const workspaceId = workspace._id;
+  const saved = await DecisionModel.findOne({ runId: run._id });
+  const open = saved ? saved.choice === "deferred" : run.status === "awaiting_approval";
+  if (!open) throw new AppError(409, "A decision has already been recorded.");
+
   const step = await StepModel.findOne({ runId: run._id, key: "conclusion" }).orFail();
   const { recommendation, nextSteps } = step.output as Conclusion;
   const question = run.input.question ?? "";
-  // $setOnInsert keeps the first decision if two requests arrive together.
-  const decision = await DecisionModel.findOneAndUpdate(
+  await DecisionModel.updateOne(
     { runId: run._id },
-    { $setOnInsert: { workspaceId, question, recommendation, choice, note } },
-    { upsert: true, returnDocument: "after" },
-  ).orFail();
-  if (decision.choice === "approved") await createTasks(workspaceId, run, `Decision: ${question}`, nextSteps);
-  await close(run);
-  await logAction(workspaceId, userId, `Boardroom decision: ${CHOICES[decision.choice].toLowerCase()}`, question);
-  return decision.choice === "more_research" ? startBoardroom(workspace, userId, { question, note, research: true }) : null;
+    { $setOnInsert: { workspaceId, question, recommendation, choice: "deferred", note } },
+    { upsert: true },
+  );
+  await close(run); // another debate can start while this decision waits
+
+  if (choice === "approved") await createTasks(workspaceId, run, `Decision: ${question}`, nextSteps);
+  const next = choice === "more_research" ? await startBoardroom(workspace, userId, { question, note, research: true }) : null;
+  const decided = await DecisionModel.updateOne({ runId: run._id, choice: "deferred" }, { $set: { choice, note } });
+  if (decided.matchedCount === 0) throw new AppError(409, "A decision has already been recorded.");
+
+  await logAction(workspaceId, userId, choice === "deferred" ? "Postponed a Boardroom decision" : `Boardroom decision: ${CHOICES[choice].toLowerCase()}`, question);
+  const message = {
+    approved: `Recommendation approved. ${added([nextSteps.length, "task"])}`,
+    rejected: "Recommendation rejected. Nothing was changed.",
+    deferred: "Saved for later. You can decide at any time, here or from the overview.",
+    more_research: "A new debate with a web search has started.",
+  }[choice];
+  return { next, message };
+}
+
+/** "Added: 2 tasks and 1 risk." */
+function added(...items: [number, string][]) {
+  const parts = items.filter(([count]) => count > 0).map(([count, noun]) => `${count} ${noun}${count === 1 ? "" : "s"}`);
+  return parts.length > 0 ? `Added: ${parts.join(" and ")}.` : "No new tasks were needed.";
 }
 
 /** Creates each proposed task once, keeping the order in which they depend on each other. */

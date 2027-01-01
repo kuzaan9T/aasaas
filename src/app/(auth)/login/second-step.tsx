@@ -26,9 +26,9 @@ export function SecondStep({ onDone, onBack }: { onDone: () => void; onBack: () 
       ? authClient.twoFactor.verifyBackupCode({ code, trustDevice })
       : authClient.twoFactor.verifyTotp({ code: code.replaceAll(" ", ""), trustDevice })
     ).catch(() => ({ error: {} }));
+    if (!result.error) return onDone(); // stays busy until the next page is there
     setBusy(false);
-    if (result.error) return setError(authMessage(result.error, "The code could not be checked. Please try again."));
-    onDone();
+    setError(authMessage(result.error, "The code could not be checked. Please try again."));
   }
 
   return (

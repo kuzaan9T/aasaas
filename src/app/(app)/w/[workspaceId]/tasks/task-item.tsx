@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/components/use-action";
+import { useUnsaved } from "@/components/use-unsaved";
 import { formatDate } from "@/lib/format-date";
 import { PRIORITIES, TASK_STATUSES, type TaskInput } from "@/lib/task-schema";
 
@@ -83,17 +84,19 @@ const TONES = { todo: "waiting", in_progress: "active", blocked: "stuck", comple
 
 function TaskForm({ workspaceId, tasks, task, onClose }: Props & { task?: TaskView; onClose: () => void }) {
   const { busy, error, run } = useAction();
+  const [changed, setChanged] = useState(false);
+  useUnsaved(changed && !busy);
   const id = task?.id ?? "new";
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const body = { ...Object.fromEntries(form), dependsOn: form.getAll("dependsOn") };
     const url = `/api/v1/workspaces/${workspaceId}/tasks`;
-    if (await run(task ? "PUT" : "POST", task ? `${url}/${task.id}` : url, body)) onClose();
+    if (await run(task ? "PUT" : "POST", task ? `${url}/${task.id}` : url, body, undefined, task ? "The task has been saved." : "The task has been added.")) onClose();
   }
   const others = tasks.filter((t) => t.id !== task?.id);
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} onInput={() => setChanged(true)} className="space-y-4">
       <Field id={`title-${id}`} label="Task"><Input name="title" required minLength={3} maxLength={200} defaultValue={task?.title} /></Field>
       <Field id={`description-${id}`} label="Description"><Textarea name="description" rows={3} maxLength={2000} defaultValue={task?.description} /></Field>
       <div className="grid gap-4 sm:grid-cols-2">

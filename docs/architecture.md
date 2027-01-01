@@ -182,7 +182,7 @@ The diagram shows the most important fields. The full definitions are in `src/mo
 | One open job of each kind per business | `one_open_run_per_kind` in `src/models/run.ts` |
 | One report per step, and one report per version number | `stepId`, and `workspaceId + agent + version`, in `src/models/report.ts` |
 | An approved proposal creates each task and risk once | `originKey` in `src/models/task.ts` and `src/models/risk.ts` |
-| One decision per Boardroom session | `runId` in `src/models/decision.ts` |
+| One decision per Boardroom session. A postponed one can be decided later, once | `runId` in `src/models/decision.ts`, `decide` in `src/lib/approvals.ts` |
 | One notification per event, although the worker looks for due tasks every 15 minutes | `key` in `src/models/notification.ts` |
 | One answer per question | `runId` in `src/models/conversation.ts` |
 | One set of figures per business | `workspaceId` in `src/models/finance.ts` |

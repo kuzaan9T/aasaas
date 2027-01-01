@@ -1,13 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearDraft, pageAfterLogin, readDraft, saveDraft } from "@/lib/draft";
+import { clearDraft, clearForm, pageAfterLogin, readDraft, readForm, saveDraft, saveForm } from "@/lib/draft";
 
 beforeEach(() => {
   const items = new Map<string, string>();
-  vi.stubGlobal("localStorage", {
+  const storage = {
     getItem: (key: string) => items.get(key) ?? null,
     setItem: (key: string, value: string) => items.set(key, value),
     removeItem: (key: string) => items.delete(key),
-  });
+  };
+  vi.stubGlobal("localStorage", storage);
+  vi.stubGlobal("sessionStorage", storage);
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -20,6 +22,7 @@ describe("the idea from the home page", () => {
     expect(saveDraft("A coffee shop")).toBe(true);
     expect(readDraft()).toBe("A coffee shop");
     expect(pageAfterLogin()).toBe("/workspaces/new");
+    expect(pageAfterLogin("/w/1/plan")).toBe("/w/1/plan"); // the page that asked for the login comes first
     clearDraft();
     expect(readDraft()).toBeNull();
   });
@@ -39,5 +42,15 @@ describe("the idea from the home page", () => {
     expect(saveDraft("x")).toBe(false);
     expect(readDraft()).toBeNull();
     clearDraft();
+  });
+});
+
+describe("a business that is half filled in", () => {
+  it("is kept for its own user only, until it is cleared", () => {
+    saveForm("amina", { step: 1 });
+    expect(readForm("amina")).toEqual({ step: 1 });
+    expect(readForm("yusuf")).toBeNull();
+    clearForm();
+    expect(readForm("amina")).toBeNull();
   });
 });

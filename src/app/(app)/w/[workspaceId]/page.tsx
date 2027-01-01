@@ -26,6 +26,7 @@ import { STAGES } from "@/lib/workspace-schema";
 import { recentActions } from "@/lib/workspaces";
 import { AuditLogModel } from "@/models/audit-log";
 import { ConversationModel } from "@/models/conversation";
+import { DecisionModel } from "@/models/decision";
 import { FinanceModel, toFinanceInputs } from "@/models/finance";
 import { ReportModel } from "@/models/report";
 import { RiskModel } from "@/models/risk";
@@ -44,7 +45,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
   const user = await requireUserPage();
   const filter = { workspaceId: workspace._id };
   const base = `/w/${workspace.id}`;
-  const [actions, runs, summary, savedFinance, tasks, risks, { profile, preferences }, memories, team, last, met, reviewed] = await Promise.all([
+  const [actions, runs, summary, savedFinance, tasks, risks, { profile, preferences }, memories, team, last, met, reviewed, postponed] = await Promise.all([
     recentActions(workspace._id, 5),
     RunModel.find({ ...filter, kind: { $in: WORK_KINDS }, status: { $in: OPEN_STATUSES } }).sort({ createdAt: -1 }).limit(20),
     ReportModel.findOne({ ...filter, agent: "project_manager", status: "approved" }),
@@ -57,6 +58,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
     ConversationModel.findOne({ ...filter, agent: "project_manager", topic: null }).sort({ updatedAt: -1 }).select("title").lean(),
     RunModel.exists({ ...filter, kind: "boardroom" }),
     AuditLogModel.exists({ ...filter, action: /financial figures/ }),
+    DecisionModel.find({ ...filter, choice: "deferred" }).sort({ updatedAt: -1 }).limit(3),
   ]);
   const finance = savedFinance && calculateFinance(toFinanceInputs(savedFinance));
   const done = new Set(tasks.filter((t) => t.status === "completed").map((t) => t.id as string));
@@ -107,6 +109,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
       go: run.status === "awaiting_approval" ? "Review and decide" : run.status === "awaiting_information" ? "Answer questions" : "View progress",
       icon: run.kind === "boardroom" ? ("boardroom" as const) : ("plan" as const),
     })),
+    ...postponed.map((decision) => ({ href: `${base}/boardroom/${decision.runId}`, title: decision.question, why: `Postponed on ${formatDate(decision.updatedAt)}. Waiting for your decision.`, go: "Review and decide", icon: "boardroom" as const })),
     ...(finance && monthly !== null && monthly < 0
       ? [{ href: `${base}/simulator`, title: "Review your pricing", why: `At ${finance.scenarios.base.units} sales a month, the estimated loss is ${money(-monthly)}.`, go: "Try another price", icon: "sliders" as const }]
       : []),
@@ -182,7 +185,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
 
   const memoryPanel = (
     <section className="flex items-center gap-4 rounded-2xl border bg-card p-4">
-      <Image src={archive} alt="" className="w-20 shrink-0 mix-blend-multiply dark:rounded-xl dark:mix-blend-normal" />
+      <Image src={archive} alt="" className="w-20 shrink-0 mix-blend-multiply dark:hue-rotate-180 dark:invert dark:mix-blend-screen" />
       <div className="min-w-0 text-sm">
         <h2 className="text-base font-semibold">AI memory: {memories.length} saved</h2>
         <p className="mt-0.5 line-clamp-2 break-words text-muted-foreground">{memories[0] ?? "Your AI team remembers only what you confirm."}</p>

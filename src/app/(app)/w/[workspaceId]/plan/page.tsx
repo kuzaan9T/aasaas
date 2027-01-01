@@ -45,15 +45,11 @@ export default async function PlanPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-8">
       <PageTitle title="Plan" />
-      {!open && (
+      {!open && !hasPlan && (
         <section className="rounded-md border bg-card p-5">
-          <p>
-            {hasPlan
-              ? "Create a complete new version of your plan. To add a single fact, such as a new price, use Updates instead: only the affected reports are revised."
-              : "Seven AI specialists will research your market, prepare your plan and challenge each other's work. This usually takes about two minutes. Nothing is added to your plan without your approval."}
-          </p>
+          <p>Seven AI specialists will research your market, prepare your plan and challenge each other&apos;s work. This usually takes about two minutes. Nothing is added to your plan without your approval.</p>
           <div className="mt-4">
-            <ActionButton url={api} label={hasPlan ? "Regenerate plan" : "Start planning"} busyLabel="Starting…" variant={hasPlan ? "outline" : "default"} />
+            <ActionButton url={api} label="Start planning" busyLabel="Starting…" />
           </div>
         </section>
       )}
@@ -65,7 +61,7 @@ export default async function PlanPage({ params, searchParams }: Props) {
             Review the draft reports below. If you approve them, they become your current plan, the figures are saved and the proposed tasks are created.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <ActionButton url={`${api}/${run.id}`} body={{ action: "approve" }} label="Approve" />
+            <ActionButton url={`${api}/${run.id}`} body={{ action: "approve" }} label="Approve" busyLabel="Approving…" />
             <ActionButton url={`${api}/${run.id}`} body={{ action: "reject" }} label="Reject" variant="outline" />
           </div>
         </section>
@@ -110,6 +106,22 @@ export default async function PlanPage({ params, searchParams }: Props) {
             <ReportBody workspaceId={workspace.id} reportId={report.id} agent={selected} content={report.content} currency={workspace.currency} sources={await sourceLinks(workspace._id)} />
           </article>
         </div>
+      )}
+      {/* At the end, far away from "Approve": a new plan is paid AI work. */}
+      {!open && hasPlan && (
+        <section className="rounded-md border bg-card p-5">
+          <h2 className="text-lg font-semibold">Start again with a new plan</h2>
+          <p className="mt-1">All seven specialists research and write again. To add a single fact, such as a new price, use <Link href={`/w/${workspace.id}/updates`} className="font-medium text-primary underline">Updates</Link> instead: only the affected reports are revised.</p>
+          <div className="mt-4">
+            <ActionButton
+              url={api}
+              label="Create a new version"
+              busyLabel="Starting…"
+              variant="outline"
+              confirm={{ title: "Create a complete new version?", text: "All seven specialists work again. This counts as one plan towards your daily limit and takes about two minutes. Your current plan stays until you approve the new one.", go: "Create new version" }}
+            />
+          </div>
+        </section>
       )}
     </div>
   );

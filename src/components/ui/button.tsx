@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
@@ -37,6 +39,11 @@ const buttonVariants = cva(
   }
 )
 
+const never = () => () => {}
+
+/** False until the JavaScript of the page runs. A form that is sent earlier would only reload the page and lose its text. */
+const useReady = () => React.useSyncExternalStore(never, () => true, () => false)
+
 function Button({
   className,
   variant = "default",
@@ -48,14 +55,16 @@ function Button({
     asChild?: boolean
   }) {
   const Comp = asChild ? Slot.Root : "button"
+  const waits = !useReady() && props.type === "submit"
 
   return (
     <Comp
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(buttonVariants({ variant, size, className }), waits && "disabled:opacity-100")}
       {...props}
+      disabled={waits || props.disabled}
     />
   )
 }

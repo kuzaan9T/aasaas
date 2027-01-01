@@ -4,26 +4,41 @@ import { redirect } from "next/navigation";
 import { GoogleButton } from "@/components/google-button";
 import { Notice } from "@/components/notice";
 import { getGoogleKeys } from "@/lib/env";
+import { safePath } from "@/lib/return-to";
 import { getUser } from "@/lib/session";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Log in" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  if (await getUser()) redirect("/workspaces");
+type Search = { error?: string; next?: string; ended?: string };
+
+export default async function LoginPage({ searchParams }: { searchParams: Promise<Search> }) {
+  const { error, next: wanted, ended } = await searchParams;
+  const next = safePath(wanted);
+  if (await getUser()) redirect(next ?? "/workspaces");
+  // An old confirmation link leads to the welcome page with an error, and from there to this page.
+  const oldLink = next?.startsWith("/welcome?error=");
   return (
     <>
       <h1 className="text-3xl font-semibold tracking-tight">Log in</h1>
       <p className="mt-2 mb-7 text-muted-foreground">Welcome back. Continue building your business.</p>
-      {(await searchParams).error && (
+      {error ? (
         <div className="mb-6">
           <Notice>
             Google login was unsuccessful. If you registered with this email address, confirm it using the link we sent you, or log in with your password.
           </Notice>
         </div>
+      ) : oldLink ? (
+        <div className="mb-6">
+          <Notice>This confirmation link has expired or has already been used. Log in with your password. If your address is not confirmed yet, we will send you a new link.</Notice>
+        </div>
+      ) : next && (
+        <div className="mb-6">
+          <Notice tone="success">{ended ? "Your session has ended. After you log in, you will return to where you were." : "Please log in to continue. You will then return to the page you opened."}</Notice>
+        </div>
       )}
-      {getGoogleKeys() && <GoogleButton />}
-      <LoginForm />
+      {getGoogleKeys() && <GoogleButton next={oldLink ? null : next} />}
+      <LoginForm next={oldLink ? "/welcome" : next} />
       <p className="mt-6 text-sm">
         New to Aasaas?{" "}
         <Link href="/register" className="text-primary underline">

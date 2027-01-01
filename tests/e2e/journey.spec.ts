@@ -20,7 +20,7 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   await expect(page.getByText("Half of all families want delivery.")).toContainText("Unverified assumption");
   await expectNoSidewaysScroll(page);
   await page.getByRole("button", { name: "Approve" }).click();
-  await expect(page.getByRole("button", { name: "Regenerate plan" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Create a new version" })).toBeVisible();
 
   await open("Finances");
   await expect(page.getByText("The break-even point is 30 sales per month")).toBeVisible();
@@ -60,12 +60,12 @@ test("a founder plans a business, decides, and updates the plan with a real quot
   await page.getByRole("link", { name: "Review and use" }).click(working);
   await expect(page.getByLabel("Amount 1", { exact: true })).toHaveValue("750.50");
   await expectNoSidewaysScroll(page);
-  await page.getByRole("button", { name: "Confirm and save" }).click();
+  await page.getByRole("button", { name: "Save information" }).click();
   await expect(page.getByRole("heading", { name: "Your plan update is ready for review" })).toBeVisible(working);
   await page.getByRole("link", { name: "Financial plan" }).click();
   await expect(page.getByText("The new price is included.")).toBeVisible();
   await page.getByRole("button", { name: "Approve" }).click();
-  await expect(page.getByRole("button", { name: "Regenerate plan" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Create a new version" })).toBeVisible();
   await open("Finances");
   await expect(page.getByLabel("Price per sale (USD)")).toHaveValue("6.00");
   await expect(page.getByText("Confirmed amount")).toHaveCount(1);

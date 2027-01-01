@@ -29,6 +29,7 @@ export default function PrivacyPage() {
             "Two-step login: if you switch it on, the encrypted secret shared with your authenticator app and your encrypted backup codes.",
             "Security information: the IP address and browser type of each login session, and temporary records used to limit repeated login attempts.",
             "Ideas entered on the home page remain in your browser until you save them as a business. The stored draft is automatically removed upon submission or after seven days.",
+            "A business form that you have not finished remains in your browser tab until you save it, log out or close the tab.",
           ],
         ],
         [

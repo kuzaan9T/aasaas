@@ -19,7 +19,8 @@ test("follow a notification, find the plan in the library and see the usage", as
   await page.getByRole("button", { name: "Continue planning" }).click();
   await expect(page.getByRole("heading", { name: "Your plan is ready for review" })).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Approve" }).click();
-  await expect(page.getByText("Create a complete new version")).toBeVisible();
+  await expect(page.getByText(/^Plan approved\. Added: 2 tasks/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Create a new version" })).toBeVisible();
 
   await page.goto("/account/notifications");
   await expect(page.getByText("Your plan has a high risk")).toBeVisible();
@@ -54,12 +55,12 @@ test("archive, restore and duplicate a business", async ({ page }) => {
   await page.goto("/workspaces");
   await page.getByRole("button", { name: "Manage Laundry delivery" }).click();
   await page.getByRole("menuitem", { name: "Duplicate profile" }).click();
-  await expect(page.getByText("Laundry delivery (copy)")).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Laundry delivery \(copy\)/ })).toBeVisible();
   await page.getByRole("button", { name: "Manage Laundry delivery (copy)" }).click();
   await page.getByRole("menuitem", { name: "Archive" }).click();
-  await expect(page.getByText("Laundry delivery (copy)")).toBeHidden();
+  await expect(page.getByRole("link", { name: /^Laundry delivery \(copy\)/ })).toBeHidden();
   await page.getByLabel("Show").selectOption({ label: "Archived" });
-  await page.getByRole("button", { name: "Show" }).click();
+  await page.getByRole("button", { name: "Apply" }).click();
   await page.getByRole("link", { name: /Laundry delivery \(copy\)/ }).click();
   await expect(page.getByText("This business is archived.")).toBeVisible();
   await page.getByRole("button", { name: "Restore business" }).click();
