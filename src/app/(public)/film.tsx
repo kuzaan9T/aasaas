@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
 import cover from "@/images/film/cover.webp";
 import coverSmall from "@/images/film/cover-small.webp";
 
@@ -49,33 +48,43 @@ export function Film() {
             <span aria-hidden className="absolute right-2.5 bottom-2.5 rounded-md bg-black/75 px-2 py-0.5 text-sm font-semibold text-white sm:right-5 sm:bottom-5 sm:px-3 sm:py-1 sm:text-base">2:30</span>
           </button>
         )}
-        {state === "failed" && <p role="alert" className="absolute inset-x-0 top-0 bg-black/85 p-3 text-center text-sm text-white sm:text-base">The film could not be played. Check your connection and try again.</p>}
+        {state === "failed" && <p role="alert" className="absolute inset-x-0 bottom-0 bg-black/85 p-3 text-center text-sm text-white sm:text-base">The film could not be played. Check your connection and try again.</p>}
+        <CopyLink />
       </div>
     </div>
   );
 }
 
-/** Copies the address of this section, so the person who receives it lands on the film inside the site. */
-export function CopyFilmLink() {
-  const [message, setMessage] = useState("");
+/** Lies on the film and copies the address of this section, so the person who receives it lands on the film inside the site. */
+function CopyLink() {
+  const [state, setState] = useState<"ready" | "copied" | "refused">("ready");
+
+  useEffect(() => {
+    if (state !== "copied") return;
+    const timer = setTimeout(() => setState("ready"), 4000);
+    return () => clearTimeout(timer);
+  }, [state]);
 
   async function copy() {
-    const link = `${window.location.origin}/#film`;
     try {
-      await navigator.clipboard.writeText(link);
-      setMessage("Link copied. Paste it where you want to share it.");
+      await navigator.clipboard.writeText(`${window.location.origin}/#film`);
+      setState("copied");
     } catch {
-      setMessage(`Copy this link: ${link}`); // the browser does not allow copying
+      setState("refused"); // the browser does not allow copying, so the link is shown instead
     }
   }
 
   return (
-    <div className="mt-8 flex flex-col items-center gap-3 sm:mt-12">
-      <Button type="button" variant="ghost" size="lg" onClick={copy} className="border border-white/40 hover:bg-white/10 hover:text-white dark:hover:bg-white/10">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
-        Copy link to the film
-      </Button>
-      <p role="status" className="min-h-6 text-white/80 select-text">{message}</p>
+    <div className="absolute top-2 right-2 flex max-w-[calc(100%-1rem)] items-center gap-2 text-sm font-medium text-white sm:top-4 sm:right-4">
+      <p role="status" className={state === "ready" ? "sr-only" : "rounded-md bg-black/80 px-3 py-2 select-text"}>
+        {state === "copied" && "Link copied"}
+        {state === "refused" && `${window.location.origin}/#film`}
+      </p>
+      <button type="button" onClick={copy} title="Copy link to the film" className="flex h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md bg-black/75 hover:bg-black focus-visible:outline-white sm:px-4">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="size-4.5"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
+        <span className="sr-only sm:not-sr-only">Copy link</span>
+        <span className="sr-only"> to the film</span>
+      </button>
     </div>
   );
 }

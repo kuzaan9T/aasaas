@@ -105,7 +105,7 @@ test("the film is downloaded only after a click, and a failure is explained", as
 
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: "Copy link to the film" }).click();
-  await expect(page.getByText(/^Link copied/)).toBeVisible();
+  await expect(page.getByText("Link copied")).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL("/#film", page.url()).href);
 });
 

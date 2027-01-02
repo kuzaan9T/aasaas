@@ -6,7 +6,7 @@ import overview from "@/images/product/overview.webp";
 import overviewTall from "@/images/product/overview-tall.webp";
 import { advisers, conclusion, question } from "./demo/example";
 import { getVisitor } from "@/lib/session";
-import { CopyFilmLink, Film } from "./film";
+import { Film } from "./film";
 import { Hero } from "./hero";
 
 const STEPS = [
@@ -38,7 +38,6 @@ export default async function LandingPage() {
           <h2 className={title}>See Aasaas in two and a half minutes</h2>
           <p className="mt-3 mb-9 text-lg text-white/80 sm:mb-14">One laundry business, from the first idea to the first tasks.</p>
           <Film />
-          <CopyFilmLink />
         </div>
       </section>
 
