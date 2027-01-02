@@ -84,6 +84,31 @@ test("an idea from the home page survives registering with Google", async ({ pag
   await expect(page.getByText("You log in with Google, so this account has no password.")).toBeVisible();
 });
 
+test("the film is downloaded only after a click, and a failure is explained", async ({ page, isMobile }) => {
+  // The film is not in the repository, so the test answers for it.
+  const films: string[] = [];
+  await page.route("**/media/*.mp4", (route) => {
+    films.push(new URL(route.request().url()).pathname);
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto("/#film");
+  await expect(page.getByRole("heading", { name: "See Aasaas in two and a half minutes" })).toBeInViewport();
+  const play = page.getByRole("button", { name: /^Play the film/ });
+  await expect(play).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  expect(films).toEqual([]);
+
+  await play.click();
+  await expect(page.getByRole("alert").filter({ hasText: "The film could not be played." })).toBeVisible();
+  expect(films[0]).toBe(isMobile ? "/media/aasaas-film-720.mp4" : "/media/aasaas-film-1080.mp4");
+  await expect(play).toBeVisible(); // to try again
+
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: "Copy link to the film" }).click();
+  await expect(page.getByText(/^Link copied/)).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL("/#film", page.url()).href);
+});
+
 test("the demo shows the product and says that it is an example", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Explore a demo" }).first().click();

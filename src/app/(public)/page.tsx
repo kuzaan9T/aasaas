@@ -6,6 +6,7 @@ import overview from "@/images/product/overview.webp";
 import overviewTall from "@/images/product/overview-tall.webp";
 import { advisers, conclusion, question } from "./demo/example";
 import { getVisitor } from "@/lib/session";
+import { CopyFilmLink, Film } from "./film";
 import { Hero } from "./hero";
 
 const STEPS = [
@@ -32,6 +33,15 @@ export default async function LandingPage() {
   return (
     <>
       <Hero loggedIn={loggedIn} />
+      <section id="film" className="scroll-mt-4 bg-frame text-white">
+        <div className={`${width} py-16 text-center sm:py-24`}>
+          <h2 className={title}>See Aasaas in two and a half minutes</h2>
+          <p className="mt-3 mb-9 text-lg text-white/80 sm:mb-14">One laundry business, from the first idea to the first tasks.</p>
+          <Film />
+          <CopyFilmLink />
+        </div>
+      </section>
+
       <section className={`${width} pt-16 sm:pt-24`}>
         <h2 className={title}>See what to do next, every day</h2>
         <p className="mt-3 text-lg text-muted-foreground">One clear action, your AI team, and the three figures that matter.</p>

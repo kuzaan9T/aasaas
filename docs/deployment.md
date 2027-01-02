@@ -51,7 +51,15 @@ GitHub needs three Actions secrets: `DEPLOY_HOST`, `DEPLOY_SSH_KEY` and `DEPLOY_
    ```text
    aasaas.org {
        encode zstd gzip
-       reverse_proxy 127.0.0.1:3400
+       handle_path /media/* {
+           root * /opt/aasaas/media
+           header Cache-Control "public, max-age=86400"
+           header X-Content-Type-Options nosniff
+           file_server
+       }
+       handle {
+           reverse_proxy 127.0.0.1:3400
+       }
    }
    ```
 
@@ -85,6 +93,15 @@ For "Continue with Google", create an OAuth client (type: web application) at co
 The script asks for the key without showing it, saves it and restarts the app. Registration stays closed until `RESEND_API_KEY` is set, because every account must confirm its email. Also set a monthly budget in the OpenAI project, as a second limit.
 
 Check the OpenAI key and models: `docker exec aasaas-worker-1 node_modules/.bin/tsx src/check-ai.ts`
+
+## The film
+
+The film on the home page is not in the repository or the app image, because it would make every release larger. Caddy sends it from `/opt/aasaas/media`:
+
+- `aasaas-film-1080.mp4`
+- `aasaas-film-720.mp4`, for phones
+
+To replace the film, copy both files there with `scp` and make them readable with `chmod 644`. Browsers keep the old film for up to a day. For development, put the same files in `public/media`, which Git ignores. Without them the page says that the film could not be played.
 
 ## Go back to the previous version
 

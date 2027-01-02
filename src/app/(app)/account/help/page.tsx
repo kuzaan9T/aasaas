@@ -12,6 +12,7 @@ const To = ({ href, children }: { href: string; children: string }) => <Link hre
 
 const topics = (jobs: number): [string, [string, React.ReactNode][]][] => [
   ["Getting started", [
+    ["Is there a short introduction?", <><To href="/#film">Watch the film</To>. It follows one laundry business from the first idea to the first tasks in two and a half minutes.</>],
     ["How do I create a business plan?", <>Add your idea under <To href="/workspaces">Your businesses</To>, open Business Plan and choose Start planning. The team first asks for important information that is missing. Research begins after that and usually takes about two minutes. You can close the page and come back.</>],
     ["What do the seven AI specialists do?", <>Six of them each study one side of your business: the market, the business model, daily operations, finances, marketing and weaknesses. The Project Manager combines their work into one plan. Meet them under <To href="/account/team">Your AI team</To>.</>],
     ["What is the Boardroom?", <>Ask one difficult question, such as whether to buy a machine now. Two or three advisers answer independently and respond to each other, and the Critic examines their reasoning. You read the recommendation and decide.</>],

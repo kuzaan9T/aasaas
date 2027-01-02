@@ -22,6 +22,9 @@ test-results/
 /exam/
 .claude/
 
+# the film: too large for the repository, see docs/deployment.md
+/public/media/
+
 # misc
 *.log
 .DS_Store
